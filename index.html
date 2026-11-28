@@ -264,6 +264,7 @@ summary{color:var(--accent)}
 </section>
 </div>
 <details class="more"><summary>المزيد</summary>
+<div class="twobox" style="margin:10px 0 6px"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div>
 <details>
 <summary>تعديل قائمة الأسماء</summary>
 <textarea id="names" aria-label="الأسماء، اسم في كل سطر"></textarea>
@@ -315,27 +316,30 @@ function openSetup(first){
  const old={c:S.circle||"",s:S.sheikh||"",t:S.theme||""};let sel=old.t;
  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:9998;background:var(--bg);overflow:auto;padding:20px;display:flex;align-items:flex-start;justify-content:center";
  const inp="width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit";
- o.innerHTML='<div style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:380px;color:var(--ink);margin:auto"><h2 style="margin:0 0 6px;font-size:20px">'+(first?"مرحبًا بك":"اسم الحلقة والمظهر")+'</h2><p class="note" style="margin:0 0 14px">سمِّ حلقتك أو مدرستك، واختر لونًا يميّزها.</p><input id="suN" placeholder="اسم الحلقة أو المدرسة" style="'+inp+'"><input id="suS" placeholder="اسم الشيخ (اختياري)" style="'+inp+'"><label style="display:flex;align-items:center;gap:10px;margin:2px 0 14px;cursor:pointer"><input id="suTwo" type="checkbox" style="width:22px;height:22px;flex:none"><span>تدرس الحلقة صباحًا ومساءً</span></label><div style="margin:4px 0 8px;font-weight:700">اللون</div><div id="suT" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px"></div><div style="display:flex;gap:10px"><button id="suOk" class="btn" type="button" style="flex:1">حفظ</button>'+(first?"":'<button id="suNo" class="btn alt" type="button" style="flex:1">إلغاء</button>')+'</div><p id="suM" class="note" style="min-height:18px;margin:10px 0 0"></p></div>';
+ o.innerHTML='<div style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:380px;color:var(--ink);margin:auto"><h2 style="margin:0 0 6px;font-size:20px">'+(first?"مرحبًا بك":"اسم الحلقة والمظهر")+'</h2><p class="note" style="margin:0 0 14px">سمِّ حلقتك أو مدرستك، واختر لونًا يميّزها.</p><input id="suN" placeholder="اسم الحلقة أو المدرسة" style="'+inp+'"><input id="suS" placeholder="اسم الشيخ (اختياري)" style="'+inp+'"><div style="margin:4px 0 8px;font-weight:700">اللون</div><div id="suT" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px"></div><div style="display:flex;gap:10px"><button id="suOk" class="btn" type="button" style="flex:1">حفظ</button>'+(first?"":'<button id="suNo" class="btn alt" type="button" style="flex:1">إلغاء</button>')+'</div><p id="suM" class="note" style="min-height:18px;margin:10px 0 0"></p></div>';
  document.body.appendChild(o);
- o.querySelector("#suN").value=old.c;o.querySelector("#suS").value=old.s;o.querySelector("#suTwo").checked=!!S.two;
+ o.querySelector("#suN").value=old.c;o.querySelector("#suS").value=old.s;
  const box=o.querySelector("#suT"),draw=()=>{box.innerHTML="";THEMES.forEach(t=>{const b=document.createElement("button");b.type="button";b.title=t.n;b.setAttribute("aria-label",t.n);b.style.cssText="width:44px;height:44px;border-radius:50%;border:3px solid "+(t.id===sel?"var(--ink)":"transparent")+";background:"+t.c+";box-shadow:0 0 0 2px var(--line);cursor:pointer";b.onclick=()=>{sel=t.id;S.theme=sel;applyTheme();draw()};box.appendChild(b)})};draw();
  const close=()=>o.remove();
  const no=o.querySelector("#suNo");if(no)no.onclick=()=>{S.theme=old.t;applyTheme();close()};
  o.querySelector("#suOk").onclick=()=>{const n=o.querySelector("#suN").value.trim();if(!n){o.querySelector("#suM").textContent="اكتب اسم الحلقة أولًا";return}
-  S.circle=n;S.sheikh=o.querySelector("#suS").value.trim();S.theme=sel;{const tw=o.querySelector("#suTwo").checked;if(tw!==!!S.two){S.two=tw;sesInit();render();holUpd()}}save();applyTheme();setTitle();
+  S.circle=n;S.sheikh=o.querySelector("#suS").value.trim();S.theme=sel;save();applyTheme();setTitle();
   const a=$("cci"),b=$("csh");if(a)a.value=S.circle;if(b)b.value=S.sheikh;close()}}
 
 function iso(dt){return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")}
 $("d").value=iso(new Date());
 let SESS=0;
 const bd=k=>String(k).slice(0,10);
-function SES(){return S.two&&SESS?"~2":""}
+function twoOn(k){k=bd(k);return !!((S.d2&&S.d2[k])||Object.keys(S.days[k+"~2"]||{}).length)}
+function T2(){return twoOn($("d").value)}
+function SES(){return T2()&&SESS?"~2":""}
 function curKey(){return $("d").value+SES()}
-function sesTag(){return S.two?(SESS?" — الفترة المسائية":" — الفترة الصباحية"):""}
-function sesF(){return S.two?(SESS?"-pm":"-am"):""}
-function sesUI(){const b=$("sesBar");if(!b)return;b.style.display=S.two?"":"none";$("sMo").classList.toggle("on",!SESS);$("sEv").classList.toggle("on",!!SESS)}
-function sesInit(){SESS=S.two&&new Date().getHours()>=14?1:0;sesUI()}
-function setSes(v){if(SESS===v||!S.two)return;SESS=v;sesUI();$("out").style.display="none";render();holUpd()}
+function sesTag(){return T2()?(SESS?" — الفترة المسائية":" — الفترة الصباحية"):""}
+function sesF(){return T2()?(SESS?"-pm":"-am"):""}
+function sesUI(){const b=$("sesBar");if(!b)return;b.style.display=T2()?"":"none";twoUpd();$("sMo").classList.toggle("on",!SESS);$("sEv").classList.toggle("on",!!SESS)}
+function sesInit(){SESS=T2()&&new Date().getHours()>=14?1:0;sesUI()}
+function twoUpd(){const b=$("two");if(!b)return;const on=T2();b.textContent=on?"الحصة الثانية مفعّلة لهذا اليوم ✓":"إضافة حصة ثانية لهذا اليوم";b.classList.toggle("alt",!on)}
+function setSes(v){if(SESS===v||!T2())return;SESS=v;sesUI();$("out").style.display="none";render();holUpd()}
 function dayData(){const k=curKey();return S.days[k]||(S.days[k]={})}
 function label(v){const [y,m,d]=bd(v).split("-").map(Number);const dt=new Date(y,m-1,d);return DAYS[dt.getDay()]+" "+String(d).padStart(2,"0")+"/"+String(m).padStart(2,"0")+"/"+y+(String(v).length>10?" · المسائية":"")}
 const SU=[["الفاتحة",7],["البقرة",286],["آل عمران",200],["النساء",176],["المائدة",120],["الأنعام",165],["الأعراف",206],["الأنفال",75],["التوبة",129],["يونس",109],["هود",123],["يوسف",111],["الرعد",43],["إبراهيم",52],["الحجر",99],["النحل",128],["الإسراء",111],["الكهف",110],["مريم",98],["طه",135],["الأنبياء",112],["الحج",78],["المؤمنون",118],["النور",64],["الفرقان",77],["الشعراء",227],["النمل",93],["القصص",88],["العنكبوت",69],["الروم",60],["لقمان",34],["السجدة",30],["الأحزاب",73],["سبأ",54],["فاطر",45],["يس",83],["الصافات",182],["ص",88],["الزمر",75],["غافر",85],["فصلت",54],["الشورى",53],["الزخرف",89],["الدخان",59],["الجاثية",37],["الأحقاف",35],["محمد",38],["الفتح",29],["الحجرات",18],["ق",45],["الذاريات",60],["الطور",49],["النجم",62],["القمر",55],["الرحمن",78],["الواقعة",96],["الحديد",29],["المجادلة",22],["الحشر",24],["الممتحنة",13],["الصف",14],["الجمعة",11],["المنافقون",11],["التغابن",18],["الطلاق",12],["التحريم",12],["الملك",30],["القلم",52],["الحاقة",52],["المعارج",44],["نوح",28],["الجن",28],["المزمل",20],["المدثر",56],["القيامة",40],["الإنسان",31],["المرسلات",50],["النبأ",40],["النازعات",46],["عبس",42],["التكوير",29],["الانفطار",19],["المطففين",36],["الانشقاق",25],["البروج",22],["الطارق",17],["الأعلى",19],["الغاشية",26],["الفجر",30],["البلد",20],["الشمس",15],["الليل",21],["الضحى",11],["الشرح",8],["التين",8],["العلق",19],["القدر",5],["البينة",8],["الزلزلة",8],["العاديات",11],["القارعة",11],["التكاثر",8],["العصر",3],["الهمزة",9],["الفيل",5],["قريش",4],["الماعون",7],["الكوثر",3],["الكافرون",6],["النصر",3],["المسد",5],["الإخلاص",4],["الفلق",5],["الناس",6]];
@@ -667,7 +671,7 @@ function mirror(){try{const c=Object.assign({},S,{profiles:{}});for(const n in S
 function sched(){clearTimeout(tm);tm=setTimeout(push,1200)}
 function docs(){const m={};m["meta/roster"]={names:S.names};const pr={};
  for(const n in S.profiles){const p=Object.assign({},S.profiles[n]);delete p.photo;pr[n]=p;if(S.profiles[n].photo)m["photos/"+hid(n)]={n,d:S.profiles[n].photo}}
- m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",two:!!S.two,cd:S.cd||[]};
+ m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",d2:S.d2||{},cd:S.cd||[]};
  for(const k in S.days){if(Object.keys(S.days[k]).length)m["days/"+k]={e:S.days[k]}}
  return m}
 function fail(e){stat(e&&e.code==="quota_exceeded"?"quota":"err");clearTimeout(rt);rt=setTimeout(()=>ready?push():init(),e&&e.code==="resource_exhausted"?30000:10000)}
@@ -697,7 +701,7 @@ function applyDocs(o){
  for(const p in o){if(p.indexOf("photos/")===0){const x=o[p];if(x&&x.n){const q=S.profiles[x.n]||(S.profiles[x.n]={ach:[],warn:[]});q.photo=x.d;hasPh[x.n]=1}}}
  Object.keys(S.profiles).forEach(n=>{if(!hasPh[n])delete S.profiles[n].photo});
  const se=o["meta/settings"];
- if(se){mutObj(S.hol||(S.hol={}),se.hol||{});S.revDays=se.revDays||14;S.absN=se.absN||3;S.sheikh=se.sheikh||"";S.circle=se.circle||"";S.theme=se.theme||"";S.two=!!se.two;
+ if(se){mutObj(S.hol||(S.hol={}),se.hol||{});S.revDays=se.revDays||14;S.absN=se.absN||3;S.sheikh=se.sheikh||"";S.circle=se.circle||"";S.theme=se.theme||"";mutObj(S.d2||(S.d2={}),se.d2||{});
   S.wait=cp(se.wait||[]);S.cd=cp(se.cd||[]);S.lb=Math.max(S.lb||0,se.lb||0)}
  Object.keys(S.days).forEach(k=>{if(!(("days/"+k) in o)&&Object.keys(S.days[k]).length)delete S.days[k]});
  for(const p in o){if(p.indexOf("days/")===0){const k=p.slice(5),cur=S.days[k]||(S.days[k]={});mutObj(cur,(o[p]&&o[p].e)||{})}}}
@@ -1083,9 +1087,14 @@ function amDraw(){const b=$("amp");if(!b)return;if(!AM||S.hol[$("d").value]){b.s
 
 function holUpd(){const on=S.hol[$("d").value];$("hol").textContent=on?"عطلة ✓":"عطلة";$("hol").classList.toggle("alt",!on)}
 $("hol").onclick=()=>{const k=$("d").value;if(S.hol[k])delete S.hol[k];else S.hol[k]=1;save();holUpd()};
-$("d").addEventListener("change",holUpd);holUpd();
+$("d").addEventListener("change",()=>{if(!T2())SESS=0;sesUI()});$("d").addEventListener("change",holUpd);holUpd();
 $("lo").onclick=openAccts;$("acBtn").onclick=openAccts;
-$("setupBtn").onclick=()=>openSetup(false);$("sMo").onclick=()=>setSes(0);$("sEv").onclick=()=>setSes(1);sesInit();
+$("setupBtn").onclick=()=>openSetup(false);$("two").onclick=()=>{const k=$("d").value,n=$("twoN");
+ if(T2()){if(Object.keys(S.days[k+"~2"]||{}).length){n.textContent="لا يمكن إلغاء الحصة الثانية لأن فيها تسجيلات. احذف تسجيلات الحصة الثانية أولًا.";return}
+  if(S.d2)delete S.d2[k];SESS=0;n.textContent=""}
+ else{(S.d2||(S.d2={}))[k]=1;SESS=1;n.textContent="تم تفعيل الحصة الثانية، وانتقلت إليها."}
+ save();sesUI();$("out").style.display="none";render();holUpd()};
+$("sMo").onclick=()=>setSes(0);$("sEv").onclick=()=>setSes(1);sesInit();
 let IP=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();IP=e;$("instBtn").style.display=""});
 $("instBtn").onclick=async()=>{if(!IP)return;IP.prompt();try{await IP.userChoice}catch(e){}IP=null;$("instBtn").style.display="none"};
 window.addEventListener("appinstalled",()=>{$("instBtn").style.display="none"});
