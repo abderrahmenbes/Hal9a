@@ -237,6 +237,37 @@ summary{color:var(--accent)}
 .acrow .ai small{opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}
 .acrow .ck{color:var(--accent);font-weight:700;width:18px;text-align:center}
 @media (min-width:700px){.acs{align-items:center}.acp{border-radius:20px}}
+/* ===== شكل التطبيق: شريط سفلي وصفحة العدادات ===== */
+.tab svg{display:block;margin:0 auto 2px}
+.tab span{display:block;font-size:13px;line-height:1.2}
+.pgt{font:700 26px/1.3 'Amiri','Tajawal',serif;color:var(--accent);margin:4px 2px 12px}
+.mcard{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:18px;padding:12px;margin-bottom:14px}
+.mnu details{margin-top:10px;padding:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);border-inline-start:4px solid var(--gold);box-shadow:0 2px 8px rgba(80,60,15,.07)}
+.mnu summary{list-style:none;display:flex;align-items:center;gap:14px;padding:14px;min-height:68px;cursor:pointer;color:var(--ink)}
+.mnu summary::-webkit-details-marker{display:none}
+.mnu summary::after{content:"‹";margin-inline-start:auto;font-size:28px;line-height:1;color:var(--gold);transition:transform .15s}
+.mnu details[open]>summary::after{transform:rotate(-90deg)}
+.mnu details[open]>summary{border-bottom:1px solid var(--line);background:var(--soft)}
+.mi{width:46px;height:46px;border-radius:14px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.mt{display:flex;flex-direction:column;min-width:0}
+.mt b{font-size:18px}
+.mt small{color:var(--mute);font-size:13.5px;font-weight:400}
+.mb{padding:4px 14px 14px}
+.mnu .mb .btn{min-height:48px}
+@media (max-width:999px){
+ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+ .tabs.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:none;margin:0;border-radius:0;border:0;border-top:2px solid var(--gold);background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:2px;box-shadow:0 -6px 18px rgba(80,60,15,.12)}
+ .tabs.nav .tab{padding:7px 2px 5px;border-radius:14px;color:var(--mute);min-height:58px}
+ .tabs.nav .tab.on{background:var(--soft);color:var(--accent);box-shadow:none}
+ .tabs.nav .tab.on span{font-weight:700}
+ .bar{bottom:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:10px;border-top-width:1px;z-index:40}
+}
+@media (min-width:1000px){
+ .tabs.nav .tab{display:flex;align-items:center;justify-content:center;gap:8px}
+ .tabs.nav .tab svg{margin:0;width:20px;height:20px}
+ .tabs.nav .tab span{font-size:inherit}
+ #v4{max-width:760px;margin:0 auto}
+}
 </style>
 </head>
 <body>
@@ -244,7 +275,7 @@ summary{color:var(--accent)}
 <header class="hero"><div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><button id="acBtn" class="acpill" type="button" style="display:none"></button><h1 id="ttl">نتائج الحلقة اليومية</h1><div id="sub" style="font-size:15px;opacity:.85;margin-top:4px"></div></header>
 <div id="stat" class="stat"></div>
 <div id="bkn" class="stat bad" style="display:none"></div>
-<div class="tabs"><button class="tab on" id="t1" type="button">التسميع اليومي</button><button class="tab" id="t2" type="button">ملفات الطلاب</button><button class="tab" id="t3" type="button">التقارير</button></div>
+<div class="tabs nav" id="nav"><button class="tab on" id="t1" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M9 8h7"/></svg><span>التسميع</span></button><button class="tab" id="t2" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.3.2 4 2 4 4.3"/></svg><span>الطلاب</span></button><button class="tab" id="t3" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>التقارير</span></button><button class="tab" id="t4" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>العدادات</span></button></div>
 <div id="v1">
 <div class="pane1">
 <div class="tabs" id="sesBar" style="display:none;grid-template-columns:1fr 1fr;margin:0 0 10px"><button id="sMo" type="button" class="tab on">الفترة الصباحية</button><button id="sEv" type="button" class="tab">الفترة المسائية</button></div>
@@ -264,27 +295,21 @@ summary{color:var(--accent)}
 <p class="note" id="note"></p>
 </section>
 </div>
-<details class="more"><summary>المزيد</summary>
-<div class="twobox" style="margin:10px 0 6px"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div>
-<details>
-<summary>تعديل قائمة الأسماء</summary>
+</div>
+<div id="v2" style="display:none"></div>
+<div id="v3" style="display:none"></div>
+<div id="v4" style="display:none"><div class="pgt">العدادات</div><div class="mcard"><div class="twobox" style="margin:0"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div></div><div class="mnu"><details><summary><span class="mi">👥</span><span class="mt"><b>أسماء الطلاب</b><small>إضافة الأسماء وتعديلها</small></span></summary><div class="mb">
+
 <textarea id="names" aria-label="الأسماء، اسم في كل سطر"></textarea>
 <button class="btn" id="saveNames">حفظ الأسماء</button>
 <p class="note">اسم في كل سطر.</p>
-</details>
-<details id="cdd"><summary>أيام الدراسة</summary><p class="note">الأيام غير المحددة ليست أيام دراسة، ولا يُحسب فيها غياب.</p><div id="cdl" class="chips"></div>
+</div></details><details id="cdd"><summary><span class="mi">📅</span><span class="mt"><b>أيام الدراسة والعطلة</b><small>تحديد أيام الدراسة وفترات العطلة</small></span></summary><div class="mb"><p class="note">الأيام غير المحددة ليست أيام دراسة، ولا يُحسب فيها غياب.</p><div id="cdl" class="chips"></div>
 <div class="sec" style="margin-top:16px">العطلة الدراسية</div><p class="note">في العطلة تتغير أيام التدريس. أضف فترة العطلة ثم حدّد أيام التدريس خلالها (مثلًا 5 أيام).</p>
 <div id="vacList"></div>
 <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin:8px 0"><span class="note" style="margin:0">من</span><input type="date" id="vf" style="min-width:0;width:100%"><span class="note" style="margin:0">إلى</span><input type="date" id="vt" style="min-width:0;width:100%"></div>
 <button class="btn alt" id="vadd" type="button" style="width:100%">إضافة فترة عطلة</button>
-<div class="sec" style="margin-top:14px">أيام التدريس أثناء العطلة</div><div id="vcl" class="chips"></div><p class="note" id="vcn"></p></details>
-<details id="dlg"><summary>سجل الأيام (تصحيح وحذف)</summary><p class="note">افتح يومًا لتصحيحه أو احذفه.</p><div id="dlist"></div></details>
-<details><summary>اسم الحلقة والمظهر</summary><p class="note" id="whoami" style="margin:10px 0 0"></p><div class="acts" style="margin-top:10px"><button class="btn" id="setupBtn" type="button">تغيير الاسم واللون</button><button class="btn alt" id="instBtn" type="button" style="display:none">تثبيت التطبيق</button></div></details>
-<details><summary>نسخة احتياطية</summary><div class="acts" style="margin-top:10px"><button class="btn" id="bkx" type="button">تصدير نسخة احتياطية</button><label class="btn alt" for="bki">استعادة من نسخة</label><input type="file" id="bki" accept=".json,application/json" hidden></div><p class="note">صدّر نسخة كل أسبوع. الاستعادة تدمج النسخة مع بياناتك.</p><div class="acts"><button class="btn alt" id="lo" type="button">الحسابات وتسجيل الخروج</button></div></details>
-</details>
-</div>
-<div id="v2" style="display:none"></div>
-<div id="v3" style="display:none"></div>
+<div class="sec" style="margin-top:14px">أيام التدريس أثناء العطلة</div><div id="vcl" class="chips"></div><p class="note" id="vcn"></p></div></details><details id="dlg"><summary><span class="mi">🗂️</span><span class="mt"><b>سجل الأيام</b><small>تصحيح يوم سابق أو حذفه</small></span></summary><div class="mb"><p class="note">افتح يومًا لتصحيحه أو احذفه.</p><div id="dlist"></div></div></details><details><summary><span class="mi">🎨</span><span class="mt"><b>اسم الحلقة والمظهر</b><small>تغيير الاسم واللون وتثبيت التطبيق</small></span></summary><div class="mb"><p class="note" id="whoami" style="margin:10px 0 0"></p><div class="acts" style="margin-top:10px"><button class="btn" id="setupBtn" type="button">تغيير الاسم واللون</button><button class="btn alt" id="instBtn" type="button" style="display:none">تثبيت التطبيق</button></div></div></details><details><summary><span class="mi">💾</span><span class="mt"><b>نسخة احتياطية والحساب</b><small>تصدير واستعادة وتسجيل الخروج</small></span></summary><div class="mb"><div class="acts" style="margin-top:10px"><button class="btn" id="bkx" type="button">تصدير نسخة احتياطية</button><label class="btn alt" for="bki">استعادة من نسخة</label><input type="file" id="bki" accept=".json,application/json" hidden></div><p class="note">صدّر نسخة كل أسبوع. الاستعادة تدمج النسخة مع بياناتك.</p><div class="acts"><button class="btn alt" id="lo" type="button">الحسابات وتسجيل الخروج</button></div></div></details></div></div>
+
 </main>
 <div class="bar">
 <button class="btn alt" id="clear">مسح نتائج اليوم</button>
@@ -364,7 +389,7 @@ const lateTxt=r=>r&&r.late?"متأخر"+(r.lm?" "+r.lm+" د":""):"";
 function lateN(n,f,t){let c=0;Object.keys(S.days).forEach(k=>{if(S.hol[bd(k)]||(f&&k<f)||(t&&bd(k)>t))return;const e=S.days[k][n];if(e&&!e.abs&&e.late)c++});return c}
 function cntr(){const e=$("cnt");if(!e)return;const D=dayData();if(S.hol[$("d").value]){e.innerHTML="";if($("left"))$("left").innerHTML="";return}
  const N=S.names.length,present=S.names.filter(n=>D[n]&&!D[n].abs),rec=present.filter(n=>didRec(D[n])),nm=present.filter(n=>isNM(D[n])),pend=present.filter(n=>!didRec(D[n])&&!isNM(D[n])),ab=S.names.filter(n=>D[n]&&D[n].abs);
- e.innerHTML=vacNote()+(!present.length?'<div class="note" style="margin:0 0 6px">'+(isClassDay($("d").value)?'لم تبدأ الحصة بعد · لا غياب قبل حضور أول طالب.':'ليس من أيام الدراسة · إن كانت حصة إضافية فسجّل الحضور كالمعتاد.')+'</div>':'')+(missDays().length?'<div class="note" style="margin:0 0 6px">لديك '+missDays().length+' من أيام الدراسة بلا تسجيل، وتجدها في «المزيد ← سجل الأيام».</div>':'')+'<div class="cn"><b>حاضر '+present.length+' من '+N+'</b> · سمّع '+rec.length+(nm.length?' · لم يحفظ '+nm.length:'')+(pend.length?' · بانتظار التسميع '+pend.length:'')+(ab.length?' · غائب '+ab.length:'')+'</div><div class="cb"><i style="width:'+(N?Math.round((rec.length+nm.length+ab.length)*100/N):0)+'%"></i></div>'
+ e.innerHTML=vacNote()+(!present.length?'<div class="note" style="margin:0 0 6px">'+(isClassDay($("d").value)?'لم تبدأ الحصة بعد · لا غياب قبل حضور أول طالب.':'ليس من أيام الدراسة · إن كانت حصة إضافية فسجّل الحضور كالمعتاد.')+'</div>':'')+(missDays().length?'<div class="note" style="margin:0 0 6px">لديك '+missDays().length+' من أيام الدراسة بلا تسجيل، وتجدها في «العدادات ← سجل الأيام».</div>':'')+'<div class="cn"><b>حاضر '+present.length+' من '+N+'</b> · سمّع '+rec.length+(nm.length?' · لم يحفظ '+nm.length:'')+(pend.length?' · بانتظار التسميع '+pend.length:'')+(ab.length?' · غائب '+ab.length:'')+'</div><div class="cb"><i style="width:'+(N?Math.round((rec.length+nm.length+ab.length)*100/N):0)+'%"></i></div>'
   +(present.length?'<button class="btn alt" id="endb" type="button" style="width:100%;margin:2px 0 2px;padding:8px">إنهاء الحصة</button><div class="note" style="margin:0 0 6px">غير المسجَّل حضوره غائب، ومن لم يسمّع «لم يحفظ».</div>':'')+(present.length?'<button class="btn alt" id="amb" type="button" style="width:100%;margin:2px 0 4px;padding:8px">رسالة الغائبين للمجموعة</button>':'');
  const eb=$("endb");if(eb)eb.onclick=()=>sure(eb,"اضغط للتأكيد",()=>{S.names.forEach(n=>{if(!D[n])D[n]={abs:true,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"]});save();AM=true;render();amDraw()});
  const am=$("amb");if(am)am.onclick=()=>{AM=!AM;amDraw()};
@@ -502,8 +527,8 @@ S.profiles=S.profiles||{};
 const P=n=>S.profiles[n]||(S.profiles[n]={ach:[],warn:[]});
 const fd=v=>{if(!v)return "—";const [y,m,d]=bd(v).split("-");return d+"/"+m+"/"+y};
 const today=()=>iso(new Date());
-function tab(v){[1,2,3].forEach(i=>{$("v"+i).style.display=i==v?"":"none";$("t"+i).classList.toggle("on",i==v)});document.querySelector(".bar").style.display=v==1?"flex":"none";if(v==2)plist();if(v==3)reports()}
-$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);
+function tab(v){[1,2,3,4].forEach(i=>{$("v"+i).style.display=i==v?"":"none";$("t"+i).classList.toggle("on",i==v)});document.querySelector(".bar").style.display=v==1?"flex":"none";window.scrollTo(0,0);if(v==2)plist();if(v==3)reports()}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);$("t4").onclick=()=>tab(4);
 function plist(){const v=$("v2");v.innerHTML='<div style="display:flex;gap:8px;margin-bottom:10px"><input type="text" id="pq" placeholder="بحث" autocomplete="off"><button class="btn" id="pa" type="button" style="white-space:nowrap">+ طالب جديد</button></div><div id="pnew" style="display:none;margin-bottom:10px"><div style="display:flex;gap:8px"><input type="text" id="pnn" placeholder="الاسم" autocomplete="off"><button class="btn" id="pns" type="button">إضافة</button></div><p class="note" id="pne"></p></div><button class="btn alt" id="pw" type="button" style="width:100%;margin-bottom:10px">قائمة الانتظار</button><div id="pwl" style="display:none"></div><button class="btn alt" id="pst" type="button" style="width:100%;margin-bottom:10px">إحصاء الطلبة (جدول للواتساب)</button><div id="pstv" style="display:none"></div><div id="pl"></div>';
  const draw=()=>{const q=nz($("pq").value),L=$("pl");L.innerHTML="";
   S.names.filter(n=>!q||nz(n).includes(q)).forEach(n=>{const p=S.profiles[n]||{},s=stats(n),b=document.createElement("button");b.type="button";b.className="pc";
