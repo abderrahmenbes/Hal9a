@@ -237,7 +237,7 @@ summary{color:var(--accent)}
 .acrow .ai small{opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}
 .acrow .ck{color:var(--accent);font-weight:700;width:18px;text-align:center}
 @media (min-width:700px){.acs{align-items:center}.acp{border-radius:20px}}
-/* ===== شكل التطبيق: شريط سفلي وصفحة العدادات ===== */
+/* ===== شكل التطبيق: شريط سفلي وصفحة الإعدادات ===== */
 .tab svg{display:block;margin:0 auto 2px}
 .tab span{display:block;font-size:13px;line-height:1.2}
 .pgt{font:700 26px/1.3 'Amiri','Tajawal',serif;color:var(--accent);margin:4px 2px 12px}
@@ -322,6 +322,41 @@ summary{color:var(--accent)}
  #v1 .pane1{top:112px;max-height:calc(100vh - 130px)}
  #list>.st{scroll-margin-top:110px}
 }
+/* ===== تصغير البطاقة وفلتر القائمة ===== */
+.rf{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.rf button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 6px;font:inherit;font-size:14px;font-weight:700;color:var(--mute);cursor:pointer;white-space:nowrap}
+.rf button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#list .st{padding:10px 12px}
+#list .st .top{margin-bottom:4px}
+#list .st .nm{font-size:21px}
+#list .stb{margin:0 0 2px;gap:6px}
+#list .stb .abs{padding:6px 4px;font-size:14px}
+#list .st>.sec{background:none;padding:0;border-radius:0;margin:8px 0 4px;font-size:14px}
+.cg{gap:6px}
+#list .cg .chip{padding:9px 4px;font-size:15px;border-radius:12px}
+#list .st .cg4{grid-template-columns:repeat(4,1fr)}
+#list .cg4 .chip{padding:9px 1px;font-size:14px}
+#list .st .add{padding:2px 10px;font-size:13px;margin:2px 0 0}
+#list .st .g4{margin-bottom:4px}
+.nd summary{font-size:13px}
+.cac{flex-direction:row;margin-top:10px;gap:8px}
+.cac .btn{min-height:46px;font-size:16px;padding:8px}
+.cac .btn:first-child{flex:2}.cac .btn.alt{flex:1;font-size:14px;min-height:46px;display:flex;align-items:center;justify-content:center}
+@media (max-width:999px){
+ main{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+ .bar{position:static;margin:0 0 calc(76px + env(safe-area-inset-bottom,0px));padding:10px 14px;border:0;box-shadow:none;background:transparent}
+}
+@media (max-height:720px) and (max-width:999px){
+ .pbm{display:none}
+ .pbar{padding-top:calc(5px + env(safe-area-inset-top,0px));padding-bottom:7px}
+ #list>.st{scroll-margin-top:74px}
+ #list .cg .chip,#list .cg4 .chip{padding:6px 1px}
+ #list .st input{padding:5px 9px!important}
+ #list .stb .abs{padding:4px}
+ #list .st>.sec{margin:5px 0 3px}
+ #list .st .nm{font-size:19px}
+ .cac{margin-top:6px}.cac .btn{min-height:40px}.cac .btn.alt{min-height:40px}
+}
 </style>
 </head>
 <body>
@@ -329,13 +364,13 @@ summary{color:var(--accent)}
 <header class="hero"><div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><button id="acBtn" class="acpill" type="button" style="display:none"></button><h1 id="ttl">نتائج الحلقة اليومية</h1><div id="sub" style="font-size:15px;opacity:.85;margin-top:4px"></div></header>
 <div id="stat" class="stat"></div>
 <div id="bkn" class="stat bad" style="display:none"></div>
-<div class="tabs nav" id="nav"><button class="tab on" id="t1" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M9 8h7"/></svg><span>التسميع</span></button><button class="tab" id="t2" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.3.2 4 2 4 4.3"/></svg><span>الطلاب</span></button><button class="tab" id="t3" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>التقارير</span></button><button class="tab" id="t4" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>العدادات</span></button></div>
+<div class="tabs nav" id="nav"><button class="tab on" id="t1" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M9 8h7"/></svg><span>التسميع</span></button><button class="tab" id="t2" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.3.2 4 2 4 4.3"/></svg><span>الطلاب</span></button><button class="tab" id="t3" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>التقارير</span></button><button class="tab" id="t4" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>الإعدادات</span></button></div>
 <div id="v1">
 <div id="pbar" class="pbar" style="display:none"><div class="pb1"><div class="pbt" id="pbt"></div><button class="btn alt" id="endb" type="button" style="display:none">إنهاء الحصة</button></div><div class="pbs" id="pbs"></div><div class="pbm" id="pbm"></div></div>
 <div class="pane1">
 <div class="tabs" id="sesBar" style="display:none;grid-template-columns:1fr 1fr;margin:0 0 10px"><button id="sMo" type="button" class="tab on">الفترة الصباحية</button><button id="sEv" type="button" class="tab">الفترة المسائية</button></div>
 <div class="date"><label for="d">التاريخ</label><input type="date" id="d"><button class="btn alt" id="hol" type="button" style="white-space:nowrap">عطلة</button></div>
-<details class="rost" id="rost" open><summary><span class="rt1"><b>الطلاب</b><small id="rsm"></small></span></summary><div class="rb"><div id="rqw" style="display:none"><input type="text" id="rq" placeholder="ابحث عن طالب" autocomplete="off"></div><div id="rgrid" class="rgrid"></div><button class="add" id="radd" type="button" style="width:100%;margin-top:10px">+ طالب جديد</button></div></details>
+<details class="rost" id="rost" open><summary><span class="rt1"><b>الطلاب</b><small id="rsm"></small></span></summary><div class="rb"><div id="rqw" style="display:none"><input type="text" id="rq" placeholder="ابحث عن طالب" autocomplete="off"></div><div class="rf" id="rf"><button type="button" data-f="pend"></button><button type="button" data-f="all"></button><button type="button" data-f="done"></button></div><div id="rgrid" class="rgrid"></div><button class="add" id="radd" type="button" style="width:100%;margin-top:10px">+ طالب جديد</button></div></details>
 <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn" id="tas" type="button" style="flex:1;font-size:19px">التسميع</button><button class="btn alt" id="qab" type="button" style="flex:1;font-size:19px">حضور سريع</button></div>
 <div id="qa" class="qa" style="display:none"></div>
 <div id="pk" style="display:none;margin-bottom:12px"><input type="text" id="q" placeholder="بداية الاسم" autocomplete="off"><div id="sg"></div></div>
@@ -354,7 +389,7 @@ summary{color:var(--accent)}
 </div>
 <div id="v2" style="display:none"></div>
 <div id="v3" style="display:none"></div>
-<div id="v4" style="display:none"><div class="pgt">العدادات</div><div class="mcard"><div class="twobox" style="margin:0"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div></div><div class="mnu"><details><summary><span class="mi">👥</span><span class="mt"><b>أسماء الطلاب</b><small>إضافة الأسماء وتعديلها</small></span></summary><div class="mb">
+<div id="v4" style="display:none"><div class="pgt">الإعدادات</div><div class="mcard"><div class="twobox" style="margin:0"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div></div><div class="mnu"><details><summary><span class="mi">👥</span><span class="mt"><b>أسماء الطلاب</b><small>إضافة الأسماء وتعديلها</small></span></summary><div class="mb">
 
 <textarea id="names" aria-label="الأسماء، اسم في كل سطر"></textarea>
 <button class="btn" id="saveNames">حفظ الأسماء</button>
@@ -437,7 +472,7 @@ DLC={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([d
 const nz=s=>s.replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
 function wl(r){if(!r.w)r.w=r.ws?[{s:r.ws,a:r.wa||"",b:r.wb||""}]:[{s:"",a:"",b:""}];return r.w}
 function filled(r){return r&&(r.abs||(r.c&&r.c.length)||r.n||r.hs||r.wd||(r.hx||[]).some(o=>o.s)||(r.hu&&r.hu.z)||(r.wh&&r.wh.a)||wl(r).some(o=>o.s))}
-let EXP={},COL={},ROPEN=true;
+let EXP={},COL={},ROPEN=true,RF="pend";
 let CDO={p:true,o:false,l:false};
 function didRec(r){return !!(r&&(r.hs||r.wd||(r.hx||[]).some(o=>o.s)||(r.hu&&r.hu.z)||(r.wh&&r.wh.a)||(r.w||[]).some(o=>o.s)||r.ws||r.n||(r.c&&r.c.some(x=>x!=="لم يحفظ"))))}
 const isNM=r=>!!(r&&r.c&&r.c.includes("لم يحفظ")&&!didRec(r));
@@ -446,7 +481,7 @@ function lateN(n,f,t){let c=0;Object.keys(S.days).forEach(k=>{if(S.hol[bd(k)]||(
 function cntr(){const e=$("cnt");if(!e)return;const D=dayData();
  if(S.hol[$("d").value]){e.innerHTML="";pbDraw();rosterDraw();return}
  const present=S.names.filter(n=>D[n]&&!D[n].abs);
- e.innerHTML=vacNote()+(!present.length?'<div class="note" style="margin:0 0 6px">'+(isClassDay($("d").value)?'لم تبدأ الحصة بعد · لا غياب قبل حضور أول طالب.':'ليس من أيام الدراسة · إن كانت حصة إضافية فسجّل الحضور كالمعتاد.')+'</div>':'')+(missDays().length?'<div class="note" style="margin:0 0 6px">لديك '+missDays().length+' من أيام الدراسة بلا تسجيل، وتجدها في «العدادات ← سجل الأيام».</div>':'');
+ e.innerHTML=vacNote()+(!present.length?'<div class="note" style="margin:0 0 6px">'+(isClassDay($("d").value)?'لم تبدأ الحصة بعد · لا غياب قبل حضور أول طالب.':'ليس من أيام الدراسة · إن كانت حصة إضافية فسجّل الحضور كالمعتاد.')+'</div>':'')+(missDays().length?'<div class="note" style="margin:0 0 6px">لديك '+missDays().length+' من أيام الدراسة بلا تسجيل، وتجدها في «الإعدادات ← سجل الأيام».</div>':'');
  const lf=$("left");if(lf)lf.innerHTML="";
  pbDraw();rosterDraw()}
 function tsSt(){const D=dayData(),N=S.names.length,present=S.names.filter(n=>D[n]&&!D[n].abs),rec=present.filter(n=>didRec(D[n])),nm=present.filter(n=>isNM(D[n])),pend=present.filter(n=>!didRec(D[n])&&!isNM(D[n])),ab=S.names.filter(n=>D[n]&&D[n].abs);return{N,present,rec,nm,pend,ab}}
@@ -462,17 +497,20 @@ function rosterDraw(){const g=$("rgrid");if(!g)return;const D=dayData(),ek=curKe
  $("rsm").textContent=S.names.length?(o.present.length?"سمّع "+o.rec.length+" من "+o.present.length+" حاضر":"اضغط على اسم الطالب"):"";
  const rq=$("rq"),q=rq?nz(rq.value):"";$("rqw").style.display=S.names.length>8?"":"none";
  const d=$("rost");if(d.open!==ROPEN)d.open=ROPEN;
- g.innerHTML="";if(!S.names.length){g.innerHTML='<p class="note" style="grid-column:1/-1">لا توجد أسماء بعد. اضغط «+ طالب جديد» أو أضفها من العدادات.</p>';return}
- S.names.forEach(n=>{if(q&&!nz(n).split(" ").some(w=>w.startsWith(q))&&!nz(n).startsWith(q))return;
+ g.innerHTML="";if(!S.names.length){g.innerHTML='<p class="note" style="grid-column:1/-1">لا توجد أسماء بعد. اضغط «+ طالب جديد» أو أضفها من الإعدادات.</p>';return}
+ const grp=n=>{const r=D[n];return r&&r.abs?"abs":r&&(didRec(r)||isNM(r))?"done":"pend"};
+ const cP=S.names.filter(n=>grp(n)==="pend").length,cD=S.names.filter(n=>grp(n)==="done").length;
+ const fb=$("rf").querySelectorAll("button");fb.forEach(b=>{const f=b.dataset.f;b.textContent=f==="pend"?"لم يسمّعوا بعد ("+cP+")":f==="done"?"سمّعوا ("+cD+")":"الكل ("+S.names.length+")";b.classList.toggle("on",RF===f);b.onclick=()=>{RF=f;rosterDraw()}});
+ S.names.forEach(n=>{if(RF!=="all"&&grp(n)!==RF)return;if(q&&!nz(n).split(" ").some(w=>w.startsWith(q))&&!nz(n).startsWith(q))return;
   const r=D[n];let st="new",tx="لم يُسجَّل";
   if(r&&r.abs){st="abs";tx=r.ex?"غائب بعذر":"غائب"}else if(r&&didRec(r)){st="rec";tx="سمّع ✓"}else if(r&&isNM(r)){st="nm";tx="لم يحفظ"}else if(r){st="pend";tx="بانتظار التسميع"}
   const k=ek+"|"+n,cur=!!(EXP[k]&&!COL[k]&&!(r&&r.abs));
   const b=document.createElement("button");b.type="button";b.className="rs "+st+(cur?" cur":"");
-  b.innerHTML='<span class="rav"></span><span class="rtx"><span class="rn"></span><small></small></span>';
-  b.querySelector(".rav").textContent=n.trim().charAt(0);b.querySelector(".rn").textContent=n;b.querySelector("small").textContent=cur?"مفتوح الآن":tx;
+  b.innerHTML='<span class="rtx"><span class="rn"></span><small></small></span>';
+  b.querySelector(".rn").textContent=n;b.querySelector("small").textContent=cur?"مفتوح الآن":tx;
   b.onclick=()=>{const D2=dayData();if(D2[n]&&D2[n].abs)D2[n]={t:Date.now()};pick(n)};
   g.appendChild(b)});
- if(!g.children.length)g.innerHTML='<p class="note" style="grid-column:1/-1">لا يوجد طالب بهذا الاسم.</p>'}
+ if(!g.children.length)g.innerHTML='<p class="note" style="grid-column:1/-1">'+(q?"لا يوجد طالب بهذا الاسم.":RF==="pend"?"الجميع سمّعوا ✓":"لا يوجد طلاب هنا.")+'</p>'}
 function nextStu(n){const D=dayData(),A=S.names,i=A.indexOf(n),ok=m=>D[m]&&!D[m].abs&&!didRec(D[m])&&!isNM(D[m]);
  for(let k=1;k<A.length;k++){const m=A[(i+k)%A.length];if(m!==n&&ok(m)){pick(m);return}}
  ROPEN=true;render();window.scrollTo({top:0,behavior:"smooth"})}
@@ -529,7 +567,7 @@ function render(){
   if(!didRec(D[n])&&!EXP[key])return;
   const c=document.createElement("div");c.className="st";
   const chips=PAIRS.flat().map((t,i)=>'<button type="button" class="chip'+(i%2?' neg':'')+'" data-t="'+t+'">'+t+'</button>').join("");
-  c.innerHTML='<div class="top"><span class="nm"></span><span><button class="abs" data-min="1" aria-label="تصغير" type="button">▾</button><button class="rm" type="button" aria-label="إزالة الطالب">×</button></span></div><div class="stb"><button class="abs" type="button">غائب</button><button class="abs" data-ex="1" type="button">بعذر</button><button class="abs" data-late="1" type="button">متأخر</button></div><div class="late" style="display:none;margin-top:6px"><input type="number" inputmode="numeric" min="1" placeholder="دقائق التأخر" data-k="lm"></div><div class="sec">التقدير</div><div class="chips cg">'+chips+'</div><div class="sec">الورد</div><div class="chips cg"><button type="button" class="chip" data-wd="أتم الورد">أتم الورد</button><button type="button" class="chip neg" data-wd="لم يتم الورد">لم يتم الورد</button></div><div class="wc"></div><button class="add" type="button">+ سورة أخرى</button><div class="sec">المحفوظ</div><div class="g4"><div class="sp"><input type="text" placeholder="بداية السورة" autocomplete="off"><div class="spl"></div></div><input type="number" inputmode="numeric" min="1" placeholder="من آية" data-k="ha"><input type="number" inputmode="numeric" min="1" placeholder="إلى آية" data-k="hb"><span></span></div><div class="hxc"></div><button class="add" type="button" data-hx="1">+ سورة أخرى</button><div class="note hu" style="margin:2px 0 0"></div><details class="nd"><summary>ملاحظة</summary><input type="text" data-k="n" placeholder="ملاحظة" style="margin-top:6px"></details><div class="cac"><button class="btn" data-next="1" type="button">تم · الطالب التالي</button><a class="btn alt" data-wa="1" target="_blank" rel="noopener">إرسال لولي الأمر</a></div><div class="tl" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button" data-tl="1">حفظ</button></div></div>';
+  c.innerHTML='<div class="top"><span class="nm"></span><span><button class="abs" data-min="1" aria-label="تصغير" type="button">▾</button><button class="rm" type="button" aria-label="إزالة الطالب">×</button></span></div><div class="stb"><button class="abs" type="button">غائب</button><button class="abs" data-ex="1" type="button">بعذر</button><button class="abs" data-late="1" type="button">متأخر</button></div><div class="late" style="display:none;margin-top:6px"><input type="number" inputmode="numeric" min="1" placeholder="دقائق التأخر" data-k="lm"></div><div class="sec">التقدير</div><div class="chips cg cg4">'+chips+'</div><div class="sec">الورد</div><div class="chips cg"><button type="button" class="chip" data-wd="أتم الورد">أتم الورد</button><button type="button" class="chip neg" data-wd="لم يتم الورد">لم يتم الورد</button></div><div class="wc"></div><button class="add" type="button">+ سورة أخرى</button><div class="sec">المحفوظ</div><div class="g4"><div class="sp"><input type="text" placeholder="بداية السورة" autocomplete="off"><div class="spl"></div></div><input type="number" inputmode="numeric" min="1" placeholder="من آية" data-k="ha"><input type="number" inputmode="numeric" min="1" placeholder="إلى آية" data-k="hb"><span></span></div><div class="hxc"></div><button class="add" type="button" data-hx="1">+ سورة أخرى</button><div class="note hu" style="margin:2px 0 0"></div><details class="nd"><summary>ملاحظة</summary><input type="text" data-k="n" placeholder="ملاحظة" style="margin-top:6px"></details><div class="cac"><button class="btn" data-next="1" type="button">تم · الطالب التالي</button><a class="btn alt" data-wa="1" target="_blank" rel="noopener">إرسال لولي الأمر</a></div><div class="tl" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button" data-tl="1">حفظ</button></div></div>';
   c.querySelector(".nm").textContent=n;
   const ab=c.querySelector(".stb .abs:not([data-ex]):not([data-late])"),wc=c.querySelector(".wc");
   const upd=()=>{const r=D[n]||{};c.classList.toggle("done",!!filled(r));c.querySelector("[data-late]").classList.toggle("on",!!r.late);c.querySelector(".late").style.display=r.late?"block":"none";ab.classList.toggle("on",!!(r.abs&&!r.ex));c.querySelector("[data-ex]").classList.toggle("on",!!r.ex);c.querySelectorAll(".chip[data-t]").forEach(b=>b.classList.toggle("on",!!(r.c&&r.c.includes(b.dataset.t))));c.querySelectorAll("[data-wd]").forEach(b=>b.classList.toggle("on",r.wd===b.dataset.wd));waUp();cntr()};
