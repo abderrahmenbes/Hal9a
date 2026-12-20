@@ -387,6 +387,21 @@ input,#list select{font-size:14px}
 .sr .sn,.ra .sn{font-size:15px}
 .pbs+.pbm{font-size:12px}
 @media (max-width:420px){.hero h1{font-size:23px}}
+/* ===== التبسيط: خطوات وقائمة مضغوطة ===== */
+.date label{display:none}
+.date{margin-bottom:10px;gap:8px}
+.date input{flex:1;min-width:0;padding:7px 10px;font-size:14px}
+#hol{padding:7px 14px;font-size:13px;min-height:0}
+.pbm{display:none!important}
+.qa{margin-bottom:12px}
+.rs{min-height:46px;padding:6px 12px;justify-content:space-between}
+.rn{flex:1;font-size:15px}
+.ri{font-weight:700;font-size:17px;flex:none}
+.rs.rec .ri{color:var(--accent)}.rs.nm .ri{color:var(--gold)}
+.rs.pend{border-color:var(--line)}
+#list .mr,#list .mr[open]{margin:8px 0 0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+#list .mr>summary{font-size:14px;color:var(--accent);font-weight:700;padding:6px 0;cursor:pointer}
+#list .mr .stb{margin-top:4px}
 </style>
 </head>
 <body>
@@ -399,10 +414,11 @@ input,#list select{font-size:14px}
 <div id="pbar" class="pbar" style="display:none"><div class="pb1"><div class="pbt" id="pbt"></div><button class="btn alt" id="endb" type="button" style="display:none">إنهاء الحصة</button></div><div class="pbs" id="pbs"></div><div class="pbm" id="pbm"></div></div>
 <div class="pane1">
 <div class="tabs" id="sesBar" style="display:none;grid-template-columns:1fr 1fr;margin:0 0 10px"><button id="sMo" type="button" class="tab on">الفترة الصباحية</button><button id="sEv" type="button" class="tab">الفترة المسائية</button></div>
-<div class="date"><label for="d">التاريخ</label><input type="date" id="d"><button class="btn alt" id="hol" type="button" style="white-space:nowrap">عطلة</button></div>
-<details class="rost" id="rost" open><summary><span class="rt1"><b>الطلاب</b><small id="rsm"></small></span></summary><div class="rb"><div id="rqw" style="display:none"><input type="text" id="rq" placeholder="ابحث عن طالب" autocomplete="off"></div><div class="rf" id="rf"><button type="button" data-f="pend"></button><button type="button" data-f="all"></button><button type="button" data-f="done"></button><button type="button" data-f="abs"></button></div><div id="rgrid" class="rgrid"></div><button class="add" id="radd" type="button" style="width:100%;margin-top:10px">+ طالب جديد</button></div></details>
-<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn" id="tas" type="button" style="flex:1;font-size:19px">التسميع</button><button class="btn alt" id="qab" type="button" style="flex:1;font-size:19px">حضور سريع</button></div>
+<div class="date"><label for="d">التاريخ</label><input type="date" id="d" aria-label="التاريخ"><button class="btn alt" id="hol" type="button" style="white-space:nowrap">عطلة</button></div>
+<details class="rost" id="rost" open><summary><span class="rt1"><b>التسميع</b><small id="rsm"></small></span></summary><div class="rb"><div id="rgrid" class="rgrid"></div><button class="add" id="redit" type="button" style="width:100%;margin-top:10px">تعديل الحضور</button></div></details>
+<div id="qrow" style="display:none"><button class="btn" id="tas" type="button" style="flex:1;font-size:19px">التسميع</button><button class="btn alt" id="qab" type="button" style="flex:1;font-size:19px">حضور سريع</button></div>
 <div id="qa" class="qa" style="display:none"></div>
+<button class="add" id="radd" type="button" style="width:100%;margin:0 0 10px;display:none">+ طالب جديد</button>
 <div id="pk" style="display:none;margin-bottom:12px"><input type="text" id="q" placeholder="بداية الاسم" autocomplete="off"><div id="sg"></div></div>
 <div id="left"></div>
 <div id="cnt"></div>
@@ -502,13 +518,13 @@ DLC={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([d
 const nz=s=>s.replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
 function wl(r){if(!r.w)r.w=r.ws?[{s:r.ws,a:r.wa||"",b:r.wb||""}]:[{s:"",a:"",b:""}];return r.w}
 function filled(r){return r&&(r.abs||(r.c&&r.c.length)||r.n||r.hs||r.wd||(r.hx||[]).some(o=>o.s)||(r.hu&&r.hu.z)||(r.wh&&r.wh.a)||wl(r).some(o=>o.s))}
-let EXP={},COL={},ROPEN=true,RF="pend";
+let EXP={},COL={},ROPEN=true,RF="pend",STEP="att",STEPKEY=null;
 let CDO={p:true,o:false,l:false};
 function didRec(r){return !!(r&&(r.hs||r.wd||(r.hx||[]).some(o=>o.s)||(r.hu&&r.hu.z)||(r.wh&&r.wh.a)||(r.w||[]).some(o=>o.s)||r.ws||r.n||(r.c&&r.c.some(x=>x!=="لم يحفظ"))))}
 const isNM=r=>!!(r&&r.c&&r.c.includes("لم يحفظ")&&!didRec(r));
 const lateTxt=r=>r&&r.late?"متأخر"+(r.lm?" "+r.lm+" د":""):"";
 function lateN(n,f,t){let c=0;Object.keys(S.days).forEach(k=>{if(S.hol[bd(k)]||(f&&k<f)||(t&&bd(k)>t))return;const e=S.days[k][n];if(e&&!e.abs&&e.late)c++});return c}
-function cntr(){const e=$("cnt");if(!e)return;const D=dayData();
+function cntr(){const e=$("cnt");if(!e)return;const D=dayData();applyStep();
  if(S.hol[$("d").value]){e.innerHTML="";pbDraw();rosterDraw();return}
  const present=S.names.filter(n=>D[n]&&!D[n].abs);
  e.innerHTML=vacNote()+(!present.length?'<div class="note" style="margin:0 0 6px">'+(isClassDay($("d").value)?'لم تبدأ الحصة بعد · لا غياب قبل حضور أول طالب.':'ليس من أيام الدراسة · إن كانت حصة إضافية فسجّل الحضور كالمعتاد.')+'</div>':'')+(missDays().length?'<div class="note" style="margin:0 0 6px">لديك '+missDays().length+' من أيام الدراسة بلا تسجيل، وتجدها في «الإعدادات ← سجل الأيام».</div>':'');
@@ -516,43 +532,21 @@ function cntr(){const e=$("cnt");if(!e)return;const D=dayData();
  pbDraw();rosterDraw()}
 function tsSt(){const D=dayData(),N=S.names.length,present=S.names.filter(n=>D[n]&&!D[n].abs),rec=present.filter(n=>didRec(D[n])),nm=present.filter(n=>isNM(D[n])),pend=present.filter(n=>!didRec(D[n])&&!isNM(D[n])),ab=S.names.filter(n=>D[n]&&D[n].abs);return{N,present,rec,nm,pend,ab}}
 function pbDraw(){const bar=$("pbar");if(!bar)return;const o=tsSt(),N=o.N;
- if(!N){bar.style.display="none";return}bar.style.display="";
- if(S.hol[$("d").value]){$("pbt").innerHTML="<b>اليوم عطلة</b>";$("pbs").innerHTML="";$("pbm").textContent="";$("endb").style.display="none";return}
- const pc=x=>(N?x*100/N:0)+"%";
- $("pbt").innerHTML=o.present.length?'<b>سمّع '+o.rec.length+' من '+o.present.length+' حاضر</b>'+(o.pend.length?' <span class="pbl">· تبقّى '+o.pend.length+'</span>':' <span class="pbl ok">· اكتمل ✓</span>'):'<b>لم يبدأ التسميع</b>';
- $("pbs").innerHTML='<i class="s1" style="width:'+pc(o.rec.length)+'"></i><i class="s2" style="width:'+pc(o.nm.length)+'"></i><i class="s3" style="width:'+pc(o.ab.length)+'"></i><i class="s4" style="width:'+pc(o.pend.length)+'"></i>';
- $("pbm").textContent="حاضر "+o.present.length+" · غائب "+o.ab.length+" · لم يُسجَّل "+(N-o.present.length-o.ab.length);
- $("endb").style.display=o.present.length?"":"none"}
+ if(!N){bar.style.display="none";return}bar.style.display="";const eb=$("endb"),ps=$("pbs");
+ if(S.hol[$("d").value]){$("pbt").innerHTML="<b>اليوم عطلة</b>";ps.style.display="none";eb.style.display="none";return}
+ if(STEP==="att"){$("pbt").innerHTML='<b>الخطوة 1 · الحضور</b> <span class="pbl">· حاضر '+o.present.length+' من '+N+'</span>';ps.style.display="none";eb.style.display="none";return}
+ const P=o.present.length||1,pc=x=>(x*100/P)+"%";
+ $("pbt").innerHTML='<b>سمّع '+o.rec.length+' من '+o.present.length+'</b>'+(o.pend.length?'':' <span class="pbl ok">· اكتمل ✓</span>');
+ ps.style.display="";ps.innerHTML='<i class="s1" style="width:'+pc(o.rec.length)+'"></i><i class="s2" style="width:'+pc(o.nm.length)+'"></i>';eb.style.display=""}
 function rosterDraw(){const g=$("rgrid");if(!g)return;const D=dayData(),ek=curKey(),o=tsSt();
- $("rsm").textContent=S.names.length?(o.present.length?"سمّع "+o.rec.length+" من "+o.present.length+" حاضر":"اضغط على اسم الطالب"):"";
- const rq=$("rq"),q=rq?nz(rq.value):"";$("rqw").style.display=S.names.length>8?"":"none";
- const d=$("rost");if(d.open!==ROPEN)d.open=ROPEN;
- g.innerHTML="";if(!S.names.length){g.innerHTML='<p class="note" style="grid-column:1/-1">لا توجد أسماء بعد. اضغط «+ طالب جديد» أو أضفها من الإعدادات.</p>';return}
- const grp=n=>{const r=D[n];return r&&r.abs?"abs":r&&(didRec(r)||isNM(r))?"done":"pend"};
- const cP=S.names.filter(n=>grp(n)==="pend").length,cD=S.names.filter(n=>grp(n)==="done").length,cA=S.names.filter(n=>grp(n)==="abs").length;
- const fb=$("rf").querySelectorAll("button");fb.forEach(b=>{const f=b.dataset.f;b.textContent=f==="pend"?"لم يسمّعوا بعد ("+cP+")":f==="done"?"سمّعوا ("+cD+")":f==="abs"?"غائبون ("+cA+")":"الكل ("+S.names.length+")";b.classList.toggle("on",RF===f);b.onclick=()=>{RF=f;rosterDraw()}});
- g.classList.toggle("one",RF==="abs");
- if(RF==="abs"){const L=S.names.filter(n=>grp(n)==="abs").filter(n=>!q||nz(n).split(" ").some(w=>w.startsWith(q))||nz(n).startsWith(q));
-  if(!L.length){g.innerHTML='<p class="note" style="grid-column:1/-1">لا يوجد غائبون ✓</p>';return}
-  L.forEach(n=>{const r=D[n],row=document.createElement("div");row.className="sr ra";
-   row.innerHTML='<span class="sn"></span><span class="ss a"></span><i class="br"></i><a class="btn alt" target="_blank" rel="noopener">إرسال</a><button class="btn alt" type="button" data-ex="1"></button><button class="btn alt" type="button" data-p="1">حاضر</button><div class="tl" style="display:none;flex-basis:100%"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button">حفظ</button></div></div>';
-   row.querySelector(".sn").textContent=n;row.querySelector(".ss").textContent=r.ex?"بعذر":"بلا عذر";row.querySelector("[data-ex]").textContent=r.ex?"بلا عذر":"بعذر";
-   const wa=row.querySelector("a"),up=()=>{const u=waLink(n,ek),sent=!!(r.sentMsg===u&&P(n).tel);wa.href=u;wa.textContent=!P(n).tel?"أضف رقم":sent?"تم ✓":"إرسال";wa.classList.toggle("ok",sent)};up();
-   wa.onclick=e=>{if(!P(n).tel){e.preventDefault();const t=row.querySelector(".tl");t.style.display="block";t.querySelector("input").focus()}else{r.sentMsg=waLink(n,ek);save();setTimeout(up,60)}};
-   row.querySelector(".tl button").onclick=()=>{const t=row.querySelector(".tl"),v=t.querySelector("input").value.trim();if(!v)return;P(n).tel=v;save();t.style.display="none";up()};
-   row.querySelector("[data-ex]").onclick=()=>{r.ex=!r.ex;if(!r.ex)delete r.ex;save();render()};
-   row.querySelector("[data-p]").onclick=()=>{D[n]={t:Date.now()};save();render()};
-   g.appendChild(row)});return}
- S.names.forEach(n=>{if(RF!=="all"&&grp(n)!==RF)return;if(q&&!nz(n).split(" ").some(w=>w.startsWith(q))&&!nz(n).startsWith(q))return;
-  const r=D[n];let st="new",tx="لم يُسجَّل";
-  if(r&&r.abs){st="abs";tx=r.ex?"غائب بعذر":"غائب"}else if(r&&didRec(r)){st="rec";tx="سمّع ✓"}else if(r&&isNM(r)){st="nm";tx="لم يحفظ"}else if(r){st="pend";tx="بانتظار التسميع"}
-  const k=ek+"|"+n,cur=!!(EXP[k]&&!COL[k]&&!(r&&r.abs));
-  const b=document.createElement("button");b.type="button";b.className="rs "+st+(cur?" cur":"");
-  b.innerHTML='<span class="rtx"><span class="rn"></span><small></small></span>';
-  b.querySelector(".rn").textContent=n;b.querySelector("small").textContent=cur?"مفتوح الآن":tx;
-  b.onclick=()=>{const D2=dayData();if(D2[n]&&D2[n].abs)D2[n]={t:Date.now()};pick(n)};
-  g.appendChild(b)});
- if(!g.children.length)g.innerHTML='<p class="note" style="grid-column:1/-1">'+(q?"لا يوجد طالب بهذا الاسم.":RF==="pend"?"الجميع سمّعوا ✓":"لا يوجد طلاب هنا.")+'</p>'}
+ $("rsm").textContent=o.present.length?(o.pend.length?"تبقّى "+o.pend.length+" من "+o.present.length:"اكتمل التسميع ✓"):"";
+ const d=$("rost");if(d.open!==ROPEN)d.open=ROPEN;g.innerHTML="";
+ const dn=n=>didRec(D[n])||isNM(D[n])?1:0,L=o.present.slice().sort((a,b)=>dn(a)-dn(b));
+ if(!L.length){g.innerHTML='<p class="note" style="grid-column:1/-1">لم تحدد أحدًا حاضرًا.</p>';return}
+ L.forEach(n=>{const r=D[n],k=ek+"|"+n,cur=!!(EXP[k]&&!COL[k]);
+  const b=document.createElement("button");b.type="button";b.className="rs "+(didRec(r)?"rec":isNM(r)?"nm":"pend")+(cur?" cur":"");
+  b.innerHTML='<span class="rn"></span><span class="ri"></span>';b.querySelector(".rn").textContent=n;b.querySelector(".ri").textContent=didRec(r)?"✓":isNM(r)?"✗":"";
+  b.onclick=()=>pick(n);g.appendChild(b)})}
 function nextStu(n){const D=dayData(),A=S.names,i=A.indexOf(n),ok=m=>D[m]&&!D[m].abs&&!didRec(D[m])&&!isNM(D[m]);
  for(let k=1;k<A.length;k++){const m=A[(i+k)%A.length];if(m!==n&&ok(m)){pick(m);return}}
  ROPEN=true;render();window.scrollTo({top:0,behavior:"smooth"})}
@@ -575,29 +569,34 @@ function showSummary(){const old=$("sumo");if(old)old.remove();const D=dayData()
  $("sX").onclick=close}
 $("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n])D[n]={abs:true,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"]});save();render();showSummary()});
 $("rost").addEventListener("toggle",()=>{ROPEN=$("rost").open});
-$("rq").addEventListener("input",rosterDraw);
+$("redit").onclick=()=>{STEP="att";render();window.scrollTo({top:0})};
 $("radd").onclick=()=>{const p=$("pk");p.style.display="block";$("q").value="";$("sg").innerHTML="";$("q").focus();p.scrollIntoView({behavior:"smooth",block:"center"})};
-function qaDraw(){const box=$("qa"),D=dayData();
- box.innerHTML='<div class="sec">من حضر اليوم؟</div><div class="qg"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn alt" id="qall" type="button" style="flex:1">الكل حاضر</button><button class="btn" id="qdone" type="button" style="flex:1">تم</button></div>';
+function qaDraw(){const box=$("qa"),D=dayData(),np=S.names.filter(n=>D[n]&&!D[n].abs).length;
+ box.innerHTML='<div class="sec" style="margin-top:0">من حضر اليوم؟ <span class="note" style="font-weight:400">اضغط على كل حاضر</span></div><div class="qg"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn alt" id="qall" type="button" style="flex:1">الكل حاضر</button><button class="btn" id="qdone" type="button" style="flex:2">تم · ابدأ التسميع'+(np?' ('+np+')':'')+'</button></div>';
  const g=box.querySelector(".qg");
+ if(!S.names.length)g.innerHTML='<p class="note" style="grid-column:1/-1">لا توجد أسماء. اضغط «+ طالب جديد».</p>';
  S.names.forEach(n=>{const b=document.createElement("button");b.type="button";const on=D[n]&&!D[n].abs;b.className="qb"+(on?" on":"");b.textContent=n;
-  b.onclick=()=>{const r=D[n];if(r&&!r.abs){if(didRec(r))return;delete D[n]}else D[n]={t:Date.now()};save();render();qaDraw()};g.appendChild(b)});
- $("qall").onclick=()=>{S.names.forEach(n=>{if(!D[n])D[n]={t:Date.now()}});save();render();qaDraw()};
- $("qdone").onclick=()=>{if(S.names.some(n=>D[n]&&!D[n].abs)){S.names.forEach(n=>{if(!D[n])D[n]={abs:true,t:Date.now()}});save();RF="abs";render()}box.style.display="none"}}
+  b.onclick=()=>{const r=D[n];if(r&&!r.abs){if(didRec(r))return;delete D[n]}else D[n]={t:Date.now()};save();render()};g.appendChild(b)});
+ $("qall").onclick=()=>{S.names.forEach(n=>{if(!D[n]||D[n].abs)D[n]={t:Date.now()}});save();render()};
+ const qd=$("qdone");qd.style.opacity=np?"":".5";
+ qd.onclick=()=>{if(!S.names.some(n=>D[n]&&!D[n].abs))return;S.names.forEach(n=>{if(!D[n])D[n]={abs:true,t:Date.now()}});STEP="rec";ROPEN=true;save();render();window.scrollTo({top:0})}}
+function applyStep(){const hol=!!S.hol[$("d").value],att=STEP==="att"&&!hol,rec=STEP==="rec"&&!hol;
+ $("qa").style.display=att?"block":"none";$("radd").style.display=att?"block":"none";$("rost").style.display=rec?"":"none";if(att)qaDraw()}
 $("qab").onclick=()=>{const b=$("qa"),s=b.style.display==="none";b.style.display=s?"block":"none";if(s)qaDraw()};
 
 function render(){
  const L=$("list");L.innerHTML="";const D=dayData(),dk=$("d").value,ek=curKey();
+ if(STEPKEY!==ek){STEPKEY=ek;STEP=S.names.some(n=>D[n])?"rec":"att"}if(STEP==="rec"&&!S.names.some(n=>D[n]&&!D[n].abs))STEP="att";
  const ab1=n=>D[n].abs&&!EXP[ek+"|"+n]?1:0,open=S.names.filter(n=>D[n]).sort((a,b)=>ab1(a)-ab1(b)||(D[b].t||0)-(D[a].t||0));
  cntr();
- if(!open.length){L.innerHTML='<p class="note">ابدأ بـ«التسميع» أو «حضور سريع».</p>';return}
+ if(STEP!=="rec"||!open.length)return;
  open.forEach(n=>{
   const key=ek+"|"+n;
-  if(COL[key]){const c=document.createElement("div");c.className="st pend";c.innerHTML='<div class="top"><span><span class="nm"></span><span class="note tg"></span></span><span style="display:flex;gap:6px"><a class="btn alt" data-wa2="1" target="_blank" rel="noopener" style="padding:6px 12px">إرسال</a><button class="btn alt" type="button" style="padding:6px 14px">تعديل</button></span></div>';
+  if(COL[key])return;if(false){const c=document.createElement("div");c.className="st pend";c.innerHTML='<div class="top"><span><span class="nm"></span><span class="note tg"></span></span><span style="display:flex;gap:6px"><a class="btn alt" data-wa2="1" target="_blank" rel="noopener" style="padding:6px 12px">إرسال</a><button class="btn alt" type="button" style="padding:6px 14px">تعديل</button></span></div>';
    const wv=wTxt(D[n]),hv=hTxt(D[n]);c.querySelector(".nm").textContent=n;
    c.querySelector(".tg").textContent=[wv.length?"ورد: "+wv.join("، "):"",hv.length?"محفوظ: "+hv.join(" — "):"",(D[n].c||[]).join("، "),lateTxt(D[n])].filter(Boolean).join(" · ");
    c.querySelector("button").onclick=()=>{COL[key]=false;render()};{const w2=c.querySelector("[data-wa2]"),u=waLink(n,ek);w2.href=u;if(D[n].sentMsg===u&&P(n).tel){w2.textContent="تم ✓";w2.classList.add("ok")}w2.onclick=()=>{if(P(n).tel){D[n].sentMsg=u;save();w2.textContent="تم ✓";w2.classList.add("ok")}}}L.appendChild(c);return}
-  if(D[n].abs&&!EXP[key]){const c=document.createElement("div");c.className="st pend absn";
+  if(D[n].abs&&!EXP[key])return;if(false){const c=document.createElement("div");c.className="st pend absn";
    c.innerHTML='<div class="top"><span><span class="nm"></span><span class="note tg"></span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn alt" data-wa4="1" target="_blank" rel="noopener" style="padding:6px 12px">إرسال</a><button class="btn alt" data-pr="1" type="button" style="padding:6px 12px">حاضر</button><button class="btn alt" data-ed="1" type="button" style="padding:6px 12px">تعديل</button></span></div><div class="tl" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button" data-tl="1">حفظ</button></div></div>';
    c.querySelector(".nm").textContent=n;c.querySelector(".tg").textContent=D[n].ex?" · غائب بعذر":" · غائب";
    const wa=c.querySelector("[data-wa4]"),up4=()=>{const u=waLink(n,ek),sent=!!(D[n].sentMsg===u&&P(n).tel);wa.href=u;wa.textContent=!P(n).tel?"أضف رقم الأب":sent?"تم ✓":"إرسال";wa.classList.toggle("ok",sent)};up4();
@@ -608,8 +607,8 @@ function render(){
    L.appendChild(c);return}
   if(!didRec(D[n])&&!EXP[key])return;
   const c=document.createElement("div");c.className="st";
-  const chips=PAIRS.flat().map((t,i)=>'<button type="button" class="chip'+(i%2?' neg':'')+'" data-t="'+t+'">'+t+'</button>').join("");
-  c.innerHTML='<div class="top"><span class="nm"></span><span><button class="abs" data-min="1" aria-label="تصغير" type="button">▾</button><button class="rm" type="button" aria-label="إزالة الطالب">×</button></span></div><div class="stb"><button class="abs" type="button">غائب</button><button class="abs" data-ex="1" type="button">بعذر</button><button class="abs" data-late="1" type="button">متأخر</button></div><div class="late" style="display:none;margin-top:6px"><input type="number" inputmode="numeric" min="1" placeholder="دقائق التأخر" data-k="lm"></div><div class="sec">التقدير</div><div class="chips cg cg4">'+chips+'</div><div class="sec">الورد</div><div class="chips cg"><button type="button" class="chip" data-wd="أتم الورد">أتم الورد</button><button type="button" class="chip neg" data-wd="لم يتم الورد">لم يتم الورد</button></div><div class="wc"></div><button class="add" type="button">+ سورة أخرى</button><div class="sec">المحفوظ</div><div class="g4"><div class="sp"><input type="text" placeholder="بداية السورة" autocomplete="off"><div class="spl"></div></div><input type="number" inputmode="numeric" min="1" placeholder="من آية" data-k="ha"><input type="number" inputmode="numeric" min="1" placeholder="إلى آية" data-k="hb"><span></span></div><div class="hxc"></div><button class="add" type="button" data-hx="1">+ سورة أخرى</button><div class="note hu" style="margin:2px 0 0"></div><details class="nd"><summary>ملاحظة</summary><input type="text" data-k="n" placeholder="ملاحظة" style="margin-top:6px"></details><div class="cac"><button class="btn" data-next="1" type="button">تم · الطالب التالي</button><a class="btn alt" data-wa="1" target="_blank" rel="noopener">إرسال لولي الأمر</a></div><div class="tl" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button" data-tl="1">حفظ</button></div></div>';
+  const chB=(t,i)=>'<button type="button" class="chip'+(i%2?' neg':'')+'" data-t="'+t+'">'+t+'</button>',chips=PAIRS.flat().slice(0,2).map((t,i)=>chB(t,i)).join(""),chipsX=PAIRS.flat().slice(2).map((t,i)=>chB(t,i+2)).join("");
+  c.innerHTML='<div class="top"><span class="nm"></span><span><button class="abs" data-min="1" aria-label="تصغير" type="button">▾</button><button class="rm" type="button" aria-label="إزالة الطالب">×</button></span></div><div class="sec">التقدير</div><div class="chips cg">'+chips+'</div><div class="sec">الورد</div><div class="chips cg"><button type="button" class="chip" data-wd="أتم الورد">أتم الورد</button><button type="button" class="chip neg" data-wd="لم يتم الورد">لم يتم الورد</button></div><div class="wc"></div><button class="add" type="button">+ سورة أخرى</button><div class="sec">المحفوظ</div><div class="g4"><div class="sp"><input type="text" placeholder="بداية السورة" autocomplete="off"><div class="spl"></div></div><input type="number" inputmode="numeric" min="1" placeholder="من آية" data-k="ha"><input type="number" inputmode="numeric" min="1" placeholder="إلى آية" data-k="hb"><span></span></div><div class="hxc"></div><button class="add" type="button" data-hx="1">+ سورة أخرى</button><div class="note hu" style="margin:2px 0 0"></div><details class="mr"><summary>المزيد</summary><div class="stb"><button class="abs" type="button">غائب</button><button class="abs" data-ex="1" type="button">بعذر</button><button class="abs" data-late="1" type="button">متأخر</button></div><div class="late" style="display:none;margin-top:6px"><input type="number" inputmode="numeric" min="1" placeholder="دقائق التأخر" data-k="lm"></div><div class="sec">تقدير إضافي</div><div class="chips cg">'+chipsX+'</div><input type="text" data-k="n" placeholder="ملاحظة" style="margin-top:8px"></details><div class="cac"><button class="btn" data-next="1" type="button">تم · الطالب التالي</button><a class="btn alt" data-wa="1" target="_blank" rel="noopener">إرسال لولي الأمر</a></div><div class="tl" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button" data-tl="1">حفظ</button></div></div>';
   c.querySelector(".nm").textContent=n;
   const ab=c.querySelector(".stb .abs:not([data-ex]):not([data-late])"),wc=c.querySelector(".wc");
   const upd=()=>{const r=D[n]||{};c.classList.toggle("done",!!filled(r));c.querySelector("[data-late]").classList.toggle("on",!!r.late);c.querySelector(".late").style.display=r.late?"block":"none";ab.classList.toggle("on",!!(r.abs&&!r.ex));c.querySelector("[data-ex]").classList.toggle("on",!!r.ex);c.querySelectorAll(".chip[data-t]").forEach(b=>b.classList.toggle("on",!!(r.c&&r.c.includes(b.dataset.t))));c.querySelectorAll("[data-wd]").forEach(b=>b.classList.toggle("on",r.wd===b.dataset.wd));waUp();cntr()};
@@ -620,7 +619,7 @@ function render(){
     spInit(row.querySelector(".sp"),o.s,v=>{o.s=v;r.abs=false;save();upd()});const b=row.querySelector(".rm");if(b)b.onclick=()=>{A.splice(i,1);save();drawW();upd()}})};
   spInit(c.querySelector(":scope > .g4 .sp"),D[n].hs,v=>{const r=D[n];r.hs=v;r.abs=false;save();upd()});
   c.querySelectorAll("input[data-k]").forEach(e=>{e.value=D[n][e.dataset.k]||"";e.addEventListener("input",()=>{const r=D[n];r[e.dataset.k]=e.value.trim();r.abs=false;save();upd()})});
-  if(D[n].n)c.querySelector(".nd").open=true;
+  if(D[n].n||D[n].late||D[n].ex||(D[n].c||[]).some(t=>t==="جيد"||t==="متهاون"))c.querySelector(".mr").open=true;
   c.querySelectorAll(".chip[data-t]").forEach(b=>b.addEventListener("click",()=>{const r=D[n],t=b.dataset.t,o=PAIRS.find(p=>p.includes(t)).find(u=>u!==t);let a=(r.c||[]).filter(u=>u!==o);a=a.includes(t)?a.filter(u=>u!==t):a.concat(t);r.c=a;r.abs=false;save();upd()}));
   c.querySelector(".add").onclick=()=>{wl(D[n]).push({s:"",a:"",b:""});save();drawW()};
   ab.onclick=()=>{const t=D[n].t;D[n]=(D[n].abs&&!D[n].ex)?{t}:{abs:true,t};save();render()};
