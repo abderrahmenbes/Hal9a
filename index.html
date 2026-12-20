@@ -314,7 +314,8 @@ summary{color:var(--accent)}
 .sr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .sr .sn{flex:1;font-weight:700;min-width:0}
 .sr .ss{font-size:13px;color:var(--mute)}.sr .ss.r{color:var(--accent);font-weight:700}.sr .ss.a{color:#b04a3a}
-.sr .btn{padding:6px 14px;font-size:14px;min-width:84px}
+.sr .btn{padding:6px 14px;font-size:14px;min-width:84px;flex:1}
+.sr .btn.on{background:var(--soft);border-color:var(--accent)}
 .sbt{display:flex;flex-direction:column;gap:8px;margin-top:14px;position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));background:var(--card);padding:10px 0 calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .sbt .btn{min-height:48px;width:100%}
 @media (min-width:1000px){
@@ -566,18 +567,22 @@ function nextStu(n){const D=dayData(),A=S.names,i=A.indexOf(n),ok=m=>D[m]&&!D[m]
  ROPEN=true;render();window.scrollTo({top:0,behavior:"smooth"})}
 function showSummary(){const old=$("sumo");if(old)old.remove();const D=dayData(),ek=curKey(),o=tsSt();
  const ov=document.createElement("div");ov.className="acs";ov.id="sumo";
- ov.innerHTML='<div class="acp"><div class="sec" style="margin:0 0 2px">ملخص الحصة</div><div class="note" style="margin:0 0 10px" id="sdt"></div><div class="sumk"><div class="kp"><b>'+o.present.length+'</b><small>حاضر</small></div><div class="kp"><b>'+o.rec.length+'</b><small>سمّع</small></div><div class="kp"><b>'+o.nm.length+'</b><small>لم يحفظ</small></div><div class="kp"><b>'+o.ab.length+'</b><small>غائب</small></div></div><div class="sec">إرسال لأولياء الأمور</div><div id="sml"></div><div class="sbt"><button class="btn" id="sGo" type="button">إنشاء الجدول</button>'+(o.ab.length?'<button class="btn alt" id="sAb" type="button">رسالة الغائبين للمجموعة</button>':'')+'<button class="btn alt" id="sX" type="button">إغلاق</button></div></div>';
+ ov.innerHTML='<div class="acp"><div class="sec" style="margin:0 0 2px">ملخص الحصة</div><div class="note" style="margin:0 0 10px" id="sdt"></div><div class="sumk"><div class="kp"><b>'+o.present.length+'</b><small>حاضر</small></div><div class="kp"><b>'+o.rec.length+'</b><small>سمّع</small></div><div class="kp"><b>'+o.nm.length+'</b><small>لم يحفظ</small></div><div class="kp"><b>'+o.ab.length+'</b><small>غائب</small></div></div><div class="sec">الغائبون · إرسال لأولياء الأمور</div><div id="sml"></div><div class="sbt"><button class="btn" id="sGo" type="button">إنشاء الجدول</button>'+(o.ab.length?'<button class="btn alt" id="sAb" type="button">رسالة الغائبين للمجموعة</button>':'')+'<button class="btn alt" id="sX" type="button">إغلاق</button></div></div>';
  document.body.appendChild(ov);$("sdt").textContent=label(ek);
  const close=()=>ov.remove();ov.addEventListener("click",e=>{if(e.target===ov)close()});
  const L=$("sml");
- S.names.forEach(n=>{const r=D[n]||{};let tx=r.abs?(r.ex?"غائب بعذر":"غائب"):didRec(r)?"سمّع":"لم يحفظ";
-  const row=document.createElement("div");row.className="sr";
-  row.innerHTML='<span class="sn"></span><span class="ss"></span><a class="btn alt" target="_blank" rel="noopener">إرسال</a><div class="tl" style="display:none;flex-basis:100%"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button">حفظ</button></div></div>';
-  row.querySelector(".sn").textContent=n;const ss=row.querySelector(".ss");ss.textContent=tx;ss.className="ss "+(r.abs?"a":didRec(r)?"r":"m");
-  const wa=row.querySelector("a"),up=()=>{const u=waLink(n,ek),sent=!!(D[n]&&D[n].sentMsg===u&&P(n).tel);wa.href=u;wa.textContent=!P(n).tel?"أضف رقم":sent?"تم ✓":"إرسال";wa.classList.toggle("ok",sent)};up();
-  wa.onclick=e=>{if(!P(n).tel){e.preventDefault();const t=row.querySelector(".tl");t.style.display="block";t.querySelector("input").focus()}else{if(!D[n])D[n]={};D[n].sentMsg=waLink(n,ek);save();setTimeout(up,60)}};
-  row.querySelector(".tl button").onclick=()=>{const t=row.querySelector(".tl"),v=t.querySelector("input").value.trim();if(!v)return;P(n).tel=v;save();t.style.display="none";up()};
-  L.appendChild(row)});
+ const ABS=S.names.filter(n=>D[n]&&D[n].abs);
+ if(!ABS.length)L.innerHTML='<p class="note">لا يوجد غائبون اليوم ✓</p>';
+ ABS.forEach(n=>{const row=document.createElement("div");row.className="sr";L.appendChild(row);
+  const draw=()=>{const r=D[n];row.innerHTML='<span class="sn"></span><span class="ss a"></span><i class="br"></i><a class="btn alt" target="_blank" rel="noopener">إرسال</a><button class="btn alt" type="button" data-ex="1"></button><div class="tl" style="display:none;flex-basis:100%"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button">حفظ</button></div></div>';
+   row.querySelector(".sn").textContent=n;row.querySelector(".ss").textContent=r.ex?"غائب بعذر":"غائب";
+   const eb=row.querySelector("[data-ex]"),wa=row.querySelector("a");eb.textContent=r.ex?"إلغاء العذر":"بعذر";eb.classList.toggle("on",!!r.ex);
+   eb.onclick=()=>{if(r.ex)delete r.ex;else r.ex=true;save();render();draw()};
+   if(r.ex){wa.style.display="none";return}
+   const up=()=>{const u=waLink(n,ek),sent=!!(r.sentMsg===u&&P(n).tel);wa.href=u;wa.textContent=!P(n).tel?"أضف رقم":sent?"تم ✓":"إرسال";wa.classList.toggle("ok",sent)};up();
+   wa.onclick=e=>{if(!P(n).tel){e.preventDefault();const t=row.querySelector(".tl");t.style.display="block";t.querySelector("input").focus()}else{r.sentMsg=waLink(n,ek);save();setTimeout(up,60)}};
+   row.querySelector(".tl button").onclick=()=>{const t=row.querySelector(".tl"),v=t.querySelector("input").value.trim();if(!v)return;P(n).tel=v;save();t.style.display="none";up()}};
+  draw()});
  $("sGo").onclick=()=>{close();$("make").click()};
  const ab=$("sAb");if(ab)ab.onclick=()=>{close();AM=true;amDraw();const m=$("amp");if(m)m.scrollIntoView({behavior:"smooth",block:"center"})};
  $("sX").onclick=close}
