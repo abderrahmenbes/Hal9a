@@ -430,6 +430,7 @@ input,#list select{font-size:14px}
 <div class="pane1">
 <div class="tabs" id="sesBar" style="display:none;grid-template-columns:1fr 1fr;margin:0 0 10px"><button id="sMo" type="button" class="tab on">الفترة الصباحية</button><button id="sEv" type="button" class="tab">الفترة المسائية</button></div>
 <div class="date"><label for="d">التاريخ</label><input type="date" id="d" aria-label="التاريخ"><button class="btn alt" id="hol" type="button" style="white-space:nowrap">عطلة</button></div>
+<input type="text" id="tsq" placeholder="ابحث عن طالب" autocomplete="off" aria-label="ابحث عن طالب" style="margin-bottom:10px">
 <details class="rost" id="rost" open><summary><span class="rt1"><b>التسميع</b><small id="rsm"></small></span></summary><div class="rb"><div id="rgrid" class="rgrid"></div><button class="add" id="redit" type="button" style="width:100%;margin-top:10px">تعديل الحضور</button></div></details>
 <div id="qrow" style="display:none"><button class="btn" id="tas" type="button" style="flex:1;font-size:19px">التسميع</button><button class="btn alt" id="qab" type="button" style="flex:1;font-size:19px">حضور سريع</button></div>
 <div id="qa" class="qa" style="display:none"></div>
@@ -556,8 +557,8 @@ function pbDraw(){const bar=$("pbar");if(!bar)return;const o=tsSt(),N=o.N;
 function rosterDraw(){const g=$("rgrid");if(!g)return;const D=dayData(),ek=curKey(),o=tsSt();
  $("rsm").textContent=o.present.length?(o.pend.length?"اختر الطالب · تبقّى "+o.pend.length:"اكتمل التسميع ✓"):"";
  const d=$("rost");if(d.open!==ROPEN)d.open=ROPEN;g.innerHTML="";
- const L=o.pend;
- if(!L.length){g.innerHTML='<p class="note" style="grid-column:1/-1">'+(o.present.length?"اكتمل التسميع ✓":"لم تحدد أحدًا حاضرًا.")+'</p>';return}
+ const q=nz($("tsq").value),L=q?o.present.filter(n=>nz(n).includes(q)):o.pend;
+ if(!L.length){g.innerHTML='<p class="note" style="grid-column:1/-1">'+(q?"لا يوجد طالب بهذا الاسم بين الحاضرين.":o.present.length?"اكتمل التسميع ✓":"لم تحدد أحدًا حاضرًا.")+'</p>';return}
  L.forEach(n=>{const r=D[n],k=ek+"|"+n,cur=!!(EXP[k]&&!COL[k]);
   const b=document.createElement("button");b.type="button";b.className="rs "+(didRec(r)?"rec":isNM(r)?"nm":"pend")+(cur?" cur":"");
   b.innerHTML='<span class="rn"></span><span class="ri"></span>';b.querySelector(".rn").textContent=n;b.querySelector(".ri").textContent=didRec(r)?"✓":isNM(r)?"✗":"";
@@ -588,19 +589,21 @@ function showSummary(){const old=$("sumo");if(old)old.remove();const D=dayData()
  $("sX").onclick=close}
 $("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n])D[n]={abs:true,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"]});save();render();showSummary()});
 $("rost").addEventListener("toggle",()=>{ROPEN=$("rost").open});
+$("tsq").addEventListener("input",()=>{ROPEN=true;applyStep();rosterDraw()});
 $("redit").onclick=()=>{STEP="att";render();window.scrollTo({top:0})};
 $("radd").onclick=()=>{const p=$("pk");p.style.display="block";$("q").value="";$("sg").innerHTML="";$("q").focus();p.scrollIntoView({behavior:"smooth",block:"center"})};
 function qaDraw(){const box=$("qa"),D=dayData(),np=S.names.filter(n=>D[n]&&!D[n].abs).length;
  box.innerHTML='<div class="sec" style="margin-top:0">من حضر اليوم؟ <span class="note" style="font-weight:400">اضغط على كل حاضر</span></div><div class="qg"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn alt" id="qall" type="button" style="flex:1">الكل حاضر</button><button class="btn" id="qdone" type="button" style="flex:2">تم · ابدأ التسميع'+(np?' ('+np+')':'')+'</button></div>';
  const g=box.querySelector(".qg");
  if(!S.names.length)g.innerHTML='<p class="note" style="grid-column:1/-1">لا توجد أسماء. اضغط «+ طالب جديد».</p>';
- S.names.forEach(n=>{const b=document.createElement("button");b.type="button";const on=D[n]&&!D[n].abs;b.className="qb"+(on?" on":"");b.textContent=n;
+ const tq=nz($("tsq").value),sel=S.names.filter(n=>!tq||nz(n).includes(tq));if(!sel.length)g.innerHTML='<p class="note" style="grid-column:1/-1">لا يوجد طالب بهذا الاسم.</p>';
+ sel.forEach(n=>{const b=document.createElement("button");b.type="button";const on=D[n]&&!D[n].abs;b.className="qb"+(on?" on":"");b.textContent=n;
   b.onclick=()=>{const r=D[n];if(r&&!r.abs){if(didRec(r))return;delete D[n]}else D[n]={t:Date.now()};save();render()};g.appendChild(b)});
  $("qall").onclick=()=>{S.names.forEach(n=>{if(!D[n]||D[n].abs)D[n]={t:Date.now()}});save();render()};
  const qd=$("qdone");qd.style.opacity=np?"":".5";
  qd.onclick=()=>{if(!S.names.some(n=>D[n]&&!D[n].abs))return;S.names.forEach(n=>{if(!D[n])D[n]={abs:true,t:Date.now()}});STEP="rec";ROPEN=true;save();render();window.scrollTo({top:0})}}
 function applyStep(){const hol=!!S.hol[$("d").value],att=STEP==="att"&&!hol,rec=STEP==="rec"&&!hol;
- $("qa").style.display=att?"block":"none";$("radd").style.display=att?"block":"none";$("rost").style.display=rec?"":"none";if(att)qaDraw()}
+ $("qa").style.display=att?"block":"none";$("radd").style.display=att?"block":"none";$("rost").style.display=rec?"":"none";$("tsq").style.display=hol?"none":"";if(att)qaDraw()}
 $("qab").onclick=()=>{const b=$("qa"),s=b.style.display==="none";b.style.display=s?"block":"none";if(s)qaDraw()};
 
 function render(){
@@ -663,7 +666,7 @@ function render(){
 function sug(){const q=nz($("q").value),sg=$("sg"),D=dayData();sg.innerHTML="";if(!q)return;
  S.names.filter(n=>{const m=nz(n);return m.startsWith(q)||m.split(" ").some(w=>w.startsWith(q))}).slice(0,10).forEach(n=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=n+(D[n]?" ✓":"");b.onclick=()=>pick(n);sg.appendChild(b)});
  if(!sg.children.length){const nm=$("q").value.replace(/\s+/g," ").trim(),b=document.createElement("button");b.type="button";b.className="chip on";b.textContent="+ إضافة «"+nm+"» كطالب جديد";b.onclick=()=>{S.names.push(nm);P(nm);save();$("names").value=S.names.join("\n");pick(nm)};sg.appendChild(b)}}
-function pick(n){ROPEN=window.innerWidth>=1000;const D=dayData();if(!D[n])D[n]={};D[n].t=Date.now();EXP[curKey()+"|"+n]=1;COL[curKey()+"|"+n]=false;S.names.forEach(m=>{if(m!==n&&D[m]&&didRec(D[m]))COL[curKey()+"|"+m]=true});save();$("q").value="";$("sg").innerHTML="";$("pk").style.display="none";render();$("list").firstChild.scrollIntoView({behavior:"smooth",block:"start"})}
+function pick(n){$("tsq").value="";ROPEN=window.innerWidth>=1000;const D=dayData();if(!D[n])D[n]={};D[n].t=Date.now();EXP[curKey()+"|"+n]=1;COL[curKey()+"|"+n]=false;S.names.forEach(m=>{if(m!==n&&D[m]&&didRec(D[m]))COL[curKey()+"|"+m]=true});save();$("q").value="";$("sg").innerHTML="";$("pk").style.display="none";render();$("list").firstChild.scrollIntoView({behavior:"smooth",block:"start"})}
 $("tas").onclick=()=>{const p=$("pk"),show=p.style.display==="none";p.style.display=show?"block":"none";if(show){$("q").value="";$("sg").innerHTML="";$("q").focus()}};
 $("q").addEventListener("input",sug);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("sg").querySelector("button");if(b)b.click()}});
