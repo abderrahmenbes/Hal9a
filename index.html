@@ -822,7 +822,10 @@ function drawProfile(n){return new Promise(res=>{
   const bx=(x,c,t,v,sub)=>{g.fillStyle=c;g.fillRect(x,560,bw,170);g.textAlign="center";g.fillStyle="#1d2a23";g.font="400 32px Tahoma,Arial,sans-serif";g.fillText(t,x+bw/2,578);g.font="700 62px Tahoma,Arial,sans-serif";g.fillText(v,x+bw/2,622);g.font="400 28px Tahoma,Arial,sans-serif";g.fillStyle="#667269";g.fillText(sub,x+bw/2,694);g.textAlign="right"};
   bx(R-bw,PC.s,"نسبة الحضور",has?s.pp+"%":"—",has?s.P+" يوم من "+s.T:"");
   bx(M,"#f6e4de","نسبة الغياب",has?(100-s.pp)+"%":"—",has?s.A+" يوم":"");
-  const pg=mprog(n);g.fillStyle="#1d2a23";g.font="700 36px Tahoma,Arial,sans-serif";{const tx="تقدّم الحفظ: "+hzT(pg.hz)+" من 60 ("+pg.pct.toFixed(1)+"%)";fit(g,tx,W-2*M,36,1);g.fillText(tx,R,760)};g.fillStyle="#e3e8e4";g.fillRect(M,815,W-2*M,28);g.fillStyle=PC.a;g.fillRect(R-(W-2*M)*pg.pct/100,815,(W-2*M)*pg.pct/100,28);g.fillStyle="#667269";g.font="400 28px Tahoma,Arial,sans-serif";g.fillText("كامل: "+pg.full+" حزب · "+pg.fq+" ربع · "+pg.ft+" ثمن",R,852);let y=900;
+  const pg=mprog(n);g.fillStyle="#1d2a23";g.font="700 36px Tahoma,Arial,sans-serif";{const tx="تقدّم الحفظ: "+hzT(pg.hz)+" من 60 ("+pg.pct.toFixed(1)+"%)";fit(g,tx,W-2*M,36,1);g.fillText(tx,R,760)};g.fillStyle="#e3e8e4";g.fillRect(M,815,W-2*M,28);g.fillStyle=PC.a;g.fillRect(R-(W-2*M)*pg.pct/100,815,(W-2*M)*pg.pct/100,28);g.fillStyle="#667269";g.font="400 28px Tahoma,Arial,sans-serif";g.fillText("كامل: "+pg.full+" حزب · "+pg.fq+" ربع · "+pg.ft+" ثمن",R,852);
+  {const q=hfN(n),by=910,bh=130,bx2=(x,c,t,v)=>{g.fillStyle=c;g.fillRect(x,by,bw,bh);g.textAlign="center";g.fillStyle="#1d2a23";g.font="400 30px Tahoma,Arial,sans-serif";g.fillText(t,x+bw/2,by+14);g.font="700 56px Tahoma,Arial,sans-serif";g.fillText(String(v),x+bw/2,by+54);g.textAlign="right"};
+   bx2(R-bw,PC.s,"مرات الحفظ",q.h);bx2(M,"#f6e4de","مرات لم يحفظ",q.m)}
+  let y=1080;
   const list=(t,arr,col)=>{g.fillStyle=col;g.font="700 44px Tahoma,Arial,sans-serif";g.fillText(t+" ("+arr.length+")",R,y);y+=70;g.fillRect(M,y-12,W-2*M,3);g.font="400 34px Tahoma,Arial,sans-serif";
    if(!arr.length){g.fillStyle="#667269";g.fillText("لا يوجد",R,y);y+=60}
    arr.forEach(o=>{g.fillStyle="#1d2a23";wrap(g,fd(o.d)+" — "+o.t,W-2*M).forEach(l=>{g.fillText(l,R,y);y+=48});y+=12});y+=30};
@@ -1107,7 +1110,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
- {v:"2026-12-23",t:"ملف الطالب",i:["في ملف كل طالب: عدد مرات «حفظ» وعدد مرات «لم يحفظ»."]},
+ {v:"2026-12-23",t:"ملف الطالب",i:["في ملف كل طالب وفي PDF الملف: عدد مرات «حفظ» وعدد مرات «لم يحفظ»."]},
  {v:"2026-12-22",t:"حقول البطاقة",i:["من الإعدادات ← حقول البطاقة: أظهر الورد والمحفوظ أو أخفِهما، وغيّر اسميهما ورتّبهما.","حقل جديد «مقدار التحضير»، ويمكنك إضافة حقول بنفسك (نص، رقم، خيارات، سورة وآيات) أو حذفها نهائيًا.","الحقول تظهر في البطاقة ورسالة ولي الأمر والجدول وتقرير اليوم."]},
  {v:"2026-12-21",t:"البحث",i:["خانة «ابحث عن طالب» في صفحة التسميع، في خطوة الحضور وخطوة التسميع."]},
  {v:"2026-12-20",t:"تسميع أبسط",i:["ثلاث خطوات: الحضور ثم التسميع ثم الإنهاء. من لم تحدده في الحضور يُعدّ غائبًا.","في «إنهاء الحصة» يظهر الغائبون مع زر إرسال وزر «بعذر» يلغي الإرسال.","بعد «تم» تعود القائمة لتختار الطالب التالي بنفسك، ولمن سمّع بطاقة صغيرة فيها إرسال وتعديل.","بطاقة أصغر تتسع في الشاشة، وما لا تحتاجه دائمًا داخل «المزيد».","زر «تقرير» في سجل الأيام يعطيك PDF لنتائج ذلك اليوم.","شريط سفلي بأيقونات وصفحة «الإعدادات»، وخط IBM Plex Sans Arabic بأحجام أصغر."]}
