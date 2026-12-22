@@ -433,6 +433,9 @@ input,#list select{font-size:14px}
 #list .xo .chip{flex:1;min-width:30%;padding:9px 4px;font-size:15px;border-radius:12px;text-align:center}
 .xn{display:flex;align-items:center;gap:8px}.xn input{flex:1}.xn span{color:var(--mute);font-size:13px}
 #list .st .fld input[type=text],#list .st .fld input[type=number]{width:100%}
+.wn .wnt{font-weight:700;color:var(--accent);margin:12px 0 4px}
+.wn ul{margin:0;padding-inline-start:20px;line-height:1.75;font-size:14.5px}
+.wn li{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -477,7 +480,7 @@ input,#list select{font-size:14px}
 <div id="vacList"></div>
 <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin:8px 0"><span class="note" style="margin:0">من</span><input type="date" id="vf" style="min-width:0;width:100%"><span class="note" style="margin:0">إلى</span><input type="date" id="vt" style="min-width:0;width:100%"></div>
 <button class="btn alt" id="vadd" type="button" style="width:100%">إضافة فترة عطلة</button>
-<div class="sec" style="margin-top:14px">أيام التدريس أثناء العطلة</div><div id="vcl" class="chips"></div><p class="note" id="vcn"></p></div></details><details id="dlg"><summary><span class="mi">🗂️</span><span class="mt"><b>سجل الأيام</b><small>تصحيح يوم سابق أو حذفه</small></span></summary><div class="mb"><p class="note">افتح يومًا لتصحيحه أو احذفه.</p><div id="dlist"></div></div></details><details><summary><span class="mi">🎨</span><span class="mt"><b>اسم الحلقة والمظهر</b><small>تغيير الاسم واللون وتثبيت التطبيق</small></span></summary><div class="mb"><p class="note" id="whoami" style="margin:10px 0 0"></p><div class="acts" style="margin-top:10px"><button class="btn" id="setupBtn" type="button">تغيير الاسم واللون</button><button class="btn alt" id="instBtn" type="button" style="display:none">تثبيت التطبيق</button></div></div></details><details><summary><span class="mi">💾</span><span class="mt"><b>نسخة احتياطية والحساب</b><small>تصدير واستعادة وتسجيل الخروج</small></span></summary><div class="mb"><div class="acts" style="margin-top:10px"><button class="btn" id="bkx" type="button">تصدير نسخة احتياطية</button><label class="btn alt" for="bki">استعادة من نسخة</label><input type="file" id="bki" accept=".json,application/json" hidden></div><p class="note">صدّر نسخة كل أسبوع. الاستعادة تدمج النسخة مع بياناتك.</p><div class="acts"><button class="btn alt" id="lo" type="button">الحسابات وتسجيل الخروج</button></div></div></details></div></div>
+<div class="sec" style="margin-top:14px">أيام التدريس أثناء العطلة</div><div id="vcl" class="chips"></div><p class="note" id="vcn"></p></div></details><details id="dlg"><summary><span class="mi">🗂️</span><span class="mt"><b>سجل الأيام</b><small>تصحيح يوم سابق أو حذفه</small></span></summary><div class="mb"><p class="note">افتح يومًا لتصحيحه أو احذفه.</p><div id="dlist"></div></div></details><details><summary><span class="mi">🎨</span><span class="mt"><b>اسم الحلقة والمظهر</b><small>تغيير الاسم واللون وتثبيت التطبيق</small></span></summary><div class="mb"><p class="note" id="whoami" style="margin:10px 0 0"></p><div class="acts" style="margin-top:10px"><button class="btn" id="setupBtn" type="button">تغيير الاسم واللون</button><button class="btn alt" id="instBtn" type="button" style="display:none">تثبيت التطبيق</button></div></div></details><details><summary><span class="mi">💾</span><span class="mt"><b>نسخة احتياطية والحساب</b><small>تصدير واستعادة وتسجيل الخروج</small></span></summary><div class="mb"><div class="acts" style="margin-top:10px"><button class="btn" id="bkx" type="button">تصدير نسخة احتياطية</button><label class="btn alt" for="bki">استعادة من نسخة</label><input type="file" id="bki" accept=".json,application/json" hidden></div><p class="note">صدّر نسخة كل أسبوع. الاستعادة تدمج النسخة مع بياناتك.</p><div class="acts"><button class="btn alt" id="lo" type="button">الحسابات وتسجيل الخروج</button></div></div></details><button class="btn alt" id="newBtn" type="button" style="width:100%;margin-top:12px">ما الجديد في الموقع</button></div></div>
 
 </main>
 <div class="bar">
@@ -974,7 +977,7 @@ function docs(){const m={};m["meta/roster"]={names:S.names};const pr={};
  m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",d2:S.d2||{},cd:S.cd||[],vac:S.vac||[],vcd:S.vcd||[],card:S.card||null};
  for(const k in S.days){if(Object.keys(S.days[k]).length)m["days/"+k]={e:S.days[k]}}
  return m}
-let LASTERR=null;window.__ver="2026-12-19";
+let LASTERR=null;window.__ver="2026-12-22";
 function fail(e){try{LASTERR={t:Date.now(),code:String((e&&(e.code||e.status))||""),msg:String((e&&(e.message||e.error_description))||e||""),det:String((e&&(e.details||e.hint))||"")};console.error("sync error",e)}catch(_){}stat(e&&e.code==="quota_exceeded"?"quota":"err");clearTimeout(rt);rt=setTimeout(()=>ready?push():init(),e&&e.code==="resource_exhausted"?30000:10000)}
 
 /* ===== المزامنة والدمج بين الأجهزة ===== */
@@ -1058,9 +1061,9 @@ function save(){S.lm=Date.now();mirror();sched()}
 async function init(){
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  stat("sync");let u=null;try{u=await makeDB()}catch(e){blockUI("لم يتم تحميل مكتبة الاتصال. تأكد من الإنترنت، وعطّل مانع الإعلانات أو إضافات الحماية لهذا الموقع، أو جرّب متصفحًا آخر. لا تُدخل بيانات قبل أن يعمل الاتصال، لأنها لن تُحفظ.");return}
- DB=u;if(!DB){stat("local");return}
+ DB=u;if(!DB){stat("local");setTimeout(showNew,700);return}
  try{cloud={};await syncMerge(true)}catch(e){fail(e);return}
- ready=true;sesInit();{const ab=$("acBtn");if(ab)ab.style.display=""}{const w=$("whoami");if(w)w.textContent=window.__em?"الحساب المسجَّل: "+window.__em:""}applyTheme();setTitle();mirror();setupChk();$("names").value=S.names.join("\n");render();bkChk();cdUI();if($("v2").style.display!=="none")plist();push()}
+ ready=true;sesInit();setTimeout(showNew,700);{const ab=$("acBtn");if(ab)ab.style.display=""}{const w=$("whoami");if(w)w.textContent=window.__em?"الحساب المسجَّل: "+window.__em:""}applyTheme();setTitle();mirror();setupChk();$("names").value=S.names.join("\n");render();bkChk();cdUI();if($("v2").style.display!=="none")plist();push()}
 function sure(b,txt,fn){if(b._t){clearTimeout(b._t);b._t=0;b.textContent=b._o;fn();return}b._o=b.textContent;b.textContent=txt;b._t=setTimeout(()=>{b._t=0;b.textContent=b._o},4000)}
 $("clear").onclick=()=>sure($("clear"),"اضغط للتأكيد",()=>{delete S.days[curKey()];save();$("out").style.display="none";render()});
 $("saveNames").onclick=()=>{const nn=$("names").value.split("\n").map(s=>s.trim()).filter(Boolean),old=S.names;
@@ -1098,6 +1101,21 @@ $("cfAdd").onclick=()=>{const nm=$("cfNm").value.replace(/\s+/g," ").trim(),t=$(
  if(t==="choice"){f.o=ex.split(/[,،]/).map(x=>x.trim()).filter(Boolean);if(f.o.length<2){msg.textContent="اكتب خيارين على الأقل، مفصولين بفاصلة.";return}}
  const list=CARD().map(x=>Object.assign({},x));list.push(f);msg.textContent="تمت إضافة «"+nm+"» وستجده في البطاقة.";$("cfNm").value="";$("cfEx").value="";cfSave(list)};
 $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;save();render();cfDraw()});
+
+/* ===== نافذة «ما الجديد» ===== */
+const WHATS=[
+ {v:"2026-12-22",t:"حقول البطاقة",i:["من الإعدادات ← حقول البطاقة: أظهر الورد والمحفوظ أو أخفِهما، وغيّر اسميهما ورتّبهما.","حقل جديد «مقدار التحضير»، ويمكنك إضافة حقول بنفسك (نص، رقم، خيارات، سورة وآيات) أو حذفها نهائيًا.","الحقول تظهر في البطاقة ورسالة ولي الأمر والجدول وتقرير اليوم."]},
+ {v:"2026-12-21",t:"البحث",i:["خانة «ابحث عن طالب» في صفحة التسميع، في خطوة الحضور وخطوة التسميع."]},
+ {v:"2026-12-20",t:"تسميع أبسط",i:["ثلاث خطوات: الحضور ثم التسميع ثم الإنهاء. من لم تحدده في الحضور يُعدّ غائبًا.","في «إنهاء الحصة» يظهر الغائبون مع زر إرسال وزر «بعذر» يلغي الإرسال.","بعد «تم» تعود القائمة لتختار الطالب التالي بنفسك، ولمن سمّع بطاقة صغيرة فيها إرسال وتعديل.","بطاقة أصغر تتسع في الشاشة، وما لا تحتاجه دائمًا داخل «المزيد».","زر «تقرير» في سجل الأيام يعطيك PDF لنتائج ذلك اليوم.","شريط سفلي بأيقونات وصفحة «الإعدادات»، وخط IBM Plex Sans Arabic بأحجام أصغر."]}
+];
+function showNew(all){let seen="";try{seen=localStorage.getItem("hq_seen")||""}catch(e){}
+ const L=all===true?WHATS:WHATS.filter(w=>w.v>seen);if(!L.length||$("newo")||$("blk"))return;
+ const o=document.createElement("div");o.className="acs";o.id="newo";const p=document.createElement("div");p.className="acp wn";
+ const h=document.createElement("div");h.className="sec";h.style.margin="0 0 8px";h.textContent="ما الجديد";p.appendChild(h);
+ L.forEach(w=>{const t=document.createElement("div");t.className="wnt";t.textContent=w.t;p.appendChild(t);const u=document.createElement("ul");w.i.forEach(x=>{const li=document.createElement("li");li.textContent=x;u.appendChild(li)});p.appendChild(u)});
+ const b=document.createElement("button");b.type="button";b.className="btn";b.style.cssText="width:100%;margin-top:10px";b.textContent="حسنًا";p.appendChild(b);o.appendChild(p);document.body.appendChild(o);
+ const close=()=>{try{localStorage.setItem("hq_seen",WHATS[0].v)}catch(e){}o.remove()};b.onclick=close;o.addEventListener("click",e=>{if(e.target===o)close()})}
+$("newBtn").onclick=()=>showNew(true);
 let ud=false;$("d").addEventListener("change",()=>ud=true);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(!ud&&$("d").value!==today()){$("d").value=today();render();holUpd()}}else push()});
 window.addEventListener("online",()=>push());
