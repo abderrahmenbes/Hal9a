@@ -301,7 +301,7 @@ summary{color:var(--accent)}
 #list>.st{scroll-margin-top:96px}
 .stb{display:flex;gap:8px;margin:0 0 6px}
 #list .stb .abs{flex:1;padding:9px 6px;font-size:15px;border-radius:12px}
-#list .st>.sec{background:var(--soft);padding:4px 12px;border-radius:10px;margin:14px 0 8px;font-size:16px}
+#list .st .sec{background:var(--soft);padding:4px 12px;border-radius:10px;margin:14px 0 8px;font-size:16px}
 .cg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #list .cg .chip{padding:13px 8px;border-radius:12px;font-size:17px;font-weight:700;text-align:center}
 #list .st .top{margin-bottom:8px}
@@ -332,7 +332,7 @@ summary{color:var(--accent)}
 #list .st .nm{font-size:21px}
 #list .stb{margin:0 0 2px;gap:6px}
 #list .stb .abs{padding:6px 4px;font-size:14px}
-#list .st>.sec{background:none;padding:0;border-radius:0;margin:8px 0 4px;font-size:14px}
+#list .st .sec{background:none;padding:0;border-radius:0;margin:8px 0 4px;font-size:14px}
 .cg{gap:6px}
 #list .cg .chip{padding:9px 4px;font-size:15px;border-radius:12px}
 #list .st .cg4{grid-template-columns:repeat(4,1fr)}
@@ -354,7 +354,7 @@ summary{color:var(--accent)}
  #list .cg .chip,#list .cg4 .chip{padding:6px 1px}
  #list .st input{padding:5px 9px!important}
  #list .stb .abs{padding:4px}
- #list .st>.sec{margin:5px 0 3px}
+ #list .st .sec{margin:5px 0 3px}
  #list .st .nm{font-size:19px}
  .cac{margin-top:6px}.cac .btn{min-height:40px}.cac .btn.alt{min-height:40px}
 }
@@ -417,6 +417,22 @@ input,#list select{font-size:14px}
 #dlist .it .btn{padding:6px 9px;font-size:12.5px;min-height:0;border-radius:9px;box-shadow:none}
 #dlist .dd{font-size:14px}
 #dlist .ds{font-size:12px}
+/* ===== حقول البطاقة ===== */
+.cfr{border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;background:var(--card)}
+.cfh{display:flex;gap:6px;align-items:center}
+.cfn{flex:1;min-width:0;font-weight:700;font-size:15px;padding:8px 10px}
+.cfm{padding:6px 11px;min-height:0;font-size:13px}
+.cfm:disabled{opacity:.35}
+.cfb{display:flex;gap:6px;align-items:center;margin-top:6px}
+.cft{flex:1;font-size:12.5px;color:var(--mute);min-width:0}
+.cfo,.cfx{padding:6px 12px;min-height:0;font-size:13px}
+.cfo.ison{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.cfx{color:#a5483a}
+#cfd select,#cfd input[type=text]{width:100%;margin-top:8px}
+.xo{display:flex;flex-wrap:wrap;gap:6px}
+#list .xo .chip{flex:1;min-width:30%;padding:9px 4px;font-size:15px;border-radius:12px;text-align:center}
+.xn{display:flex;align-items:center;gap:8px}.xn input{flex:1}.xn span{color:var(--mute);font-size:13px}
+#list .st .fld input[type=text],#list .st .fld input[type=number]{width:100%}
 </style>
 </head>
 <body>
@@ -451,7 +467,7 @@ input,#list select{font-size:14px}
 </div>
 <div id="v2" style="display:none"></div>
 <div id="v3" style="display:none"></div>
-<div id="v4" style="display:none"><div class="pgt">الإعدادات</div><div class="mcard"><div class="twobox" style="margin:0"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div></div><div class="mnu"><details><summary><span class="mi">👥</span><span class="mt"><b>أسماء الطلاب</b><small>إضافة الأسماء وتعديلها</small></span></summary><div class="mb">
+<div id="v4" style="display:none"><div class="pgt">الإعدادات</div><div class="mcard"><div class="twobox" style="margin:0"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div></div><div class="mnu"><details id="cfd"><summary><span class="mi">🧩</span><span class="mt"><b>حقول البطاقة</b><small>الورد والمحفوظ والتحضير وحقول جديدة</small></span></summary><div class="mb"><p class="note" style="margin:6px 0 10px">كل ما تغيّره هنا يظهر في بطاقة التسميع دائمًا. «ظاهر» يعني يبقى في البطاقة، و«مخفي» يخفيه مع حفظ بياناته. وحذف الحقل نهائي.</p><div id="cfl"></div><div class="sec" style="margin-top:14px">إضافة حقل جديد</div><input type="text" id="cfNm" placeholder="اسم الحقل، مثل: التجويد" autocomplete="off"><select id="cfTy"><option value="text">نص حر</option><option value="num">رقم</option><option value="choice">خيارات للاختيار</option><option value="surah">سورة وآيات</option></select><input type="text" id="cfEx" placeholder="" autocomplete="off" style="display:none"><button class="btn" id="cfAdd" type="button" style="width:100%;margin-top:8px">إضافة الحقل</button><p class="note" id="cfMsg"></p><button class="btn alt" id="cfRs" type="button" style="width:100%;margin-top:6px">استعادة الحقول الأصلية</button></div></details><details><summary><span class="mi">👥</span><span class="mt"><b>أسماء الطلاب</b><small>إضافة الأسماء وتعديلها</small></span></summary><div class="mb">
 
 <textarea id="names" aria-label="الأسماء، اسم في كل سطر"></textarea>
 <button class="btn" id="saveNames">حفظ الأسماء</button>
@@ -538,6 +554,13 @@ let EXP={},COL={},ROPEN=true,RF="pend",STEP="att",STEPKEY=null;
 let CDO={p:true,o:false,l:false};
 function didRec(r){return !!(r&&(r.hs||r.wd||(r.hx||[]).some(o=>o.s)||(r.hu&&r.hu.z)||(r.wh&&r.wh.a)||(r.w||[]).some(o=>o.s)||r.ws||r.n||(r.c&&r.c.some(x=>x!=="لم يحفظ"))))}
 const isNM=r=>!!(r&&r.c&&r.c.includes("لم يحفظ")&&!didRec(r));
+const DEFCARD=[{id:"wird",t:"wird",l:"الورد",on:true},{id:"hifz",t:"hifz",l:"المحفوظ",on:true},{id:"prep",t:"surah",l:"مقدار التحضير",on:true}];
+function CARD(){const src=Array.isArray(S.card)&&S.card.length?S.card:DEFCARD,seen={},o=[];
+ src.forEach(f=>{if(f&&f.id&&f.l&&!seen[f.id]){seen[f.id]=1;o.push(f)}});
+ ["wird","hifz"].forEach(id=>{if(!seen[id])o.push(Object.assign({},DEFCARD.find(x=>x.id===id)))});return o}
+function LBL(id){const f=CARD().find(x=>x.id===id),d=DEFCARD.find(x=>x.id===id);return (f&&f.l)||(d&&d.l)||id}
+function xval(f,v){if(f.t==="surah")return (Array.isArray(v)?v:[]).filter(o=>o&&o.s).map(wtxt).join("، ");if(f.t==="num")return v?v+(f.u?" "+f.u:""):"";return v||""}
+function xTxt(r){const x=(r&&r.x)||{};return CARD().filter(f=>f.on&&f.t!=="wird"&&f.t!=="hifz").map(f=>{const v=xval(f,x[f.id]);return v?f.l+": "+v:""}).filter(Boolean)}
 const lateTxt=r=>r&&r.late?"متأخر"+(r.lm?" "+r.lm+" د":""):"";
 function lateN(n,f,t){let c=0;Object.keys(S.days).forEach(k=>{if(S.hol[bd(k)]||(f&&k<f)||(t&&bd(k)>t))return;const e=S.days[k][n];if(e&&!e.abs&&e.late)c++});return c}
 function cntr(){const e=$("cnt");if(!e)return;const D=dayData();applyStep();
@@ -616,7 +639,7 @@ function render(){
   const key=ek+"|"+n;
   if(COL[key]&&!didRec(D[n])&&!isNM(D[n]))return;if(COL[key]){const c=document.createElement("div");c.className="st pend";c.innerHTML='<div class="top"><span><span class="nm"></span><span class="note tg"></span></span><span style="display:flex;gap:6px"><a class="btn alt" data-wa2="1" target="_blank" rel="noopener" style="padding:6px 12px">إرسال</a><button class="btn alt" type="button" style="padding:6px 14px">تعديل</button></span></div>';
    const wv=wTxt(D[n]),hv=hTxt(D[n]);c.querySelector(".nm").textContent=n;
-   c.querySelector(".tg").textContent=[wv.length?"ورد: "+wv.join("، "):"",hv.length?"محفوظ: "+hv.join(" — "):"",(D[n].c||[]).join("، "),lateTxt(D[n])].filter(Boolean).join(" · ");
+   c.querySelector(".tg").textContent=[wv.length?LBL("wird")+": "+wv.join("، "):"",hv.length?LBL("hifz")+": "+hv.join(" — "):"",...xTxt(D[n]),(D[n].c||[]).join("، "),lateTxt(D[n])].filter(Boolean).join(" · ");
    c.querySelector("button").onclick=()=>{COL[key]=false;render()};{const w2=c.querySelector("[data-wa2]"),u=waLink(n,ek);w2.href=u;if(D[n].sentMsg===u&&P(n).tel){w2.textContent="تم ✓";w2.classList.add("ok")}w2.onclick=()=>{if(P(n).tel){D[n].sentMsg=u;save();w2.textContent="تم ✓";w2.classList.add("ok")}}}L.appendChild(c);return}
   if(D[n].abs&&!EXP[key])return;if(false){const c=document.createElement("div");c.className="st pend absn";
    c.innerHTML='<div class="top"><span><span class="nm"></span><span class="note tg"></span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn alt" data-wa4="1" target="_blank" rel="noopener" style="padding:6px 12px">إرسال</a><button class="btn alt" data-pr="1" type="button" style="padding:6px 12px">حاضر</button><button class="btn alt" data-ed="1" type="button" style="padding:6px 12px">تعديل</button></span></div><div class="tl" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button" data-tl="1">حفظ</button></div></div>';
@@ -630,20 +653,36 @@ function render(){
   if(!didRec(D[n])&&!EXP[key])return;
   const c=document.createElement("div");c.className="st";
   const chB=(t,i)=>'<button type="button" class="chip'+(i%2?' neg':'')+'" data-t="'+t+'">'+t+'</button>',chips=PAIRS.flat().slice(0,2).map((t,i)=>chB(t,i)).join(""),chipsX=PAIRS.flat().slice(2).map((t,i)=>chB(t,i+2)).join("");
-  c.innerHTML='<div class="top"><span class="nm"></span><span><button class="abs" data-min="1" aria-label="تصغير" type="button">▾</button><button class="rm" type="button" aria-label="إزالة الطالب">×</button></span></div><div class="sec">التقدير</div><div class="chips cg">'+chips+'</div><div class="sec">الورد</div><div class="chips cg"><button type="button" class="chip" data-wd="أتم الورد">أتم الورد</button><button type="button" class="chip neg" data-wd="لم يتم الورد">لم يتم الورد</button></div><div class="wc"></div><button class="add" type="button">+ سورة أخرى</button><div class="sec">المحفوظ</div><div class="g4"><div class="sp"><input type="text" placeholder="بداية السورة" autocomplete="off"><div class="spl"></div></div><input type="number" inputmode="numeric" min="1" placeholder="من آية" data-k="ha"><input type="number" inputmode="numeric" min="1" placeholder="إلى آية" data-k="hb"><span></span></div><div class="hxc"></div><button class="add" type="button" data-hx="1">+ سورة أخرى</button><div class="note hu" style="margin:2px 0 0"></div><details class="mr"><summary>المزيد</summary><div class="stb"><button class="abs" type="button">غائب</button><button class="abs" data-ex="1" type="button">بعذر</button><button class="abs" data-late="1" type="button">متأخر</button></div><div class="late" style="display:none;margin-top:6px"><input type="number" inputmode="numeric" min="1" placeholder="دقائق التأخر" data-k="lm"></div><div class="sec">تقدير إضافي</div><div class="chips cg">'+chipsX+'</div><input type="text" data-k="n" placeholder="ملاحظة" style="margin-top:8px"></details><div class="cac"><button class="btn" data-next="1" type="button">تم</button><a class="btn alt" data-wa="1" target="_blank" rel="noopener">إرسال لولي الأمر</a></div><div class="tl" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button" data-tl="1">حفظ</button></div></div>';
+  c.innerHTML='<div class="top"><span class="nm"></span><span><button class="abs" data-min="1" aria-label="تصغير" type="button">▾</button><button class="rm" type="button" aria-label="إزالة الطالب">×</button></span></div><div class="sec">التقدير</div><div class="chips cg">'+chips+'</div><div class="flds"></div><details class="mr"><summary>المزيد</summary><div class="stb"><button class="abs" type="button">غائب</button><button class="abs" data-ex="1" type="button">بعذر</button><button class="abs" data-late="1" type="button">متأخر</button></div><div class="late" style="display:none;margin-top:6px"><input type="number" inputmode="numeric" min="1" placeholder="دقائق التأخر" data-k="lm"></div><div class="sec">تقدير إضافي</div><div class="chips cg">'+chipsX+'</div><input type="text" data-k="n" placeholder="ملاحظة" style="margin-top:8px"></details><div class="cac"><button class="btn" data-next="1" type="button">تم</button><a class="btn alt" data-wa="1" target="_blank" rel="noopener">إرسال لولي الأمر</a></div><div class="tl" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button" data-tl="1">حفظ</button></div></div>';
   c.querySelector(".nm").textContent=n;
+  const fl=c.querySelector(".flds"),bW='<div class="sec" data-l="1"></div><div class="chips cg"><button type="button" class="chip" data-wd="أتم الورد">أتم الورد</button><button type="button" class="chip neg" data-wd="لم يتم الورد">لم يتم الورد</button></div><div class="wc"></div><button class="add" type="button">+ سورة أخرى</button>',bH='<div class="sec" data-l="1"></div><div class="g4"><div class="sp"><input type="text" placeholder="بداية السورة" autocomplete="off"><div class="spl"></div></div><input type="number" inputmode="numeric" min="1" placeholder="من آية" data-k="ha"><input type="number" inputmode="numeric" min="1" placeholder="إلى آية" data-k="hb"><span></span></div><div class="hxc"></div><button class="add" type="button" data-hx="1">+ سورة أخرى</button><div class="note hu" style="margin:2px 0 0"></div>';
+  const mkX=f=>{const w=document.createElement("div");w.className="fld";w.dataset.x=f.id;const h=document.createElement("div");h.className="sec";h.textContent=f.l;w.appendChild(h);
+   const X=()=>{const r=D[n];return r.x||(r.x={})};
+   if(f.t==="text"||f.t==="num"){const i=document.createElement("input");i.type=f.t==="num"?"number":"text";if(f.t==="num")i.inputMode="numeric";i.placeholder=f.t==="num"?(f.u||"العدد"):f.l;i.value=(D[n].x&&D[n].x[f.id])||"";
+    i.addEventListener("input",()=>{X()[f.id]=i.value.trim();D[n].abs=false;save();upd()});
+    if(f.t==="num"&&f.u){const r=document.createElement("div");r.className="xn";const u=document.createElement("span");u.textContent=f.u;r.appendChild(i);r.appendChild(u);w.appendChild(r)}else w.appendChild(i)}
+   else if(f.t==="choice"){const g=document.createElement("div");g.className="chips xo";const paint=()=>g.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",((D[n].x||{})[f.id])===b.textContent));
+    (f.o||[]).forEach(o=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=o;b.onclick=()=>{const x=X();x[f.id]=x[f.id]===o?"":o;D[n].abs=false;save();paint();upd()};g.appendChild(b)});paint();w.appendChild(g)}
+   else{const box=document.createElement("div"),add=document.createElement("button");add.type="button";add.className="add";add.textContent="+ سورة أخرى";w.appendChild(box);w.appendChild(add);
+    const draw=()=>{const x=X(),A=Array.isArray(x[f.id])&&x[f.id].length?x[f.id]:(x[f.id]=[{s:"",a:"",b:""}]);
+     box.innerHTML=A.map((o,i)=>'<div class="g4"><div class="sp"><input type="text" placeholder="بداية السورة" autocomplete="off"><div class="spl"></div></div><input type="number" inputmode="numeric" min="1" placeholder="من آية" data-f="a"><input type="number" inputmode="numeric" min="1" placeholder="إلى آية" data-f="b">'+(i?'<button type="button" class="rm" aria-label="حذف السورة">×</button>':'<span></span>')+'</div>').join("");
+     box.querySelectorAll(".g4").forEach((row,i)=>{const o=A[i];row.querySelectorAll("[data-f]").forEach(e=>{e.value=o[e.dataset.f]||"";e.addEventListener("input",()=>{o[e.dataset.f]=e.value.trim();D[n].abs=false;save();upd()})});
+      spInit(row.querySelector(".sp"),o.s,v=>{o.s=v;D[n].abs=false;save();upd()});const b=row.querySelector(".rm");if(b)b.onclick=()=>{A.splice(i,1);save();draw();upd()}})};
+    add.onclick=()=>{const x=X();(Array.isArray(x[f.id])?x[f.id]:(x[f.id]=[])).push({s:"",a:"",b:""});save();draw()};draw()}
+   return w};
+  CARD().filter(f=>f.on).forEach(f=>{if(f.t==="wird"||f.t==="hifz"){const w=document.createElement("div");w.className="fld";w.dataset.blk=f.t;w.innerHTML=f.t==="wird"?bW:bH;w.querySelector(".sec[data-l]").textContent=f.l;fl.appendChild(w)}else fl.appendChild(mkX(f))});
   const ab=c.querySelector(".stb .abs:not([data-ex]):not([data-late])"),wc=c.querySelector(".wc");
   const upd=()=>{const r=D[n]||{};c.classList.toggle("done",!!filled(r));c.querySelector("[data-late]").classList.toggle("on",!!r.late);c.querySelector(".late").style.display=r.late?"block":"none";ab.classList.toggle("on",!!(r.abs&&!r.ex));c.querySelector("[data-ex]").classList.toggle("on",!!r.ex);c.querySelectorAll(".chip[data-t]").forEach(b=>b.classList.toggle("on",!!(r.c&&r.c.includes(b.dataset.t))));c.querySelectorAll("[data-wd]").forEach(b=>b.classList.toggle("on",r.wd===b.dataset.wd));waUp();cntr()};
-  const drawW=()=>{const r=D[n],A=wl(r);
+  const drawW=()=>{if(!wc)return;const r=D[n],A=wl(r);
    wc.innerHTML=A.map((o,i)=>'<div class="g4"><div class="sp"><input type="text" placeholder="بداية السورة" autocomplete="off"><div class="spl"></div></div><input type="number" inputmode="numeric" min="1" placeholder="من آية" data-f="a"><input type="number" inputmode="numeric" min="1" placeholder="إلى آية" data-f="b">'+(i?'<button type="button" class="rm" aria-label="حذف السورة">×</button>':'<span></span>')+'</div>').join("");
    wc.querySelectorAll(".g4").forEach((row,i)=>{const o=A[i];
     row.querySelectorAll("[data-f]").forEach(e=>{e.value=o[e.dataset.f]||"";e.addEventListener("input",()=>{o[e.dataset.f]=e.value.trim();r.abs=false;save();upd()})});
     spInit(row.querySelector(".sp"),o.s,v=>{o.s=v;r.abs=false;save();upd()});const b=row.querySelector(".rm");if(b)b.onclick=()=>{A.splice(i,1);save();drawW();upd()}})};
-  spInit(c.querySelector(":scope > .g4 .sp"),D[n].hs,v=>{const r=D[n];r.hs=v;r.abs=false;save();upd()});
+  {const hsp=c.querySelector('[data-blk="hifz"] .g4 .sp');if(hsp)spInit(hsp,D[n].hs,v=>{const r=D[n];r.hs=v;r.abs=false;save();upd()})}
   c.querySelectorAll("input[data-k]").forEach(e=>{e.value=D[n][e.dataset.k]||"";e.addEventListener("input",()=>{const r=D[n];r[e.dataset.k]=e.value.trim();r.abs=false;save();upd()})});
   if(D[n].n||D[n].late||D[n].ex||(D[n].c||[]).some(t=>t==="جيد"||t==="متهاون"))c.querySelector(".mr").open=true;
   c.querySelectorAll(".chip[data-t]").forEach(b=>b.addEventListener("click",()=>{const r=D[n],t=b.dataset.t,o=PAIRS.find(p=>p.includes(t)).find(u=>u!==t);let a=(r.c||[]).filter(u=>u!==o);a=a.includes(t)?a.filter(u=>u!==t):a.concat(t);r.c=a;r.abs=false;save();upd()}));
-  c.querySelector(".add").onclick=()=>{wl(D[n]).push({s:"",a:"",b:""});save();drawW()};
+  {const ad=c.querySelector('[data-blk="wird"] .add');if(ad)ad.onclick=()=>{wl(D[n]).push({s:"",a:"",b:""});save();drawW()}}
   ab.onclick=()=>{const t=D[n].t;D[n]=(D[n].abs&&!D[n].ex)?{t}:{abs:true,t};save();render()};
   c.querySelector("[data-ex]").onclick=()=>{const t=D[n].t;D[n]=D[n].ex?{t}:{abs:true,ex:true,t};save();render()};
   c.querySelector("[data-late]").onclick=()=>{const r=D[n];r.late=!r.late;if(!r.late)delete r.lm;save();upd()};
@@ -652,11 +691,11 @@ function render(){
   c.querySelector("[data-tl]").onclick=()=>{const t=c.querySelector(".tl"),v=t.querySelector("input").value.trim();if(!v)return;P(n).tel=v;save();t.style.display="none";waUp()};
   c.querySelectorAll("[data-wd]").forEach(b=>b.addEventListener("click",()=>{const r=D[n],v=b.dataset.wd;r.wd=r.wd===v?"":v;r.abs=false;save();upd()}));
   const hx=c.querySelector(".hxc");
-  const drawX=()=>{const r=D[n],A=r.hx||(r.hx=[]);
+  const drawX=()=>{if(!hx)return;const r=D[n],A=r.hx||(r.hx=[]);
    hx.innerHTML=A.map(()=>'<div class="g4"><div class="sp"><input type="text" placeholder="بداية السورة" autocomplete="off"><div class="spl"></div></div><input type="number" inputmode="numeric" min="1" placeholder="من آية" data-f="a"><input type="number" inputmode="numeric" min="1" placeholder="إلى آية" data-f="b"><button type="button" class="rm" aria-label="حذف السورة">×</button></div>').join("");
    hx.querySelectorAll(".g4").forEach((row,i)=>{const o=A[i];row.querySelectorAll("[data-f]").forEach(e=>{e.value=o[e.dataset.f]||"";e.addEventListener("input",()=>{o[e.dataset.f]=e.value.trim();r.abs=false;save();upd()})});
     spInit(row.querySelector(".sp"),o.s,v=>{o.s=v;r.abs=false;save();upd()});row.querySelector(".rm").onclick=()=>{A.splice(i,1);save();drawX();upd()}})};
-  c.querySelector("[data-hx]").onclick=()=>{(D[n].hx||(D[n].hx=[])).push({s:"",a:"",b:""});save();drawX()};
+  {const hb=c.querySelector("[data-hx]");if(hb)hb.onclick=()=>{(D[n].hx||(D[n].hx=[])).push({s:"",a:"",b:""});save();drawX()}}
   c.querySelector("[data-min]").onclick=()=>{COL[key]=true;render()};
   c.querySelector("[data-next]").onclick=()=>{COL[key]=true;ROPEN=true;render();window.scrollTo({top:0,behavior:"smooth"})};
   c.querySelector(".top .rm").onclick=()=>{delete D[n];save();render()};
@@ -691,7 +730,7 @@ function drawDay(rows,pi,pn,ttl,sub){
  g.strokeStyle="#c9a14a";g.lineWidth=3;g.strokeRect(22,22,W-44,H-44);
  const title=(ttl||("نتائج يوم "+label($("d").value)+sesTag()))+(pn>1?" ("+(pi+1)+"/"+pn+")":"");
  g.fillStyle="#1d2a23";fit(g,title,W-80,38,1);g.fillText(title,W/2,T0/2+6);if(sub){g.fillStyle="#5b6b62";fit(g,sub,W-120,26,0);g.fillText(sub,W/2,T0/2+50)}
- const cols=[["الرقم",60],["الاسم",250],["الورد",250],["المحفوظ",250],["الملاحظة",190]],k=TW/1000;
+ const cols=[["الرقم",60],["الاسم",250],[LBL("wird"),250],[LBL("hifz"),250],["الملاحظة",190]],k=TW/1000;
  let x=W-M;const cs=cols.map(c=>{x-=c[1]*k;return {l:x,w:c[1]*k,t:c[0]}});
  g.fillStyle=PC.a;g.fillRect(M,TH,TW,HH);g.fillStyle="#fff";cs.forEach(c=>{fit(g,c.t,c.w-10,28,1);g.fillText(c.t,c.l+c.w/2,TH+HH/2)});
  let y=TH+HH;const ys=[];
@@ -707,7 +746,7 @@ function build(){
  const D=dayData(),rows=[],dk=$("d").value;
  if(S.hol[dk]||!S.names.some(n=>D[n]&&!D[n].abs)){$("out").style.display="block";$("imgs").innerHTML="";$("oacts").innerHTML="";$("note").textContent=S.hol[dk]?"عطلة: لا جدول.":"لم تسمّع أحدًا بعد.";return}
  S.names.forEach(n=>{const r=D[n]||{abs:true};
-  const note=r.abs?(r.ex?"غائب بعذر":"غائب"):PAIRS.flat().filter(t=>(r.c||[]).includes(t)).concat(r.n?[r.n]:[],lateTxt(r)?[lateTxt(r)]:[]).join("، ")||"حاضر";
+  const note=r.abs?(r.ex?"غائب بعذر":"غائب"):PAIRS.flat().filter(t=>(r.c||[]).includes(t)).concat(r.n?[r.n]:[],lateTxt(r)?[lateTxt(r)]:[],xTxt(r)).join("، ")||"حاضر";
   const w=r.abs?[]:wTxt(r),h=r.abs?[]:hTxt(r);
   rows.push([[String(rows.length+1)],[n],w,h,[note],(r.abs&&!r.ex)||/لم يحفظ|متهاون/.test(note)])});
  const np=rows.length>32?Math.ceil(rows.length/30):1,per=Math.ceil(rows.length/np),pages=[];for(let i=0;i<rows.length;i+=per)pages.push(rows.slice(i,i+per));
@@ -932,7 +971,7 @@ function mirror(){try{const c=Object.assign({},S,{profiles:{}});for(const n in S
 function sched(){clearTimeout(tm);tm=setTimeout(push,1200)}
 function docs(){const m={};m["meta/roster"]={names:S.names};const pr={};
  for(const n in S.profiles){const p=Object.assign({},S.profiles[n]);delete p.photo;pr[n]=p;if(S.profiles[n].photo)m["photos/"+hid(n)]={n,d:S.profiles[n].photo}}
- m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",d2:S.d2||{},cd:S.cd||[],vac:S.vac||[],vcd:S.vcd||[]};
+ m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",d2:S.d2||{},cd:S.cd||[],vac:S.vac||[],vcd:S.vcd||[],card:S.card||null};
  for(const k in S.days){if(Object.keys(S.days[k]).length)m["days/"+k]={e:S.days[k]}}
  return m}
 let LASTERR=null;window.__ver="2026-12-19";
@@ -964,7 +1003,7 @@ function applyDocs(o){
  Object.keys(S.profiles).forEach(n=>{if(!hasPh[n])delete S.profiles[n].photo});
  const se=o["meta/settings"];
  if(se){mutObj(S.hol||(S.hol={}),se.hol||{});S.revDays=se.revDays||14;S.absN=se.absN||3;S.sheikh=se.sheikh||"";S.circle=se.circle||"";S.theme=se.theme||"";mutObj(S.d2||(S.d2={}),se.d2||{});
-  S.wait=cp(se.wait||[]);S.cd=cp(se.cd||[]);S.vac=cp(se.vac||[]);S.vcd=cp(se.vcd||[]);S.lb=Math.max(S.lb||0,se.lb||0)}
+  S.wait=cp(se.wait||[]);S.cd=cp(se.cd||[]);S.vac=cp(se.vac||[]);S.vcd=cp(se.vcd||[]);S.card=Array.isArray(se.card)?cp(se.card):null;S.lb=Math.max(S.lb||0,se.lb||0)}
  Object.keys(S.days).forEach(k=>{if(!(("days/"+k) in o)&&Object.keys(S.days[k]).length)delete S.days[k]});
  for(const p in o){if(p.indexOf("days/")===0){const k=p.slice(5),cur=S.days[k]||(S.days[k]={});mutObj(cur,(o[p]&&o[p].e)||{})}}}
 function mergeCloud(T,mode){
@@ -1029,14 +1068,36 @@ $("saveNames").onclick=()=>{const nn=$("names").value.split("\n").map(s=>s.trim(
   for(const k in S.days){const D=S.days[k];if(D[o]){D[x]=D[o];delete D[o]}}
   if(S.profiles[o]){S.profiles[x]=S.profiles[o];delete S.profiles[o]}});
  S.names=nn;save();render();$("saveNames").textContent="تم الحفظ";setTimeout(()=>$("saveNames").textContent="حفظ الأسماء",1800)};
-$("bkx").onclick=async()=>{const data=JSON.stringify({v:1,names:S.names,days:S.days,profiles:S.profiles,hol:S.hol,revDays:S.revDays,absN:S.absN,wait:S.wait,cd:S.cd,vac:S.vac,vcd:S.vcd});
+$("bkx").onclick=async()=>{const data=JSON.stringify({v:1,names:S.names,days:S.days,profiles:S.profiles,hol:S.hol,revDays:S.revDays,absN:S.absN,wait:S.wait,cd:S.cd,vac:S.vac,vcd:S.vcd,card:S.card||null});
  if(DLC){try{await DLC.save({filename:"backup-"+today()+".json",data});S.lb=Date.now();save();bkChk();return}catch(e){if(e&&e.code==="declined")return}}
  $("stat").textContent="تعذّر التصدير على هذا الجهاز."};
 $("bki").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.names)||typeof x.days!=="object")throw 0;
-  S.names=x.names;if(Array.isArray(x.wait))S.wait=x.wait;if(Array.isArray(x.cd))S.cd=x.cd;if(Array.isArray(x.vac))S.vac=x.vac;if(Array.isArray(x.vcd))S.vcd=x.vcd;S.hol=Object.assign(S.hol||{},x.hol||{});for(const k in x.days)S.days[k]=x.days[k];for(const n in (x.profiles||{}))S.profiles[n]=Object.assign(S.profiles[n]||{},x.profiles[n]);
+  S.names=x.names;if(Array.isArray(x.wait))S.wait=x.wait;if(Array.isArray(x.cd))S.cd=x.cd;if(Array.isArray(x.vac))S.vac=x.vac;if(Array.isArray(x.vcd))S.vcd=x.vcd;if(Array.isArray(x.card))S.card=x.card;S.hol=Object.assign(S.hol||{},x.hol||{});for(const k in x.days)S.days[k]=x.days[k];for(const n in (x.profiles||{}))S.profiles[n]=Object.assign(S.profiles[n]||{},x.profiles[n]);
   $("names").value=S.names.join("\n");save();render();$("stat").textContent="تمت استعادة النسخة الاحتياطية"}catch(er){$("stat").textContent="الملف غير صالح"}};
  r.readAsText(f)};
+
+/* ===== إدارة حقول البطاقة ===== */
+function cfSave(list){S.card=list;save();render();cfDraw()}
+function cfDraw(){const L=$("cfl");if(!L)return;L.innerHTML="";const list=CARD().map(f=>Object.assign({},f)),TY={wird:"مدمج: الورد",hifz:"مدمج: المحفوظ",surah:"سورة وآيات",text:"نص حر",num:"رقم",choice:"خيارات"};
+ list.forEach((f,i)=>{const row=document.createElement("div");row.className="cfr";
+  row.innerHTML='<div class="cfh"><input type="text" class="cfn" aria-label="اسم الحقل"><button class="btn alt cfm" type="button" data-up aria-label="للأعلى">▲</button><button class="btn alt cfm" type="button" data-dn aria-label="للأسفل">▼</button></div><div class="cfb"><span class="cft"></span><button class="btn alt cfo" type="button" data-on></button><button class="btn alt cfx" type="button" data-del>حذف</button></div>';
+  const nm=row.querySelector(".cfn");nm.value=f.l;nm.onchange=()=>{const v=nm.value.replace(/\s+/g," ").trim();if(!v){nm.value=f.l;return}list[i].l=v;cfSave(list)};
+  row.querySelector(".cft").textContent=(TY[f.t]||f.t)+(f.t==="num"&&f.u?" · "+f.u:"")+(f.t==="choice"&&f.o?" · "+f.o.join("، "):"");
+  const on=row.querySelector("[data-on]");on.textContent=f.on?"ظاهر ✓":"مخفي";on.classList.toggle("ison",!!f.on);on.onclick=()=>{list[i].on=!list[i].on;cfSave(list)};
+  const up=row.querySelector("[data-up]"),dn=row.querySelector("[data-dn]");up.disabled=i===0;dn.disabled=i===list.length-1;
+  up.onclick=()=>{const t=list[i];list[i]=list[i-1];list[i-1]=t;cfSave(list)};dn.onclick=()=>{const t=list[i];list[i]=list[i+1];list[i+1]=t;cfSave(list)};
+  const del=row.querySelector("[data-del]");if(f.t==="wird"||f.t==="hifz")del.style.display="none";else del.onclick=()=>sure(del,"اضغط للتأكيد",()=>{list.splice(i,1);cfSave(list)});
+  L.appendChild(row)})}
+$("cfd").addEventListener("toggle",()=>{if($("cfd").open)cfDraw()});
+$("cfTy").onchange=()=>{const t=$("cfTy").value,e=$("cfEx");e.style.display=t==="num"||t==="choice"?"":"none";e.placeholder=t==="num"?"الوحدة (اختياري)، مثل: صفحات":"الخيارات مفصولة بفاصلة، مثل: ممتاز، جيد، ضعيف"};
+$("cfAdd").onclick=()=>{const nm=$("cfNm").value.replace(/\s+/g," ").trim(),t=$("cfTy").value,ex=$("cfEx").value.trim(),msg=$("cfMsg");
+ if(!nm){msg.textContent="اكتب اسم الحقل أولًا.";return}
+ const f={id:"x"+Date.now().toString(36),t,l:nm,on:true};
+ if(t==="num"&&ex)f.u=ex;
+ if(t==="choice"){f.o=ex.split(/[,،]/).map(x=>x.trim()).filter(Boolean);if(f.o.length<2){msg.textContent="اكتب خيارين على الأقل، مفصولين بفاصلة.";return}}
+ const list=CARD().map(x=>Object.assign({},x));list.push(f);msg.textContent="تمت إضافة «"+nm+"» وستجده في البطاقة.";$("cfNm").value="";$("cfEx").value="";cfSave(list)};
+$("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;save();render();cfDraw()});
 let ud=false;$("d").addEventListener("change",()=>ud=true);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(!ud&&$("d").value!==today()){$("d").value=today();render();holUpd()}}else push()});
 window.addEventListener("online",()=>push());
@@ -1127,7 +1188,7 @@ function waLink(n,k0){const k=k0||(today()+SES()),p=P(n),s=st(n),e=(S.days[k]||{
  if(tel.startsWith("00"))tel=tel.slice(2);else if(tel.startsWith("0"))tel="213"+tel.slice(1);
  const L=["السلام عليكم ورحمة الله وبركاته","بخصوص الطالب "+n+":"];
  if(e&&!e.abs){const w=wTxt(e).join("، "),h=hTxt(e).filter(x=>x[0]!=="≈").join(" — "),m=PAIRS.flat().filter(t=>(e.c||[]).includes(t)).concat(e.n?[e.n]:[],lateTxt(e)?[lateTxt(e)]:[]).join("، ");
-  L.push("نتيجة يوم "+label(k));if(w)L.push("الورد: "+w);if(h)L.push("المحفوظ: "+h);if(m)L.push("الملاحظة: "+m)}
+  L.push("نتيجة يوم "+label(k));if(w)L.push(LBL("wird")+": "+w);if(h)L.push(LBL("hifz")+": "+h);xTxt(e).forEach(x=>L.push(x));if(m)L.push("الملاحظة: "+m)}
  else if(e&&e.abs){return "https://wa.me/"+tel+"?text="+encodeURIComponent(["السلام عليكم ورحمة الله وبركاته","نفيدكم بأن الطالب "+n+" تغيّب عن الحلقة يوم "+label(k)+(e.ex?" بعذر":"")+".","نرجو إفادتنا بسبب الغياب، جزاكم الله خيرًا."].join("\n"))}
  if(s.pp!=null)L.push("نسبة الحضور: "+s.pp+"%");
  return "https://wa.me/"+tel+"?text="+encodeURIComponent(L.join("\n"))}
@@ -1140,9 +1201,9 @@ function drawReport(n,f,t){const p=P(n),s=st(n,f,t),mg=mprog(n),W=1240,M=70,R=W-
  const bx=(x,c,tt,v,sub)=>{g.fillStyle=c;g.fillRect(x,320,bw,170);g.textAlign="center";g.fillStyle="#1d2a23";g.font="400 32px Tahoma,Arial,sans-serif";g.fillText(tt,x+bw/2,338);g.font="700 62px Tahoma,Arial,sans-serif";g.fillText(v,x+bw/2,382);g.font="400 28px Tahoma,Arial,sans-serif";g.fillStyle="#667269";g.fillText(sub,x+bw/2,454);g.textAlign="right"};
  bx(R-bw,PC.s,"الحضور",has?s.pp+"%":"—",has?s.P+" يوم من "+s.T:"");bx(R-2*bw-20,"#f6e4de","الغياب",has?(100-s.pp)+"%":"—",has?s.A+" يوم":"");bx(M,"#f7efd9","بعذر",String(s.X),"يوم");
  const tx="تقدّم الحفظ: "+(mg.has?ut(mg.e)+" من 60 ("+mg.pct.toFixed(1)+"%)":"لم يُحدَّد بعد");g.fillStyle="#1d2a23";fit(g,tx,W-2*M,32,1);g.fillText(tx,R,520);
- const cols=[["التاريخ",190],["الورد",330],["المحفوظ",330],["الملاحظة",W-2*M-850]];let x=W-M;const cs=cols.map(c=>{x-=c[1];return {l:x,w:c[1],t:c[0]}});
+ const cols=[["التاريخ",190],[LBL("wird"),330],[LBL("hifz"),330],["الملاحظة",W-2*M-850]];let x=W-M;const cs=cols.map(c=>{x-=c[1];return {l:x,w:c[1],t:c[0]}});
  let y=600;g.fillStyle=PC.a;g.fillRect(M,y,W-2*M,56);g.fillStyle="#fff";g.textAlign="center";cs.forEach(c=>{fit(g,c.t,c.w-10,26,1);g.fillText(c.t,c.l+c.w/2,y+14)});y+=56;const y0=y;
- ks.forEach((k,i)=>{const e=S.days[k][n],ab=!e||e.abs,note=!e||(e.abs&&!e.ex)?"غائب":e.abs?"غائب بعذر":PAIRS.flat().filter(q=>(e.c||[]).includes(q)).concat(e.n?[e.n]:[],lateTxt(e)?[lateTxt(e)]:[]).join("، ");
+ ks.forEach((k,i)=>{const e=S.days[k][n],ab=!e||e.abs,note=!e||(e.abs&&!e.ex)?"غائب":e.abs?"غائب بعذر":PAIRS.flat().filter(q=>(e.c||[]).includes(q)).concat(e.n?[e.n]:[],lateTxt(e)?[lateTxt(e)]:[],xTxt(e)).join("، ");
   if(i%2){g.fillStyle="#f6f1e2";g.fillRect(M,y,W-2*M,56)}
   const v=[fd(k),ab?"":wTxt(e).join("، "),ab?"":hTxt(e).filter(x=>x[0]!=="≈").join(" — "),note];
   cs.forEach((c,j)=>{if(!v[j])return;g.fillStyle=(j===3&&ab&&!(e&&e.ex))?"#a4452c":"#1d2a23";fit(g,v[j],c.w-14,24,0);g.fillText(v[j],c.l+c.w/2,y+14)});y+=56});
@@ -1236,7 +1297,7 @@ async function dayPdf(k,btn,note){const D=S.days[k]||{},bk=bd(k),rows=[];let pr=
  if(!S.names.some(n=>D[n]&&!D[n].abs)){const o=note.textContent;note.textContent="لا توجد نتائج تسميع في هذا اليوم.";setTimeout(()=>note.textContent=o,2500);return}
  const t0=btn.textContent;btn.disabled=true;btn.textContent="جارٍ التجهيز…";
  try{S.names.forEach(n=>{const r=D[n]||{abs:true};
-  const nt=r.abs?(r.ex?"غائب بعذر":"غائب"):PAIRS.flat().filter(t=>(r.c||[]).includes(t)).concat(r.n?[r.n]:[],lateTxt(r)?[lateTxt(r)]:[]).join("، ")||"حاضر";
+  const nt=r.abs?(r.ex?"غائب بعذر":"غائب"):PAIRS.flat().filter(t=>(r.c||[]).includes(t)).concat(r.n?[r.n]:[],lateTxt(r)?[lateTxt(r)]:[],xTxt(r)).join("، ")||"حاضر";
   if(r.abs){r.ex?ex++:ab++}else{pr++;if(didRec(r))rc++}
   rows.push([[String(rows.length+1)],[n],r.abs?[]:wTxt(r),r.abs?[]:hTxt(r),[nt],(r.abs&&!r.ex)||/لم يحفظ|متهاون/.test(nt)])});
  const np=rows.length>32?Math.ceil(rows.length/30):1,per=Math.ceil(rows.length/np),pages=[];for(let i=0;i<rows.length;i+=per)pages.push(rows.slice(i,i+per));
