@@ -6,7 +6,8 @@
    لا تعتمد هذه الوحدة على بقية التطبيق إلا عبر env = {get, save, day, key}، ليسهل نقلها إلى تطبيق المعلم وولي الأمر. */
 (function(){
 "use strict";
-const TY={h:"حفظ / نسيان",m:"حركة",w:"كلمة أو حرف",j:"تجويد",r:"تردد"};
+const TY={m:"خطأ إعراب",j:"خطأ أحكام",r:"تردد",h:"حفظ / نسيان",w:"كلمة أو حرف"};
+const NEW=["m","j","r"],CLR={m:"#c0392b",j:"#2471c8",r:"#d48a00",h:"#8e44ad",w:"#8e44ad"},POS={};
 let DATA=null,LOADING=null;
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const btn=(txt,cls,fn)=>{const b=el("button",cls||"btn",txt);b.type="button";if(fn)b.onclick=fn;return b};
@@ -41,8 +42,14 @@ function css(){
 .mus-bs{text-align:center}
 .mus-w{cursor:pointer;border-radius:6px;padding:0 1px}
 .mus-n{cursor:pointer;color:var(--gold);border-radius:8px;padding:0 3px}
-.mus-pg .bad{background:rgba(196,80,60,.24);box-shadow:inset 0 -2px 0 var(--warn)}
-.mus-pg .old{box-shadow:inset 0 -2px 0 var(--gold)}
+.mus-t{color:#fff;border:0}
+.mus-ty .mus-t,.mus-ty .btn{padding:14px 8px}
+.mus-lg{display:flex;gap:14px;justify-content:center;font-size:12px;margin:6px 0}
+.mus-lg span{border-bottom:3px solid}
+.mus-bar{display:flex;gap:6px;align-items:center}
+.mus-bar small{flex:1;color:var(--mute)}
+.mus-bar .btn{padding:6px 9px;font-size:12.5px;min-width:0}
+.mus-in{height:44vh;min-height:220px;overflow:auto;overscroll-behavior:contain;border-radius:14px}
 .mus-sh{position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
 .mus-bx{background:var(--card);width:100%;max-width:430px;max-height:80vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
 .mus-wd{font-family:KFWarsh;font-size:30px;text-align:center;line-height:2}
@@ -65,24 +72,20 @@ function sheet(env,s,a,w,done){
   if(!x.ok)ac.appendChild(btn("صُحّح","btn alt",()=>{const m=mus(env);if(m.e[x.id])m.e[x.id].ok=env.day();env.save();close();done()}));
   ac.appendChild(btn("حذف (سُجّل بالخطأ)","btn alt",()=>{delete mus(env).e[x.id];env.save();close();done()}));
   r.appendChild(ac);bx.appendChild(r)});
- bx.appendChild(el("div","note","سجّل خطأ:"));
+ bx.appendChild(el("div","note","نوع الخطأ:"));
  const g=el("div","mus-ty");
- Object.keys(TY).forEach(t=>g.appendChild(btn(TY[t],"btn alt",()=>{
+ NEW.forEach(t=>{const b=btn(TY[t],"btn mus-t",()=>{
   const id="e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  mus(env).e[id]={s,a,w,x:w<0?"":words(s,a)[w],t,d:env.day(),k:env.key()};env.save();close();done()})));
- g.appendChild(btn("إلغاء","btn",close));
- bx.appendChild(g);document.querySelector(".mus-ov").appendChild(o)}
+  mus(env).e[id]={s,a,w,x:w<0?"":words(s,a)[w],t,d:env.day(),k:env.key()};here.filter(x=>!x.ok).forEach(x=>delete mus(env).e[x.id]);env.save();close();done()});b.style.background=CLR[t];g.appendChild(b)});
+ g.appendChild(btn("إلغاء","btn alt",close));
+ bx.appendChild(g);document.body.appendChild(o)}
 
-/* عرض المقطع وحده */
-function view(env,name,c,onClose){
- css();const ov=el("div","mus-ov"),top=el("div","mus-top"),sc=el("div","mus-sc"),pg=el("div","mus-pg");
- ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
- const ti=el("div");ti.style.minWidth="0";ti.appendChild(el("b",null,name));ti.appendChild(el("small",null,rangeTxt(c)+" · ورش"));
- const size=d=>{let v=28;try{v=+localStorage.getItem("hq_mfs")||28}catch(e){}v=Math.min(46,Math.max(20,v+d));pg.style.setProperty("--mfs",v+"px");try{localStorage.setItem("hq_mfs",v)}catch(e){}};
- const zoom=el("div");zoom.style.cssText="display:flex;gap:6px";
- zoom.appendChild(btn("أ−","btn alt",()=>size(-3)));zoom.appendChild(btn("أ+","btn alt",()=>size(3)));
- zoom.appendChild(btn("إغلاق","btn",()=>{ov.remove();document.body.style.overflow="";if(onClose)onClose()}));
- top.appendChild(ti);top.appendChild(zoom);
+/* صفحة المقطع الملوّنة، تُستعمل في العرض الكامل وداخل بطاقة التسميع */
+function page(env,c){
+ const pg=el("div","mus-pg");
+ const fs=()=>{let v=28;try{v=+localStorage.getItem("hq_mfs")||28}catch(e){}return v};
+ pg.style.setProperty("--mfs",fs()+"px");
+ pg.zoom=d=>{const v=Math.min(46,Math.max(20,fs()+d));pg.style.setProperty("--mfs",v+"px");try{localStorage.setItem("hq_mfs",v)}catch(e){}};
  /* البسملة بالرسم نفسه، مأخوذة من الآية 30 من سورة النمل */
  const n30=DATA.a[26][29],bs=n30.slice(n30.indexOf("بِسْمِ"),n30.lastIndexOf("\u00a0"));
  for(let s=c.f[0];s<=c.t[0];s++){
@@ -94,12 +97,25 @@ function view(env,name,c,onClose){
    words(s,a).forEach((t,i)=>{const mark=t==="۞",sp=el("span",mark?"mus-m":"mus-w",t);if(!mark){sp.dataset.k=s+":"+a+":"+i}block.appendChild(sp);block.appendChild(document.createTextNode(" "))});
    const nm=el("span","mus-n",AR(a));nm.dataset.k=s+":"+a+":-1";block.appendChild(nm);block.appendChild(document.createTextNode(" "))}
   pg.appendChild(block)}
- const paint=()=>{const st={};errs(env).forEach(x=>{const k=x.s+":"+x.a+":"+x.w;if(!x.ok)st[k]="bad";else if(!st[k])st[k]="old"});
-  pg.querySelectorAll("[data-k]").forEach(e=>{e.classList.toggle("bad",st[e.dataset.k]==="bad");e.classList.toggle("old",st[e.dataset.k]==="old")})};
- pg.onclick=e=>{const t=e.target.closest("[data-k]");if(!t)return;const [s,a,w]=t.dataset.k.split(":").map(Number);sheet(env,s,a,w,paint)};
- const hint=el("p","note","المس الكلمة لتسجيل خطأ فيها، أو المس رقم الآية لخطأ في الآية كلها. الأحمر: خطأ لم يُصحَّح. الخط الذهبي: صُحّح.");
+ pg.paint=()=>{const st={},old={};errs(env).forEach(x=>{const k=x.s+":"+x.a+":"+x.w;if(x.ok)old[k]=x.t;else st[k]=x.t});
+  pg.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k,t=st[k];e.style.background=t?CLR[t]+"40":"";e.style.boxShadow=t||old[k]?"inset 0 -3px 0 "+CLR[t||old[k]]:""})};
+ pg.onclick=e=>{const t=e.target.closest("[data-k]");if(!t)return;const [s,a,w]=t.dataset.k.split(":").map(Number);sheet(env,s,a,w,()=>document.querySelectorAll(".mus-pg").forEach(p=>p.paint()))};
+ pg.paint();return pg}
+
+function legend(){const d=el("div","mus-lg");NEW.forEach(t=>{const i=el("span",null,TY[t]);i.style.borderColor=CLR[t];d.appendChild(i)});return d}
+
+/* عرض المقطع وحده */
+function view(env,name,c,onClose){
+ css();const ov=el("div","mus-ov"),top=el("div","mus-top"),sc=el("div","mus-sc"),pg=page(env,c);
+ ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+ const ti=el("div");ti.style.minWidth="0";ti.appendChild(el("b",null,name));ti.appendChild(el("small",null,rangeTxt(c)+" · ورش"));
+ const zoom=el("div");zoom.style.cssText="display:flex;gap:6px";
+ zoom.appendChild(btn("أ−","btn alt",()=>pg.zoom(-3)));zoom.appendChild(btn("أ+","btn alt",()=>pg.zoom(3)));
+ zoom.appendChild(btn("إغلاق","btn",()=>{ov.remove();document.body.style.overflow="";if(onClose)onClose()}));
+ top.appendChild(ti);top.appendChild(zoom);
+ const hint=el("p","note","المس موضع الخطأ فقط، وما لم تلمسه صواب. رقم الآية للآية كلها.");
  hint.style.cssText="max-width:760px;margin:0 auto 8px";
- sc.appendChild(hint);sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden";size(0);paint()}
+ sc.appendChild(hint);sc.appendChild(legend());sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden"}
 
 /* رسم مبسط للكلمة في رسائل الواتساب، لأن خطوط الهاتف لا تعرض كل علامات رسم ورش */
 const plain=t=>t.replace(/\u06D2/g,"ي").replace(/[^\u0621-\u063A\u0641-\u064A]/g,"");
@@ -110,14 +126,7 @@ function waText(env,name,list){
  let tel=(env.get().tel||"").replace(/\D/g,"");if(tel.startsWith("00"))tel=tel.slice(2);else if(tel.startsWith("0"))tel="213"+tel.slice(1);
  return "https://wa.me/"+tel+"?text="+encodeURIComponent(L.join("\n"))}
 
-/* خانة «المحفوظ» داخل ملف الطالب */
-function box(root,name,env){
- css();root.textContent="";root.appendChild(el("p","note","جارٍ تحميل المصحف…"));
- load().then(()=>draw(root,name,env)).catch(()=>{root.textContent="";root.appendChild(el("p","note","تعذّر تحميل المصحف. تأكد من الإنترنت ومن رفع warsh.json و warsh.ttf."));root.appendChild(btn("إعادة المحاولة","btn alt",()=>box(root,name,env)))})}
-
-function draw(root,name,env){
- root.textContent="";
- const cur=(env.get().mus||{}).cur||{f:[1,1],t:[1,7]};
+function chooser(root,env,cur,label,done){
  const pick=(label,val)=>{root.appendChild(el("small",null,label));const r=el("div","mus-sel"),s=el("select"),a=el("select");
   s.setAttribute("aria-label",label+": السورة");a.setAttribute("aria-label",label+": الآية");
   DATA.n.forEach((n,i)=>s.add(new Option((i+1)+". "+n,i+1)));
@@ -127,11 +136,37 @@ function draw(root,name,env){
  const f=pick("من",cur.f),t=pick("إلى",cur.t),msg=el("p","note","");
  f.s.onchange=()=>{f.fill(1);t.set([+f.s.value,DATA.a[f.s.value-1].length])};
  t.s.onchange=()=>t.fill(DATA.a[t.s.value-1].length);
- const show=c=>view(env,name,c,()=>draw(root,name,env));
- const go=btn("عرض المقطع","btn",()=>{const c={f:f.get(),t:t.get()};
+ const go=btn(label,"btn",()=>{const c={f:f.get(),t:t.get()};
   if(c.t[0]<c.f[0]||(c.t[0]===c.f[0]&&c.t[1]<c.f[1])){msg.textContent="نهاية المقطع قبل بدايته. صحّح «من» و«إلى».";return}
-  msg.textContent="";const m=mus(env);if(JSON.stringify(m.cur)!==JSON.stringify(c)){m.cur=c;env.save()}show(c)});
- go.style.width="100%";root.appendChild(go);root.appendChild(msg);
+  msg.textContent="";const m=mus(env);if(JSON.stringify(m.cur)!==JSON.stringify(c)){m.cur=c;env.save()}done(c)});
+ go.style.width="100%";root.appendChild(go);root.appendChild(msg)}
+
+/* المصحف داخل بطاقة التسميع */
+function inline(root,name,env){
+ css();
+ const run=()=>{root.textContent="";const c=(env.get().mus||{}).cur;
+  const edit=el("div");
+  if(!c){root.appendChild(el("p","note","حدّد مقطع هذا الطالب:"));root.appendChild(edit);chooser(edit,env,{f:[1,1],t:[1,7]},"عرض المقطع",run);return}
+  const bar=el("div","mus-bar"),pg=page(env,c),sc=el("div","mus-in"),key=name+JSON.stringify(c);
+  bar.appendChild(el("small",null,rangeTxt(c)));
+  bar.appendChild(btn("تغيير المقطع","btn alt",()=>{if(edit.firstChild)edit.textContent="";else chooser(edit,env,c,"اعتماد المقطع",run)}));
+  bar.appendChild(btn("أ−","btn alt",()=>pg.zoom(-3)));bar.appendChild(btn("أ+","btn alt",()=>pg.zoom(3)));
+  sc.appendChild(pg);sc.onscroll=()=>POS[key]=sc.scrollTop;
+  [bar,edit,legend(),sc].forEach(x=>root.appendChild(x));sc.scrollTop=POS[key]||0};
+ if(DATA){run();return}
+ root.textContent="";root.appendChild(el("p","note","جارٍ تحميل المصحف…"));
+ load().then(run).catch(()=>{root.textContent="";root.appendChild(el("p","note","تعذّر تحميل المصحف. تأكد من الإنترنت."));root.appendChild(btn("إعادة المحاولة","btn alt",()=>inline(root,name,env)))})}
+
+/* خانة «المحفوظ» داخل ملف الطالب */
+function box(root,name,env){
+ css();root.textContent="";root.appendChild(el("p","note","جارٍ تحميل المصحف…"));
+ load().then(()=>draw(root,name,env)).catch(()=>{root.textContent="";root.appendChild(el("p","note","تعذّر تحميل المصحف. تأكد من الإنترنت ومن رفع warsh.json و warsh.ttf."));root.appendChild(btn("إعادة المحاولة","btn alt",()=>box(root,name,env)))})}
+
+function draw(root,name,env){
+ root.textContent="";
+ const cur=(env.get().mus||{}).cur||{f:[1,1],t:[1,7]};
+ const show=c=>view(env,name,c,()=>draw(root,name,env));
+ chooser(root,env,cur,"عرض المقطع",show);
  root.appendChild(el("p","note","ترقيم الآيات هنا على عدّ مصحف ورش، وقد يختلف عن ترقيم حفص."));
  const all=errs(env),open=all.filter(x=>!x.ok);
  const d=el("details");d.style.marginTop="6px";
@@ -148,5 +183,5 @@ function draw(root,name,env){
    const ac=el("div","acts");ac.appendChild(btn("عرض في المصحف","btn alt",()=>show({f:[x.s,x.a],t:[x.s,x.a]})));r.appendChild(ac);d.appendChild(r)})}
  root.appendChild(d)}
 
-window.Mushaf={box};
+window.Mushaf={box,inline};
 })();
