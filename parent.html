@@ -1,13 +1,15 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>متابعة ولي الأمر</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="parent.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b5d4b"><title>متابعة ولي الأمر</title>
 <style>@import url(https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap);
 @font-face{font-family:KFWarsh;src:url(warsh.ttf)}
-*{box-sizing:border-box}body{margin:0;background:#f6f0e0;color:#1c2b25;font:14px/1.7 "IBM Plex Sans Arabic",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:520px;margin:auto;padding:12px}h1{font-size:17px;margin:4px 0}h2{font-size:14px;color:#0b5d4b;margin:16px 0 6px}
-.c{background:#fffdf6;border:1px solid #e4d9bd;border-radius:12px;padding:10px 12px;margin-bottom:8px}
-input,button{font:inherit;border-radius:10px;padding:10px 12px;border:1px solid #b8893a;background:#fffdf6;color:inherit}
-button.on,.go{background:#0b5d4b;color:#fff}input{width:100%;text-align:center;font-size:20px;margin-bottom:8px}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.k{flex:1;text-align:center;min-width:70px}.k b{display:block;font-size:20px}
-.m{color:#6b7a70;font-size:12.5px}.q{font:24px/2.2 KFWarsh}mark{border-radius:6px;border-bottom:3px solid}.next{border:2px solid #b8893a}</style></head><body><main id="m"></main>
+*{box-sizing:border-box}body{margin:0;background:#f6f0e0;color:#15241e;font:18px/1.7 "IBM Plex Sans Arabic",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:auto;padding:14px}h1{font-size:23px;margin:6px 0}h2{font-size:19px;color:#0b5d4b;margin:22px 0 8px}
+.c{background:#fffdf6;border:1px solid #d8caa3;border-radius:16px;padding:14px;margin-bottom:10px}
+input,button,summary{font:inherit;font-weight:700;border-radius:14px;padding:14px 16px;border:2px solid #b8893a;background:#fffdf6;color:inherit;min-height:56px}
+button.on,.go{background:#0b5d4b;color:#fff}.go{width:100%;margin-bottom:8px}input{width:100%;text-align:center;font-size:30px;margin-bottom:10px}
+summary{cursor:pointer;margin:14px 0 8px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.row>*{flex:1}
+.m{color:#4d5c54;font-size:15px}.q{font:30px/2.3 KFWarsh}mark{border-radius:8px;border-bottom:4px solid}
+.hero{color:#fff;text-align:center;background:#0b5d4b;border:0}.hero b{display:block;font-size:32px}.hero.no{background:#a4452c}
+.next{border:3px solid #b8893a;font-size:21px}.big{font-size:21px;font-weight:700}.bar{height:16px;background:#e9c9bd;border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#0b5d4b}</style></head><body><div id="ins" style="max-width:520px;margin:auto;padding:14px 14px 0"></div><main id="m"></main>
 <script>
 const URL_="https://hjswqesqmbhzxlofntcu.supabase.co",KEY="sb_publishable_GZ1YWb5n-ANqsSHJKTNQ2Q_rP4Q80k6";
 const SU=[["الفاتحة",7],["البقرة",286],["آل عمران",200],["النساء",176],["المائدة",120],["الأنعام",165],["الأعراف",206],["الأنفال",75],["التوبة",129],["يونس",109],["هود",123],["يوسف",111],["الرعد",43],["إبراهيم",52],["الحجر",99],["النحل",128],["الإسراء",111],["الكهف",110],["مريم",98],["طه",135],["الأنبياء",112],["الحج",78],["المؤمنون",118],["النور",64],["الفرقان",77],["الشعراء",227],["النمل",93],["القصص",88],["العنكبوت",69],["الروم",60],["لقمان",34],["السجدة",30],["الأحزاب",73],["سبأ",54],["فاطر",45],["يس",83],["الصافات",182],["ص",88],["الزمر",75],["غافر",85],["فصلت",54],["الشورى",53],["الزخرف",89],["الدخان",59],["الجاثية",37],["الأحقاف",35],["محمد",38],["الفتح",29],["الحجرات",18],["ق",45],["الذاريات",60],["الطور",49],["النجم",62],["القمر",55],["الرحمن",78],["الواقعة",96],["الحديد",29],["المجادلة",22],["الحشر",24],["الممتحنة",13],["الصف",14],["الجمعة",11],["المنافقون",11],["التغابن",18],["الطلاق",12],["التحريم",12],["الملك",30],["القلم",52],["الحاقة",52],["المعارج",44],["نوح",28],["الجن",28],["المزمل",20],["المدثر",56],["القيامة",40],["الإنسان",31],["المرسلات",50],["النبأ",40],["النازعات",46],["عبس",42],["التكوير",29],["الانفطار",19],["المطففين",36],["الانشقاق",25],["البروج",22],["الطارق",17],["الأعلى",19],["الغاشية",26],["الفجر",30],["البلد",20],["الشمس",15],["الليل",21],["الضحى",11],["الشرح",8],["التين",8],["العلق",19],["القدر",5],["البينة",8],["الزلزلة",8],["العاديات",11],["القارعة",11],["التكاثر",8],["العصر",3],["الهمزة",9],["الفيل",5],["قريش",4],["الماعون",7],["الكوثر",3],["الكافرون",6],["النصر",3],["المسد",5],["الإخلاص",4],["الفلق",5],["الناس",6]];
@@ -39,16 +41,32 @@ async function show(){const M=$("m");if(!codes.length)return form();cur=Math.min
  const card=d.card&&d.card.length?d.card:[{id:"wird",t:"wird",l:"الورد"},{id:"hifz",t:"hifz",l:"المحفوظ"},{id:"prep",t:"surah",l:"مقدار التحضير"}];
  const prep=d.days.map(x=>[x.k,lines(x.r,card).find(l=>l[0].id==="prep")]).find(x=>x[1]);
  if(prep){const c=el("div","c next");el("b",0,prep[1][1],c);el("div","m","حُدّد يوم "+day(prep[0]),c)}
- const n={p:0,a:0,h:0,x:0};d.days.forEach(({r})=>{if(r.abs){n.a++;return}n.p++;const c=r.c||[];if(c.includes("لم يحفظ"))n.x++;else if(c.includes("حفظ"))n.h++});
- el("h2",0,"الإحصاءات");const k=el("div","row");[["حضور",n.p],["غياب",n.a],["حفظ",n.h],["لم يحفظ",n.x]].forEach(([t,v])=>{const c=el("div","c k",null,k);el("b",0,v,c);el("span","m",t,c)});
- const E=Object.values((d.mus||{}).e||{}).sort((a,b)=>a.d<b.d?1:-1);el("h2",0,"أخطاء المحفوظ");if(!E.length)el("p","m","لا أخطاء مسجلة.");
- else{const box=el("div");let Q=null;try{Q=await(await fetch("warsh.json")).json()}catch(e){}
+ const last=d.days[0];if(last){const c=el("div","c hero"+(last.r.abs?" no":""));el("span",0,"آخر حصة: "+day(last.k),c);el("b",0,state(last.r),c);const t=(last.r.c||[]).join("، ");if(t)el("span",0,t,c);M.insertBefore(c,M.querySelector(".next"))}
+ el("h2",0,"ملخص ابنكم");const sw=el("div","row"),sum=el("div");
+ const stat=month=>{const now=new Date(),ym=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),n={p:0,a:0,h:0,x:0};
+  d.days.forEach(({k,r})=>{if(month&&!k.startsWith(ym))return;if(r.abs){n.a++;return}n.p++;const c=r.c||[];if(c.includes("لم يحفظ"))n.x++;else if(c.includes("حفظ"))n.h++});
+  sum.textContent="";[...sw.children].forEach((b,i)=>b.className=(i===0)===month?"on":"");
+  const box=(title,good,bad)=>{const c=el("div","c",null,sum);el("div","big",title,c);if(good+bad){const bar=el("div","bar",null,c);el("i",0,null,bar).style.width=good*100/(good+bad)+"%"}return c};
+  el("div","m",n.a?"غاب "+n.a+" من الحصص":"لم يغب",box("حضر "+n.p+" من "+(n.p+n.a)+" حصة",n.p,n.a));
+  el("div","m","لم يحفظ: "+n.x+" مرة",box("حفظ "+n.h+" مرة",n.h,n.x))};
+ el("button",0,"هذا الشهر",sw).onclick=()=>stat(true);el("button",0,"كل المدة",sw).onclick=()=>stat(false);stat(true);
+ const fold=t=>{const x=el("details");el("summary",0,t,x);return x};
+ const E=Object.values((d.mus||{}).e||{}).sort((a,b)=>a.d<b.d?1:-1);const F=fold("أخطاء الحفظ ("+E.filter(x=>!x.ok).length+" للمراجعة)");if(!E.length)el("p","m","لا أخطاء مسجلة.",F);
+ else{const box=el("div",0,null,F);let Q=null;try{Q=await(await fetch("warsh.json")).json()}catch(e){}
   const G={};E.forEach(x=>(G[x.s+":"+x.a]||(G[x.s+":"+x.a]=[])).push(x));
   Object.values(G).forEach(g=>{const {s,a}=g[0],c=el("div","c",null,box);el("div","m",(Q?"سورة "+Q.n[s-1]:SU[s-1][0])+"، الآية "+a,c);
    if(Q){const q=el("div","q",null,c);Q.a[s-1][a-1].split(/[\s\u00a0]+/).filter(Boolean).forEach((w,i)=>{const x=g.find(e=>!e.ok&&(e.w===i||e.w<0));const t=el(x?"mark":"span",0,w,q);if(x){const col=(TY[x.t]||TY.w)[1];t.style.background=col+"33";t.style.borderColor=col}q.append(" ")})}
    g.forEach(x=>{const t=TY[x.t]||TY.w,l=el("div",0,"● "+t[0]+(x.w<0?" (الآية كلها)":"")+" · "+x.d.split("-").reverse().join("/")+(x.ok?" · صُحّح":""),c);l.style.color=t[1]})})}
- el("h2",0,"سجل الحصص");if(!d.days.length)el("p","m","لا سجلات بعد.");
- d.days.forEach(({k,r},i)=>{const c=el("div","c");el("b",0,day(k)+" · "+state(r),c);if(!r.abs)[...lines(r,card).map(l=>l[1]),(r.c||[]).join("، "),r.n].filter(Boolean).forEach(t=>el("div",0,t,c));if(i>29)c.remove()});
+ const H=fold("الحصص السابقة");if(!d.days.length)el("p","m","لا سجلات بعد.",H);
+ d.days.forEach(({k,r},i)=>{const c=el("div","c",null,H);el("b",0,day(k)+" · "+state(r),c);if(!r.abs)[...lines(r,card).map(l=>l[1]),(r.c||[]).join("، "),r.n].filter(Boolean).forEach(t=>el("div",0,t,c));if(i>29)c.remove()});
  el("button",0,"خروج من "+d.name).onclick=out}
 show();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+let ask=null;const app=matchMedia("(display-mode: standalone)").matches,droid=/Android/i.test(navigator.userAgent);
+function install(){const box=$("ins");box.textContent="";if(app||!droid)return;
+ el("button","go","⬇ تثبيت التطبيق على الهاتف",box).onclick=async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null;return}
+  h.textContent="اضغط النقاط الثلاث ⋮ في أعلى Chrome، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."};
+ const h=el("p","m","",box),a=el("a","m","لم يظهر؟ افتح الصفحة في Chrome",box);a.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;end"}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
+addEventListener("appinstalled",()=>$("ins").textContent="");install();
 </script></body></html>

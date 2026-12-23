@@ -1123,6 +1123,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+ {v:"2026-12-27",t:"تطبيق ولي الأمر",i:["صفحة أكبر وأوضح، ويمكن للولي تثبيتها على أندرويد من Chrome."]},
  {v:"2026-12-26",t:"صفحة ولي الأمر",i:["في ملف الطالب ← «ولي الأمر»: أنشئ رقم الطالب وأرسله بالواتساب.","يرى الولي حضور ابنه وإحصاءاته وأخطاءه والمطلوب تحضيره فقط."]},
  {v:"2026-12-25",t:"المصحف داخل بطاقة التسميع",i:["تفتح بطاقة الطالب وحدها وفيها مقطعه من المصحف.","المس موضع الخطأ واختر: إعراب (أحمر) أو أحكام (أزرق) أو تردد (برتقالي).","زر «تغيير المقطع» فوق المصحف."]},
  {v:"2026-12-24",t:"المصحف التفاعلي (ورش)",i:["في ملف الطالب ← «المحفوظ (المصحف)»: حدّد من سورة وآية إلى سورة وآية، ثم «عرض المقطع».","المس الكلمة أو رقم الآية لتسجيل الخطأ، وتبقى الأخطاء في سجل الطالب.","يمكنك إرسال الأخطاء لولي الأمر بالواتساب."]},
@@ -1226,7 +1227,7 @@ async function parBox(n){const box=$("parBox");if(!box)return;const note=t=>{box
  add("p","note","رقم الطالب: "+code);
  let tel=(P(n).tel||"").replace(/\D/g,"");if(tel.startsWith("00"))tel=tel.slice(2);else if(tel.startsWith("0"))tel="213"+tel.slice(1);
  const a=add("a","btn","إرسال الرقم لولي الأمر");a.target="_blank";a.rel="noopener";a.style.display="block";
- a.href="https://wa.me/"+tel+"?text="+encodeURIComponent("السلام عليكم ورحمة الله\nمتابعة الطالب "+n+":\n"+new URL("parent.html",location.href).href+"\nرقم الطالب: "+code+"\nالرقم خاص بكم، لا ترسلوه لغيركم.");
+ a.href="https://wa.me/"+tel+"?text="+encodeURIComponent("السلام عليكم ورحمة الله\nمتابعة الطالب "+n+":\n"+new URL("parent.html",location.href).href+"\nرقم الطالب: "+code+"\nالرقم خاص بكم، لا ترسلوه لغيركم.\nعلى أندرويد: افتحوا الرابط في Chrome واضغطوا «تثبيت التطبيق».");
  let armed=false;const b=add("button","btn alt","تغيير الرقم",()=>{if(armed)make();else{armed=true;b.textContent="اضغط للتأكيد: الرقم القديم سيتوقف"}});b.type="button";b.style.marginTop="6px"}
 function wTxt(e){const o=(e.w||(e.ws?[{s:e.ws,a:e.wa,b:e.wb}]:[])).filter(x=>x.s).map(wtxt);if(e.wh&&+e.wh.a){const a=+e.wh.a,b=+e.wh.b||a;o.push(b>a?"الأحزاب "+a+" إلى "+b:"الحزب "+a)}if(e.wd)o.push(e.wd);return o}
 function lastEntry(n,before){const ks=Object.keys(S.days).filter(k=>k<before).sort();for(let i=ks.length-1;i>=0;i--){const e=S.days[ks[i]][n];if(e&&!e.abs&&((e.hu&&uRange(e.hu))||e.hs))return e}return null}
