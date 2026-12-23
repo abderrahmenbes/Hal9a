@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>نتائج الحلقة اليومية</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="mushaf.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -437,7 +438,6 @@ input,#list select{font-size:14px}
 .wn ul{margin:0;padding-inline-start:20px;line-height:1.75;font-size:14.5px}
 .wn li{margin-bottom:4px}
 .kps{display:flex;gap:8px;margin:6px 0 10px}.kps .kp{flex:1}
-@font-face{font-family:Warsh;src:url(warsh.ttf);font-display:block}
 </style>
 </head>
 <body>
@@ -787,39 +787,12 @@ function plist(){const v=$("v2");v.innerHTML='<div style="display:flex;gap:8px;m
  $("pa").onclick=()=>{const b=$("pnew");b.style.display=b.style.display==="none"?"block":"none";if(b.style.display==="block")$("pnn").focus()};
  $("pns").onclick=()=>{const nm=$("pnn").value.replace(/\s+/g," ").trim();if(!nm)return;if(S.names.includes(nm)){$("pne").textContent="هذا الاسم موجود بالفعل.";return}
   S.names.push(nm);P(nm);save();$("names").value=S.names.join("\n");render();pdetail(nm)}}
-/* ===== المصحف (ورش) ===== */
-let QW=null;
-async function mushaf(n){
- const p=P(n),o=document.createElement("div");
- o.id="ms";o.dir="rtl";o.style.cssText="position:fixed;inset:0;z-index:1000;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom));background:"+getComputedStyle(document.body).backgroundColor;
- o.innerHTML='<div style="max-width:640px;margin:auto"><button class="add" id="msx" type="button">← رجوع</button><div class="sec" id="msn"></div><div id="msf"></div><p class="note" id="msm">جارٍ تحميل المصحف…</p><div id="mst"></div></div>';
- document.body.appendChild(o);$("msn").textContent=n;$("msx").onclick=()=>o.remove();
- try{if(!QW){const r=await fetch("warsh.json");if(!r.ok)throw 0;QW=await r.json()}}catch(e){$("msm").textContent="تعذّر تحميل المصحف. تأكد من الإنترنت ومن رفع ملف warsh.json.";return}
- const opt=QW.n.map((x,i)=>'<option value="'+(i+1)+'">'+(i+1)+". "+x+"</option>").join("");
- const row=(k,t)=>'<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><small style="width:26px">'+t+'</small><select id="'+k+'s" style="flex:2;min-width:0">'+opt+'</select><select id="'+k+'a" style="flex:1;min-width:0"></select></div>';
- $("msf").innerHTML=row("mf","من")+row("mt","إلى")+'<button class="btn" id="msgo" type="button" style="width:100%">عرض المقطع</button>';
- const fill=(k,v)=>{const c=QW.a[$(k+"s").value-1].length;$(k+"a").innerHTML=Array.from({length:c},(_,i)=>"<option>"+(i+1)+"</option>").join("");$(k+"a").value=Math.min(v,c)};
- const set=(k,v)=>{$(k+"s").value=v[0];fill(k,v[1])};
- const g=p.psg||{f:[1,1],t:[1,QW.a[0].length]};set("mf",g.f);set("mt",g.t);
- $("mfs").onchange=()=>{fill("mf",1);set("mt",[+$("mfs").value,QW.a[$("mfs").value-1].length])};
- $("mts").onchange=()=>fill("mt",QW.a[$("mts").value-1].length);
- const show=()=>{const f=[+$("mfs").value,+$("mfa").value],t=[+$("mts").value,+$("mta").value],box=$("mst");box.innerHTML="";
-  if(f[0]>t[0]||(f[0]===t[0]&&f[1]>t[1])){$("msm").textContent="بداية المقطع بعد نهايته. صحّح «من» و«إلى».";return false}
-  $("msm").textContent="";
-  for(let s=f[0];s<=t[0];s++){const h=document.createElement("div");h.className="sec";h.style.textAlign="center";h.textContent="سورة "+QW.n[s-1];box.appendChild(h);
-   const q=document.createElement("div");q.style.cssText="font-family:Warsh,serif;font-size:28px;line-height:2.3;text-align:justify";
-   const last=s===t[0]?t[1]:QW.a[s-1].length;
-   for(let a=s===f[0]?f[1]:1;a<=last;a++)QW.a[s-1][a-1].split(" ").forEach((w,i)=>{const e=document.createElement("span");e.dataset.s=s;e.dataset.a=a;e.dataset.w=i;e.textContent=w;q.append(e," ")});
-   box.appendChild(q)}
-  return true};
- $("msgo").onclick=()=>{if(show()){p.psg={f:[+$("mfs").value,+$("mfa").value],t:[+$("mts").value,+$("mta").value]};save()}};
- if(p.psg)show();else $("msm").textContent="";
-}
 function pdetail(n){const p=P(n),v=$("v2");
  const sec=(id,t,ph)=>'<div class="st"><div class="sec">'+t+'</div><div id="'+id+'l"></div><div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="'+id+'t" placeholder="'+ph+'"><button class="btn" id="'+id+'a" type="button">إضافة</button></div></div>';
- v.innerHTML='<button class="add" id="bk" type="button">← رجوع إلى القائمة</button><div class="st"><div class="top"><span class="nm"></span></div><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div class="av big" id="av"></div><label class="btn alt" for="ph">صورة الطالب</label><input type="file" id="ph" accept="image/*" hidden></div><div class="g"><div class="full"><small>مكان الإقامة</small><input type="text" id="wil"></div><div><small>تاريخ الميلاد</small><input type="date" id="bd"></div><div><small>تاريخ الانضمام</small><input type="date" id="jd"></div><div><small>هاتف ولي الأمر</small><input type="tel" inputmode="tel" id="tel" placeholder="0555 00 00 00"></div></div><p class="note" id="stt"></p><div class="kps" id="hfs"></div><button class="btn" id="msb" type="button" style="width:100%">المحفوظ في المصحف (ورش)</button><div class="sec">تقدّم الحفظ</div><div class="g3m"><div><small>أحزاب كاملة (0–60)</small><input type="number" inputmode="numeric" min="0" max="60" id="mh"></div><div><small>أرباع إضافية (0–3)</small><input type="number" inputmode="numeric" min="0" max="3" id="mq"></div><div><small>ثمن إضافي (0–1)</small><input type="number" inputmode="numeric" min="0" max="1" id="mt"></div></div><div id="pgb"></div></div>'+sec("a","الإنجازات","مثال: ختم جزء عمّ")+sec("w","الإنذارات","سبب الإنذار")+sec("e","الاختبارات","مثال: اختبار الحزب 5")+'<div class="st"><div class="sec">شهادة تقدير</div><div class="g"><div class="full"><small>نوع الشهادة</small><select id="ct"><option value="h">إتمام حزب</option><option value="e">اجتياز اختبار</option><option value="c">تقدير وتميّز (نص حر)</option></select></div><div class="full"><small id="cl">رقم الحزب</small><input type="text" id="cv2"></div><div class="full" id="cg" style="display:none"><small>الدرجة أو التقدير</small><input type="text"></div><div><small>الشيخ (التوقيع)</small><input type="text" id="csh"></div><div><small>اسم الحلقة</small><input type="text" id="cci"></div></div><p class="note" id="cn2"></p><button class="btn" id="cbtn" type="button" style="width:100%;margin-top:6px">إصدار الشهادة PDF</button></div>'+'<a class="btn" id="wa" target="_blank" rel="noopener" style="display:block;margin-bottom:8px">رسالة لولي الأمر</a><div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn alt" id="rw" type="button" style="flex:1">تقرير أسبوعي PDF</button><button class="btn alt" id="rm2" type="button" style="flex:1">تقرير شهري PDF</button></div><button class="btn" id="pdf" type="button" style="width:100%">ملف الطالب (PDF)</button><p class="note" id="pn2"></p><img id="pv" alt="" style="display:none;width:100%;border:1px solid var(--line);border-radius:10px;margin-top:8px"><button class="btn alt" id="del" type="button" style="width:100%;margin-top:18px;color:var(--warn)">حذف الطالب</button><p class="note">يُحذف ملفه وصورته ويخرج من الجداول، وتبقى سجلات الأيام السابقة.</p>';
- v.querySelector(".nm").textContent=n;$("bk").onclick=plist;$("msb").onclick=()=>mushaf(n);
+ v.innerHTML='<button class="add" id="bk" type="button">← رجوع إلى القائمة</button><div class="st"><div class="top"><span class="nm"></span></div><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div class="av big" id="av"></div><label class="btn alt" for="ph">صورة الطالب</label><input type="file" id="ph" accept="image/*" hidden></div><div class="g"><div class="full"><small>مكان الإقامة</small><input type="text" id="wil"></div><div><small>تاريخ الميلاد</small><input type="date" id="bd"></div><div><small>تاريخ الانضمام</small><input type="date" id="jd"></div><div><small>هاتف ولي الأمر</small><input type="tel" inputmode="tel" id="tel" placeholder="0555 00 00 00"></div></div><p class="note" id="stt"></p><div class="kps" id="hfs"></div><div class="sec">المحفوظ (المصحف)</div><div id="musBox"></div><div class="sec">تقدّم الحفظ</div><div class="g3m"><div><small>أحزاب كاملة (0–60)</small><input type="number" inputmode="numeric" min="0" max="60" id="mh"></div><div><small>أرباع إضافية (0–3)</small><input type="number" inputmode="numeric" min="0" max="3" id="mq"></div><div><small>ثمن إضافي (0–1)</small><input type="number" inputmode="numeric" min="0" max="1" id="mt"></div></div><div id="pgb"></div></div>'+sec("a","الإنجازات","مثال: ختم جزء عمّ")+sec("w","الإنذارات","سبب الإنذار")+sec("e","الاختبارات","مثال: اختبار الحزب 5")+'<div class="st"><div class="sec">شهادة تقدير</div><div class="g"><div class="full"><small>نوع الشهادة</small><select id="ct"><option value="h">إتمام حزب</option><option value="e">اجتياز اختبار</option><option value="c">تقدير وتميّز (نص حر)</option></select></div><div class="full"><small id="cl">رقم الحزب</small><input type="text" id="cv2"></div><div class="full" id="cg" style="display:none"><small>الدرجة أو التقدير</small><input type="text"></div><div><small>الشيخ (التوقيع)</small><input type="text" id="csh"></div><div><small>اسم الحلقة</small><input type="text" id="cci"></div></div><p class="note" id="cn2"></p><button class="btn" id="cbtn" type="button" style="width:100%;margin-top:6px">إصدار الشهادة PDF</button></div>'+'<a class="btn" id="wa" target="_blank" rel="noopener" style="display:block;margin-bottom:8px">رسالة لولي الأمر</a><div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn alt" id="rw" type="button" style="flex:1">تقرير أسبوعي PDF</button><button class="btn alt" id="rm2" type="button" style="flex:1">تقرير شهري PDF</button></div><button class="btn" id="pdf" type="button" style="width:100%">ملف الطالب (PDF)</button><p class="note" id="pn2"></p><img id="pv" alt="" style="display:none;width:100%;border:1px solid var(--line);border-radius:10px;margin-top:8px"><button class="btn alt" id="del" type="button" style="width:100%;margin-top:18px;color:var(--warn)">حذف الطالب</button><p class="note">يُحذف ملفه وصورته ويخرج من الجداول، وتبقى سجلات الأيام السابقة.</p>';
+ v.querySelector(".nm").textContent=n;$("bk").onclick=plist;
  $("del").onclick=()=>sure($("del"),"اضغط للتأكيد",()=>{S.names=S.names.filter(x=>x!==n);delete S.profiles[n];save();$("names").value=S.names.join("\n");render();plist()});
+ if(window.Mushaf)Mushaf.box($("musBox"),n,{get:()=>P(n),save,day:today,key:curKey});else $("musBox").textContent="ارفع ملف mushaf.js بجانب index.html ليظهر المصحف.";
  const av=()=>{const e=$("av");e.innerHTML="";if(p.photo){const i=new Image();i.src=p.photo;e.appendChild(i)}else e.textContent=n.charAt(0)};av();
  const stt=()=>{const s=stats(n),m=mprog(n),r=review(n).length;
   $("stt").textContent=(s.T?"الحضور "+s.pp+"% ("+s.P+" من "+s.T+" يوم) · الغياب "+(100-s.pp)+"% ("+s.A+" يوم)"+(s.X?" · بعذر: "+s.X:""):"لا حصص مسجلة بعد.")+(streak(n)>=S.absN?" ⚠ غياب متكرر":"")+(lateN(n)?" · تأخر "+lateN(n)+" مرة":"");
@@ -1012,7 +985,7 @@ function docs(){const m={};m["meta/roster"]={names:S.names};const pr={};
  m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",d2:S.d2||{},cd:S.cd||[],vac:S.vac||[],vcd:S.vcd||[],card:S.card||null};
  for(const k in S.days){if(Object.keys(S.days[k]).length)m["days/"+k]={e:S.days[k]}}
  return m}
-let LASTERR=null;window.__ver="2026-12-22";
+let LASTERR=null;window.__ver="2026-12-24";
 function fail(e){try{LASTERR={t:Date.now(),code:String((e&&(e.code||e.status))||""),msg:String((e&&(e.message||e.error_description))||e||""),det:String((e&&(e.details||e.hint))||"")};console.error("sync error",e)}catch(_){}stat(e&&e.code==="quota_exceeded"?"quota":"err");clearTimeout(rt);rt=setTimeout(()=>ready?push():init(),e&&e.code==="resource_exhausted"?30000:10000)}
 
 /* ===== المزامنة والدمج بين الأجهزة ===== */
@@ -1111,7 +1084,7 @@ $("bkx").onclick=async()=>{const data=JSON.stringify({v:1,names:S.names,days:S.d
  $("stat").textContent="تعذّر التصدير على هذا الجهاز."};
 $("bki").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.names)||typeof x.days!=="object")throw 0;
-  S.names=x.names;if(Array.isArray(x.wait))S.wait=x.wait;if(Array.isArray(x.cd))S.cd=x.cd;if(Array.isArray(x.vac))S.vac=x.vac;if(Array.isArray(x.vcd))S.vcd=x.vcd;if(Array.isArray(x.card))S.card=x.card;S.hol=Object.assign(S.hol||{},x.hol||{});for(const k in x.days)S.days[k]=x.days[k];for(const n in (x.profiles||{}))S.profiles[n]=Object.assign(S.profiles[n]||{},x.profiles[n]);
+  S.names=x.names;if(Array.isArray(x.wait))S.wait=x.wait;if(Array.isArray(x.cd))S.cd=x.cd;if(Array.isArray(x.vac))S.vac=x.vac;if(Array.isArray(x.vcd))S.vcd=x.vcd;if(Array.isArray(x.card))S.card=x.card;S.hol=Object.assign(S.hol||{},x.hol||{});for(const k in x.days)S.days[k]=x.days[k];for(const n in (x.profiles||{})){const o=S.profiles[n]||{},m=o.mus,q=S.profiles[n]=Object.assign(o,x.profiles[n]);if(m&&q.mus&&q.mus!==m)q.mus.e=Object.assign({},m.e,q.mus.e)}
   $("names").value=S.names.join("\n");save();render();$("stat").textContent="تمت استعادة النسخة الاحتياطية"}catch(er){$("stat").textContent="الملف غير صالح"}};
  r.readAsText(f)};
 
@@ -1139,7 +1112,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
- {v:"2026-12-24",t:"المصحف (ورش)",i:["من ملف الطالب: حدّد المحفوظ من سورة وآية إلى سورة وآية ليظهر المقطع وحده برواية ورش."]},
+ {v:"2026-12-24",t:"المصحف التفاعلي (ورش)",i:["في ملف الطالب ← «المحفوظ (المصحف)»: حدّد من سورة وآية إلى سورة وآية، ثم «عرض المقطع».","المس الكلمة أو رقم الآية لتسجيل الخطأ، وتبقى الأخطاء في سجل الطالب.","يمكنك إرسال الأخطاء لولي الأمر بالواتساب."]},
  {v:"2026-12-23",t:"ملف الطالب",i:["في ملف كل طالب وفي PDF الملف: عدد مرات «حفظ» وعدد مرات «لم يحفظ»."]},
  {v:"2026-12-22",t:"حقول البطاقة",i:["من الإعدادات ← حقول البطاقة: أظهر الورد والمحفوظ أو أخفِهما، وغيّر اسميهما ورتّبهما.","حقل جديد «مقدار التحضير»، ويمكنك إضافة حقول بنفسك (نص، رقم، خيارات، سورة وآيات) أو حذفها نهائيًا.","الحقول تظهر في البطاقة ورسالة ولي الأمر والجدول وتقرير اليوم."]},
  {v:"2026-12-21",t:"البحث",i:["خانة «ابحث عن طالب» في صفحة التسميع، في خطوة الحضور وخطوة التسميع."]},
