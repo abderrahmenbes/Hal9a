@@ -477,7 +477,7 @@ input,#list select{font-size:14px}
 </div>
 <div id="v2" style="display:none"></div>
 <div id="v3" style="display:none"></div>
-<div id="v4" style="display:none"><div class="pgt">الإعدادات</div><div class="mcard"><div class="twobox" style="margin:0"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div></div><div class="mnu"><details id="cfd"><summary><span class="mi">🧩</span><span class="mt"><b>حقول البطاقة</b><small>الورد والمحفوظ والتحضير وحقول جديدة</small></span></summary><div class="mb"><p class="note" style="margin:6px 0 10px">كل ما تغيّره هنا يظهر في بطاقة التسميع دائمًا. «ظاهر» يعني يبقى في البطاقة، و«مخفي» يخفيه مع حفظ بياناته. وحذف الحقل نهائي.</p><div id="cfl"></div><div class="sec" style="margin-top:14px">إضافة حقل جديد</div><input type="text" id="cfNm" placeholder="اسم الحقل، مثل: التجويد" autocomplete="off"><select id="cfTy"><option value="text">نص حر</option><option value="num">رقم</option><option value="choice">خيارات للاختيار</option><option value="surah">سورة وآيات</option></select><input type="text" id="cfEx" placeholder="" autocomplete="off" style="display:none"><button class="btn" id="cfAdd" type="button" style="width:100%;margin-top:8px">إضافة الحقل</button><p class="note" id="cfMsg"></p><button class="btn alt" id="cfRs" type="button" style="width:100%;margin-top:6px">استعادة الحقول الأصلية</button></div></details><details><summary><span class="mi">👥</span><span class="mt"><b>أسماء الطلاب</b><small>إضافة الأسماء وتعديلها</small></span></summary><div class="mb">
+<div id="v4" style="display:none"><div class="pgt">الإعدادات</div><div class="mcard"><div class="twobox" style="margin:0"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div></div><div class="mnu"><button id="examBtn" type="button" class="btn" style="width:100%">📝 اختبار طالب</button></div><div class="mnu"><details id="cfd"><summary><span class="mi">🧩</span><span class="mt"><b>حقول البطاقة</b><small>الورد والمحفوظ والتحضير وحقول جديدة</small></span></summary><div class="mb"><p class="note" style="margin:6px 0 10px">كل ما تغيّره هنا يظهر في بطاقة التسميع دائمًا. «ظاهر» يعني يبقى في البطاقة، و«مخفي» يخفيه مع حفظ بياناته. وحذف الحقل نهائي.</p><div id="cfl"></div><div class="sec" style="margin-top:14px">إضافة حقل جديد</div><input type="text" id="cfNm" placeholder="اسم الحقل، مثل: التجويد" autocomplete="off"><select id="cfTy"><option value="text">نص حر</option><option value="num">رقم</option><option value="choice">خيارات للاختيار</option><option value="surah">سورة وآيات</option></select><input type="text" id="cfEx" placeholder="" autocomplete="off" style="display:none"><button class="btn" id="cfAdd" type="button" style="width:100%;margin-top:8px">إضافة الحقل</button><p class="note" id="cfMsg"></p><button class="btn alt" id="cfRs" type="button" style="width:100%;margin-top:6px">استعادة الحقول الأصلية</button></div></details><details><summary><span class="mi">👥</span><span class="mt"><b>أسماء الطلاب</b><small>إضافة الأسماء وتعديلها</small></span></summary><div class="mb">
 
 <textarea id="names" aria-label="الأسماء، اسم في كل سطر"></textarea>
 <button class="btn" id="saveNames">حفظ الأسماء</button>
@@ -863,16 +863,26 @@ function pdfFrom(cv){const j=atob(cv.toDataURL("image/jpeg",0.92).split(",")[1])
 /* ===== Supabase ===== */
 const SB_URL="https://hjswqesqmbhzxlofntcu.supabase.co",SB_KEY="sb_publishable_GZ1YWb5n-ANqsSHJKTNQ2Q_rP4Q80k6";
 let SB=null;
+const RECOV=/type=recovery|error_code=otp_expired/.test(location.hash);
+function newPassUI(sb){return new Promise(res=>{const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px";
+ const inp="width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit";
+ o.innerHTML='<div style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:340px"><h2 style="margin:0 0 14px;font-size:20px">كلمة مرور جديدة</h2><input type="password" autocomplete="new-password" placeholder="كلمة المرور الجديدة" style="'+inp+'"><input type="password" autocomplete="new-password" placeholder="أعد كتابتها" style="'+inp+'"><button class="btn" type="button" style="width:100%">حفظ</button><p class="note"></p></div>';
+ document.body.appendChild(o);const [a,b]=o.querySelectorAll("input"),m=o.querySelector("p");
+ o.querySelector("button").onclick=async()=>{if(a.value.length<8){m.textContent="8 خانات على الأقل.";return}if(a.value!==b.value){m.textContent="الكلمتان غير متطابقتين.";return}
+  m.textContent="… جارٍ الحفظ";const {error}=await sb.auth.updateUser({password:a.value});if(error){m.textContent="تعذّر الحفظ. جرّب كلمة أخرى أو اطلب رابطًا جديدًا.";return}o.remove();res()}})}
 function loginUI(sb,cancelable,pre){return new Promise(res=>{
  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px";
  const inp="width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit";
- o.innerHTML='<div style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:340px;color:var(--ink)"><h2 style="margin:0 0 14px;font-size:20px">'+(cancelable?"إضافة حساب":"تسجيل الدخول")+'</h2><input id="lgE" type="email" autocomplete="username" placeholder="البريد الإلكتروني" style="'+inp+'"><input id="lgP" type="password" autocomplete="current-password" placeholder="كلمة المرور" style="'+inp+'"><div style="display:flex;gap:10px"><button id="lgB" class="btn" type="button" style="flex:1">دخول</button>'+(cancelable?'<button id="lgC" class="btn alt" type="button" style="flex:1">إلغاء</button>':'')+'</div><p id="lgM" class="note" style="min-height:18px;margin:10px 0 0"></p></div>';
+ o.innerHTML='<div style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:340px;color:var(--ink)"><h2 style="margin:0 0 14px;font-size:20px">'+(cancelable?"إضافة حساب":"تسجيل الدخول")+'</h2><input id="lgE" type="email" autocomplete="username" placeholder="البريد الإلكتروني" style="'+inp+'"><input id="lgP" type="password" autocomplete="current-password" placeholder="كلمة المرور" style="'+inp+'"><div style="display:flex;gap:10px"><button id="lgB" class="btn" type="button" style="flex:1">دخول</button>'+(cancelable?'<button id="lgC" class="btn alt" type="button" style="flex:1">إلغاء</button>':'')+'</div><button id="lgF" type="button" style="background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;padding:10px 0 0;width:100%;cursor:pointer">نسيت كلمة المرور؟</button><p id="lgM" class="note" style="min-height:18px;margin:10px 0 0"></p></div>';
  document.body.appendChild(o);
  const E=o.querySelector("#lgE"),P=o.querySelector("#lgP");if(pre){E.value=pre;setTimeout(()=>P.focus(),50)}
  const go=async()=>{const m=o.querySelector("#lgM");m.textContent="… جارٍ الدخول";
   const {data,error}=await sb.auth.signInWithPassword({email:E.value.trim(),password:P.value});
   if(error||!data.session){m.textContent="تعذّر الدخول: تأكد من البريد وكلمة المرور";return}
   o.remove();res(data.session)};
+ o.querySelector("#lgF").onclick=async()=>{const m=o.querySelector("#lgM"),em=E.value.trim();if(!em){m.textContent="اكتب بريدك في الخانة أولًا.";E.focus();return}
+  m.textContent="… جارٍ الإرسال";const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  m.textContent=error?"تعذّر الإرسال. حاول لاحقًا أو تواصل مع مسؤول التطبيق.":"إن كان البريد مسجلًا فستصلك رسالة. افتح الرابط الذي فيها (وانظر في البريد المزعج)."};
  o.querySelector("#lgB").onclick=go;P.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
  const c=o.querySelector("#lgC");if(c)c.onclick=()=>{o.remove();res(null)}})}
 /* ===== الحسابات على الجهاز ===== */
@@ -941,6 +951,7 @@ async function makeDB(){
  if(!(await ensureLib()))throw new Error("nolib");
  const sb=SB=window.supabase.createClient(SB_URL,SB_KEY);
  let {data:{session}}=await sb.auth.getSession();
+ if(RECOV){if(session)await newPassUI(sb);else alert("رابط تغيير كلمة المرور انتهت صلاحيته. اطلب رابطًا جديدًا.");history.replaceState(null,"",location.pathname)}
  if(!session)session=await loginUI(sb,false,lastEmail());
  saveAcct(session);
  const uid=session.user.id,T="docs";window.__em=session.user.email||"";CUID=uid;
@@ -1123,6 +1134,8 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+ {v:"2026-12-29",t:"اختبار الطالب",i:["من الإعدادات ← «اختبار طالب»: 5 أو 7 أسئلة، الشك نصف نقطة والخطأ نقطة.","العلامة من 20 (حفظ 10 وأحكام 10) وتُرسل PDF."]},
+ {v:"2026-12-28",t:"نسيت كلمة المرور",i:["في شاشة الدخول: اكتب بريدك ثم المس «نسيت كلمة المرور؟»."]},
  {v:"2026-12-27",t:"تطبيق ولي الأمر",i:["صفحة أكبر وأوضح، ويمكن للولي تثبيتها على أندرويد من Chrome."]},
  {v:"2026-12-26",t:"صفحة ولي الأمر",i:["في ملف الطالب ← «ولي الأمر»: أنشئ رقم الطالب وأرسله بالواتساب.","يرى الولي حضور ابنه وإحصاءاته وأخطاءه والمطلوب تحضيره فقط."]},
  {v:"2026-12-25",t:"المصحف داخل بطاقة التسميع",i:["تفتح بطاقة الطالب وحدها وفيها مقطعه من المصحف.","المس موضع الخطأ واختر: إعراب (أحمر) أو أحكام (أزرق) أو تردد (برتقالي).","زر «تغيير المقطع» فوق المصحف."]},
@@ -1139,6 +1152,67 @@ function showNew(all){let seen="";try{seen=localStorage.getItem("hq_seen")||""}c
  L.forEach(w=>{const t=document.createElement("div");t.className="wnt";t.textContent=w.t;p.appendChild(t);const u=document.createElement("ul");w.i.forEach(x=>{const li=document.createElement("li");li.textContent=x;u.appendChild(li)});p.appendChild(u)});
  const b=document.createElement("button");b.type="button";b.className="btn";b.style.cssText="width:100%;margin-top:10px";b.textContent="حسنًا";p.appendChild(b);o.appendChild(p);document.body.appendChild(o);
  const close=()=>{try{localStorage.setItem("hq_seen",WHATS[0].v)}catch(e){}o.remove()};b.onclick=close;o.addEventListener("click",e=>{if(e.target===o)close()})}
+/* ===== اختبار طالب ===== */
+function examScore(Q,a){const sh=Q.reduce((t,q)=>t+q.s,0),kh=Q.reduce((t,q)=>t+q.k,0),h=Math.max(0,10-sh*0.5-kh);return {sh,kh,h,a,t:h+a}}
+function examCanvas(n,x){const r=examScore(x.q,x.a),cv=document.createElement("canvas");cv.width=1240;cv.height=1754;const g=cv.getContext("2d");
+ g.direction="rtl";g.textBaseline="middle";g.fillStyle="#fff";g.fillRect(0,0,1240,1754);
+ const tx=(t,X,y,size,al,col,max)=>{g.font="bold "+size+"px Tahoma,Arial,sans-serif";g.textAlign=al||"center";g.fillStyle=col||"#15241e";g.fillText(t,X,y,max)};
+ g.strokeStyle="#b8893a";g.lineWidth=6;g.strokeRect(40,40,1160,1674);
+ tx("نتيجة اختبار القرآن الكريم",620,130,54,"center","#0b5d4b");tx([S.circle,S.sheikh].filter(Boolean).join(" · "),620,200,30);
+ tx("الطالب: "+n,1140,300,40,"right",null,1000);tx("التاريخ: "+x.d.split("-").reverse().join("/"),1140,355,30,"right");if(x.r)tx("المقدار: "+x.r,1140,400,30,"right","#0b5d4b",1040);
+ const cols=[[1040,120,"السؤال"],[440,600,"الموضع"],[270,170,"الشك"],[100,170,"الخطأ"]];
+ const row=(y,v,head)=>cols.forEach(([X,w],i)=>{g.fillStyle=head?"#0b5d4b":"#fffdf6";g.fillRect(X,y,w,80);g.lineWidth=2;g.strokeRect(X,y,w,80);tx(String(v[i]),X+w/2,y+40,30,"center",head?"#fff":null,w-20)});
+ let y=440;row(y,cols.map(c=>c[2]),1);x.q.forEach((q,i)=>{y+=80;row(y,[i+1,q.p||"—",q.s,q.k])});y+=80;row(y,["","المجموع",r.sh,r.kh]);
+ y+=190;tx("الحفظ: "+r.h+" من 10",1140,y,42,"right");tx("الأحكام: "+r.a+" من 10",100,y,42,"left");
+ g.fillStyle="#0b5d4b";g.fillRect(320,y+80,600,150);tx("المجموع: "+r.t+" من 20",620,y+155,60,"center","#fff");
+ tx("خصم الشك نصف نقطة، والخطأ نقطة.",620,1660,26,"center","#6b7a70");return cv}
+function examOpen(){if($("examO"))return;
+ const el=(t,c,x,p)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==="button")e.type="button";if(p)p.appendChild(e);return e};
+ const o=el("div",null,null,document.body);o.id="examO";o.style.cssText="position:fixed;inset:0;z-index:8000;background:var(--bg);color:var(--ink);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 280px)) calc(30px + env(safe-area-inset-bottom,0px))";
+ let dirty=false,armed=false;const top=el("div",null,null,o);top.style.cssText="display:flex;justify-content:space-between;align-items:center";el("h2",null,"اختبار طالب",top);
+ const back=el("button","btn alt","رجوع",top);back.onclick=()=>{if(dirty&&!armed){armed=true;back.textContent="خروج دون حفظ؟";return}o.remove()};
+ const field=(label,e)=>{el("p","note",label,o);e.setAttribute("aria-label",label);e.style.cssText="width:100%;box-sizing:border-box";o.appendChild(e);return e};
+ const who=field("الطالب",el("select"));who.add(new Option("— اختر الطالب —",""));S.names.forEach(n=>who.add(new Option(n,n)));
+ const tel=field("رقم الوالد",el("input"));tel.type="tel";tel.inputMode="tel";
+ el("p","note","مقدار الاختبار",o);const rg=el("div",null,null,o);rg.textContent="جارٍ تحميل السور…";let range=()=>"";
+ const loadS=()=>fetch("warsh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(W=>{rg.textContent="";
+  const pick=label=>{const r=el("div",null,null,rg);r.style.cssText="display:flex;gap:8px;align-items:center;margin-bottom:6px";el("b",null,label,r).style.minWidth="30px";
+   const s=el("select",null,null,r),a=el("select",null,null,r);s.style.cssText="flex:2;min-width:0;width:auto";a.style.cssText="flex:1;min-width:0;width:auto";s.setAttribute("aria-label",label+": السورة");a.setAttribute("aria-label",label+": الآية");
+   s.add(new Option("— السورة —",0));W.n.forEach((n,i)=>s.add(new Option((i+1)+". "+n,i+1)));
+   const fill=last=>{a.textContent="";const c=+s.value?W.a[s.value-1].length:0;for(let i=1;i<=c;i++)a.add(new Option("آية "+i,i));if(c)a.value=last?c:1;dirty=true};
+   return {s,a,fill,txt:()=>+s.value?"سورة "+W.n[s.value-1]+" آية "+a.value:""}};
+  const f=pick("من"),t=pick("إلى");f.s.onchange=()=>f.fill(false);t.s.onchange=()=>t.fill(true);
+  range=()=>f.txt()&&t.txt()?"من "+f.txt()+" إلى "+t.txt():""}).catch(()=>{rg.textContent="";el("button","btn alt","تعذّر تحميل السور، أعد المحاولة",rg).onclick=loadS});
+ loadS();
+ el("p","note","عدد الأسئلة",o);const cnt=el("div",null,null,o);cnt.style.cssText="display:flex;gap:8px";
+ const body=el("div",null,null,o),old=el("div",null,null,o);let Q=[],A=10,id=null;
+ const output=async(n,x,btn,msg)=>{btn.disabled=true;try{const data=pdfMulti([examCanvas(n,x)]),name="اختبار-"+n+"-"+x.d+".pdf",file=new File([data],name,{type:"application/pdf"});
+   if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});else await DLC.save({filename:name,data})}
+  catch(e){if(!e||(e.name!=="AbortError"&&e.code!=="declined"))msg.textContent="تعذّرت المشاركة. المس الزر مرة أخرى."}btn.disabled=false};
+ const stepper=(p,label,q,key,upd)=>{const w=el("div",null,null,p);w.style.cssText="flex:1;text-align:center";el("div","note",label,w);const r=el("div",null,null,w);r.style.cssText="display:flex;gap:6px;align-items:center;justify-content:center";
+  const m=el("button","btn alt","−",r),v=el("b",null,q[key],r),a=el("button","btn alt","+",r);v.style.minWidth="28px";m.setAttribute("aria-label","إنقاص "+label);a.setAttribute("aria-label","زيادة "+label);
+  const set=d=>{q[key]=Math.max(0,q[key]+d);v.textContent=q[key];dirty=true;upd()};m.onclick=()=>set(-1);a.onclick=()=>set(1)};
+ const build=N=>{[...cnt.children].forEach(b=>b.className=+b.dataset.n===N?"btn":"btn alt");
+  while(Q.length<N)Q.push({p:"",s:0,k:0});const list=Q.slice(0,N);body.textContent="";
+  let sum,msg;const upd=()=>{const r=examScore(list,A);sum.textContent="الحفظ "+r.h+" من 10 · الأحكام "+A+" من 10 · المجموع "+r.t+" من 20"};
+  list.forEach((q,i)=>{const c=el("div",null,null,body);c.style.cssText="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px";el("b",null,"السؤال "+(i+1),c);
+   const p=el("input",null,null,c);p.placeholder="الموضع (السورة والآية)";p.value=q.p;p.style.cssText="width:100%;box-sizing:border-box;margin:6px 0";p.oninput=()=>{q.p=p.value;dirty=true};
+   const r=el("div",null,null,c);r.style.cssText="display:flex;gap:10px";stepper(r,"الشك",q,"s",upd);stepper(r,"الخطأ",q,"k",upd)});
+  el("p","note","علامة الأحكام (من 10)",body);const as=el("select",null,null,body);as.setAttribute("aria-label","علامة الأحكام");as.style.width="100%";
+  for(let v=20;v>=0;v--)as.add(new Option(v/2,v/2));as.value=A;as.onchange=()=>{A=+as.value;dirty=true;upd()};
+  sum=el("p",null,null,body);sum.style.cssText="font-weight:700;text-align:center;font-size:17px";
+  const send=el("button","btn","حفظ وإرسال PDF",body);send.style.width="100%";msg=el("p","note","",body);
+  const chat=el("a","btn alt","فتح محادثة الوالد في واتساب",body);chat.style.cssText="display:block;text-align:center";chat.target="_blank";chat.rel="noopener";
+  chat.onclick=()=>{let t=tel.value.replace(/\D/g,"");if(t.startsWith("00"))t=t.slice(2);else if(t.startsWith("0"))t="213"+t.slice(1);chat.href="https://wa.me/"+t};
+  send.onclick=()=>{const n=who.value;if(!n){msg.textContent="اختر الطالب أولًا.";who.scrollIntoView({block:"center"});return}
+   if(!range()){msg.textContent="حدّد مقدار الاختبار: من سورة إلى سورة.";rg.scrollIntoView({block:"center"});return}
+   const x={d:today(),r:range(),a:A,q:list.map(q=>({...q}))},p=P(n);(p.exam||(p.exam={}))[id||(id="x"+Date.now().toString(36))]=x;p.tel=tel.value.trim();save();dirty=false;armed=false;back.textContent="رجوع";hist();output(n,x,send,msg)};
+  upd()};
+ const hist=()=>{old.textContent="";const n=who.value,E=n&&P(n).exam;if(!E)return;el("p","note","اختبارات سابقة (المس لإعادة الإرسال)",old);const msg=el("p","note","");
+  Object.values(E).sort((a,b)=>a.d<b.d?1:-1).forEach(x=>{const b=el("button","btn alt",x.d.split("-").reverse().join("/")+" · "+examScore(x.q,x.a).t+" من 20"+(x.r?" · "+x.r:""),old);b.style.cssText="width:100%;margin-bottom:6px";b.onclick=()=>output(n,x,b,msg)});old.appendChild(msg)};
+ let prev="";who.onchange=()=>{if(prev){Q=[];A=10;dirty=false;body.textContent="";[...cnt.children].forEach(b=>b.className="btn alt")}prev=who.value;id=null;tel.value=who.value?P(who.value).tel||"":"";hist()};
+ [5,7].forEach(N=>{const b=el("button","btn alt",N+" أسئلة",cnt);b.dataset.n=N;b.style.flex="1";b.onclick=()=>build(N)})}
+$("examBtn").onclick=examOpen;
 $("newBtn").onclick=()=>showNew(true);
 let ud=false;$("d").addEventListener("change",()=>ud=true);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(!ud&&$("d").value!==today()){$("d").value=today();render();holUpd()}}else push()});
