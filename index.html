@@ -1134,6 +1134,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+ {v:"2027-01-03",t:"سجل الاختبارات",i:["أعلى شاشة الاختبار: كل الاختبارات المحفوظة، مع البحث وإعادة الإرسال والحذف.","زر «حفظ دون إرسال»."]},
  {v:"2027-01-02",t:"حساب الحفظ حسب عدد الأسئلة",i:["لكل سؤال نقطة: الشك يخصم نصفها والخطأ كلها.","الحفظ = مجموع النقاط × 10 ÷ عدد الأسئلة."]},
  {v:"2027-01-01",t:"الاختبار من 10",i:["الحفظ والأحكام والنهائية من 10.","أنت تختار عدد الأسئلة (من 1 إلى 20)."]},
  {v:"2026-12-31",t:"حساب نقطة الاختبار",i:["النقطة النهائية = الحفظ × 0.6 + الأحكام × 0.4، وكلها من 20."]},
@@ -1199,6 +1200,19 @@ function examOpen(){if($("examO"))return;
  const o=el("div",null,null,document.body);o.id="examO";o.style.cssText="position:fixed;inset:0;z-index:8000;background:var(--bg);color:var(--ink);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 280px)) calc(30px + env(safe-area-inset-bottom,0px))";
  let dirty=false,armed=false,NM=null,cq=0;const top=el("div",null,null,o);top.style.cssText="display:flex;justify-content:space-between;align-items:center";el("h2",null,"اختبار طالب",top);
  const back=el("button","btn alt","رجوع",top);back.onclick=()=>{if(dirty&&!armed){armed=true;back.textContent="خروج دون حفظ؟";return}o.remove()};
+ const logB=el("button","btn alt","📋 سجل الاختبارات",o);logB.style.width="100%";logB.onclick=()=>examLog();
+ const examLog=()=>{const v=el("div",null,null,o);v.style.cssText="position:fixed;inset:0;z-index:8100;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 280px)) calc(30px + env(safe-area-inset-bottom,0px))";
+  const h=el("div",null,null,v);h.style.cssText="display:flex;justify-content:space-between;align-items:center";el("h2",null,"سجل الاختبارات",h);el("button","btn alt","رجوع",h).onclick=()=>{v.remove();hist()};
+  const q=el("input",null,null,v);q.placeholder="ابحث باسم الطالب";q.setAttribute("aria-label",q.placeholder);q.style.cssText="width:100%;box-sizing:border-box;margin-bottom:8px";
+  const msg=el("p","note","",v),L=el("div",null,null,v);
+  const draw=()=>{L.textContent="";const all=[];Object.keys(S.profiles).forEach(n=>Object.entries(S.profiles[n].exam||{}).forEach(([k,x])=>{if(n.includes(q.value.trim()))all.push({n,k,x})}));
+   if(!all.length)el("p","note","لا اختبارات محفوظة.",L);
+   all.sort((a,b)=>b.x.d.localeCompare(a.x.d)||b.k.localeCompare(a.k)).forEach(({n,k,x})=>{const r=examScore(x.q,x.a,x.v),c=el("div",null,null,L);c.style.cssText="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px";
+    el("b",null,n+" · "+r.t+" من "+r.M,c);el("div","note",x.d.split("-").reverse().join("/")+" · "+x.q.length+" أسئلة"+(x.r?" · "+x.r:""),c);
+    const row=el("div",null,null,c);row.style.cssText="display:flex;gap:6px";
+    const a=el("button","btn alt","المختصر",row),f=el("button","btn alt","المفصل",row),d=el("button","btn alt","حذف",row);[a,f,d].forEach(b=>b.style.cssText="flex:1;min-width:0;padding:8px 4px");
+    a.onclick=()=>output(n,x,a,msg);f.onclick=()=>output(n,x,f,msg,true);let sure=false;d.onclick=()=>{if(!sure){sure=true;d.textContent="تأكيد الحذف";return}delete P(n).exam[k];if(k===id)id=null;save();draw()}})};
+  q.oninput=draw;draw()};
  const field=(label,e)=>{el("p","note",label,o);e.setAttribute("aria-label",label);e.style.cssText="width:100%;box-sizing:border-box";o.appendChild(e);return e};
  const who=field("الطالب",el("select"));who.add(new Option("— اختر الطالب —",""));S.names.forEach(n=>who.add(new Option(n,n)));
  const tel=field("رقم الوالد",el("input"));tel.type="tel";tel.inputMode="tel";
@@ -1243,7 +1257,7 @@ function examOpen(){if($("examO"))return;
   chat.onclick=()=>{let t=tel.value.replace(/\D/g,"");if(t.startsWith("00"))t=t.slice(2);else if(t.startsWith("0"))t="213"+t.slice(1);chat.href="https://wa.me/"+t};
   const go=(btn,full)=>{const n=who.value;if(!n){msg.textContent="اختر الطالب أولًا.";who.scrollIntoView({block:"center"});return}
    if(!range()){msg.textContent="حدّد مقدار الاختبار: من سورة إلى سورة.";rg.scrollIntoView({block:"center"});return}
-   const x={v:4,d:today(),r:range(),a:A,q:list.map(q=>(sync(q),{c:q.mus.cur||null,p:where(q),s:q.s,k:q.k,e:{...q.mus.e}}))},p=P(n);(p.exam||(p.exam={}))[id||(id="x"+Date.now().toString(36))]=x;p.tel=tel.value.trim();save();dirty=false;armed=false;back.textContent="رجوع";hist();output(n,x,btn,msg,full)};send.onclick=()=>go(send,false);send2.onclick=()=>go(send2,true);
+   const x={v:4,d:today(),r:range(),a:A,q:list.map(q=>(sync(q),{c:q.mus.cur||null,p:where(q),s:q.s,k:q.k,e:{...q.mus.e}}))},p=P(n);(p.exam||(p.exam={}))[id||(id="x"+Date.now().toString(36))]=x;p.tel=tel.value.trim();save();dirty=false;armed=false;back.textContent="رجوع";hist();if(full===null)msg.textContent="حُفظ في سجل الاختبارات.";else output(n,x,btn,msg,full)};const keepB=el("button","btn alt","حفظ دون إرسال",body);keepB.style.cssText="width:100%;margin-top:8px";body.insertBefore(keepB,msg);keepB.onclick=()=>go(keepB,null);send.onclick=()=>go(send,false);send2.onclick=()=>go(send2,true);
   open(cq)};
  const hist=()=>{old.textContent="";const n=who.value,E=n&&P(n).exam;if(!E)return;el("p","note","اختبارات سابقة (المس لإعادة الإرسال)",old);const msg=el("p","note","");
   Object.values(E).sort((a,b)=>a.d<b.d?1:-1).forEach(x=>{const b=el("button","btn alt",x.d.split("-").reverse().join("/")+" · "+examScore(x.q,x.a,x.v).t+" من "+examScore(x.q,x.a,x.v).M+(x.r?" · "+x.r:""),old);b.style.cssText="width:100%;margin-bottom:4px";b.onclick=()=>output(n,x,b,msg);const f=el("button","btn alt","المفصل لهذا الاختبار",old);f.style.cssText="width:100%;margin-bottom:14px";f.onclick=()=>output(n,x,f,msg,true)});old.appendChild(msg)};
