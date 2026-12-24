@@ -138,16 +138,16 @@ function chooser(root,env,cur,label,done){
  t.s.onchange=()=>t.fill(DATA.a[t.s.value-1].length);
  const go=btn(label,"btn",()=>{const c={f:f.get(),t:t.get()};
   if(c.t[0]<c.f[0]||(c.t[0]===c.f[0]&&c.t[1]<c.f[1])){msg.textContent="نهاية المقطع قبل بدايته. صحّح «من» و«إلى».";return}
-  msg.textContent="";const m=mus(env);if(JSON.stringify(m.cur)!==JSON.stringify(c)){m.cur=c;env.save()}done(c)});
+  msg.textContent="";const m=mus(env);if(JSON.stringify(m[env.slot||"cur"])!==JSON.stringify(c)){m[env.slot||"cur"]=c;env.save()}done(c)});
  go.style.width="100%";root.appendChild(go);root.appendChild(msg)}
 
 /* المصحف داخل بطاقة التسميع */
 function inline(root,name,env){
  css();
- const run=()=>{root.textContent="";const c=(env.get().mus||{}).cur;
+ const run=()=>{root.textContent="";const c=(env.get().mus||{})[env.slot||"cur"];
   const edit=el("div");
   if(!c){root.appendChild(el("p","note","حدّد مقطع هذا الطالب:"));root.appendChild(edit);chooser(edit,env,{f:[1,1],t:[1,7]},"عرض المقطع",run);return}
-  const bar=el("div","mus-bar"),pg=page(env,c),sc=el("div","mus-in"),key=name+JSON.stringify(c);
+  const bar=el("div","mus-bar"),pg=page(env,c),sc=el("div","mus-in"),key=name+(env.slot||"")+JSON.stringify(c);
   bar.appendChild(el("small",null,rangeTxt(c)));
   bar.appendChild(btn("تغيير المقطع","btn alt",()=>{if(edit.firstChild)edit.textContent="";else chooser(edit,env,c,"اعتماد المقطع",run)}));
   bar.appendChild(btn("أ−","btn alt",()=>pg.zoom(-3)));bar.appendChild(btn("أ+","btn alt",()=>pg.zoom(3)));

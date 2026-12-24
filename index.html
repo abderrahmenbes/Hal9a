@@ -640,6 +640,7 @@ function applyStep(){const hol=!!S.hol[$("d").value],att=STEP==="att"&&!hol,rec=
  $("qa").style.display=att?"block":"none";$("radd").style.display=att?"block":"none";$("rost").style.display=rec?"":"none";$("tsq").style.display=hol?"none":"";if(att)qaDraw()}
 $("qab").onclick=()=>{const b=$("qa"),s=b.style.display==="none";b.style.display=s?"block":"none";if(s)qaDraw()};
 
+const MOPEN={};
 function render(){
  const L=$("list");L.innerHTML="";document.body.classList.remove("solo");const D=dayData(),dk=$("d").value,ek=curKey();
  if(STEPKEY!==ek){STEPKEY=ek;STEP=S.names.some(n=>D[n])?"rec":"att"}if(STEP==="rec"&&!S.names.some(n=>D[n]&&!D[n].abs))STEP="att";
@@ -714,8 +715,11 @@ function render(){
   drawW();drawX();upd();L.appendChild(c);
   if(!document.body.classList.contains("solo")){document.body.classList.add("solo");c.classList.add("solo");
    const bk=c.querySelector("[data-min]");bk.textContent="رجوع";bk.setAttribute("aria-label","رجوع");
-   const mb=document.createElement("div");mb.className="cmus";c.querySelector(".top").after(mb);
-   if(window.Mushaf&&Mushaf.inline)Mushaf.inline(mb,n,{get:()=>P(n),save,day:()=>bd(ek),key:()=>ek});else mb.textContent="ارفع ملف mushaf.js الجديد ليظهر المصحف."}});
+   ["wird","hifz"].forEach(slot=>{const h=c.querySelector('[data-blk="'+slot+'"] .sec[data-l]');if(!h)return;
+    const b=document.createElement("button"),mb=document.createElement("div"),k=key+"|"+slot;b.type="button";b.className="btn alt";b.style.cssText="width:100%;margin-bottom:8px";mb.className="cmus";mb.dataset.slot=slot;h.after(b,mb);
+    const paint=()=>{const on=!!MOPEN[k];b.textContent=on?"إخفاء المصحف":"📖 إظهار المصحف";b.setAttribute("aria-expanded",on);mb.style.marginBottom=on?"10px":"0";mb.textContent="";
+     if(!on)return;if(window.Mushaf&&Mushaf.inline)Mushaf.inline(mb,n,{slot:slot==="wird"?"curW":"cur",get:()=>P(n),save,day:()=>bd(ek),key:()=>ek});else mb.textContent="ارفع ملف mushaf.js الجديد ليظهر المصحف."};
+    b.onclick=()=>{MOPEN[k]=!MOPEN[k];paint()};paint()})}});
  if(!L.children.length)L.innerHTML='<p class="note">اضغط «التسميع» واكتب اسم الطالب.</p>';
 }
 function sug(){const q=nz($("q").value),sg=$("sg"),D=dayData();sg.innerHTML="";if(!q)return;
@@ -1134,6 +1138,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+ {v:"2027-01-06",t:"المصحف داخل الورد والمحفوظ",i:["في بطاقة التسميع: زر «إظهار المصحف» داخل الورد وداخل المحفوظ، ولكل منهما مقطعه."]},
  {v:"2027-01-05",t:"خصم الاختبار",i:["لكل سؤال نقطة: الشك يخصم 0.25 والخطأ 0.5، ويشمل كل الاختبارات."]},
  {v:"2027-01-04",t:"تصحيح نقطة الاختبار",i:["كل الاختبارات، والقديمة أيضًا، تُحسب: الحفظ × 0.6 + الأحكام × 0.4."]},
  {v:"2027-01-03",t:"سجل الاختبارات",i:["أعلى شاشة الاختبار: كل الاختبارات المحفوظة، مع البحث وإعادة الإرسال والحذف.","زر «حفظ دون إرسال»."]},
