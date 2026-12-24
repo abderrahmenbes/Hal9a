@@ -1134,6 +1134,8 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+ {v:"2027-01-01",t:"الاختبار من 10",i:["الحفظ والأحكام والنهائية من 10.","أنت تختار عدد الأسئلة (من 1 إلى 20)."]},
+ {v:"2026-12-31",t:"حساب نقطة الاختبار",i:["النقطة النهائية = الحفظ × 0.6 + الأحكام × 0.4، وكلها من 20."]},
  {v:"2026-12-30",t:"PDF مختصر ومفصل",i:["مواضع الاختبار من المصحف مع تسجيل الأخطاء.","المفصل فيه ما قرأه الطالب وأخطاؤه ملوّنة."]},
  {v:"2026-12-29",t:"اختبار الطالب",i:["من الإعدادات ← «اختبار طالب»: 5 أو 7 أسئلة، الشك نصف نقطة والخطأ نقطة.","العلامة من 20 (حفظ 10 وأحكام 10) وتُرسل PDF."]},
  {v:"2026-12-28",t:"نسيت كلمة المرور",i:["في شاشة الدخول: اكتب بريدك ثم المس «نسيت كلمة المرور؟»."]},
@@ -1154,19 +1156,19 @@ function showNew(all){let seen="";try{seen=localStorage.getItem("hq_seen")||""}c
  const b=document.createElement("button");b.type="button";b.className="btn";b.style.cssText="width:100%;margin-top:10px";b.textContent="حسنًا";p.appendChild(b);o.appendChild(p);document.body.appendChild(o);
  const close=()=>{try{localStorage.setItem("hq_seen",WHATS[0].v)}catch(e){}o.remove()};b.onclick=close;o.addEventListener("click",e=>{if(e.target===o)close()})}
 /* ===== اختبار طالب ===== */
-function examScore(Q,a){const sh=Q.reduce((t,q)=>t+q.s,0),kh=Q.reduce((t,q)=>t+q.k,0),h=Math.max(0,10-sh*0.5-kh);return {sh,kh,h,a,t:h+a}}
-function examCanvas(n,x){const r=examScore(x.q,x.a),cv=document.createElement("canvas");cv.width=1240;cv.height=1754;const g=cv.getContext("2d");
+function examScore(Q,a,v){const M=v===2?20:10,sh=Q.reduce((t,q)=>t+q.s,0),kh=Q.reduce((t,q)=>t+q.k,0),h=Math.max(0,M-sh*0.5-kh);return {M,sh,kh,h,a,t:v>=2?Math.round((h*0.6+a*0.4)*100)/100:h+a}}
+function examCanvas(n,x){const r=examScore(x.q,x.a,x.v),cv=document.createElement("canvas");cv.width=1240;cv.height=1754;const g=cv.getContext("2d");
  g.direction="rtl";g.textBaseline="middle";g.fillStyle="#fff";g.fillRect(0,0,1240,1754);
  const tx=(t,X,y,size,al,col,max)=>{g.font="bold "+size+"px Tahoma,Arial,sans-serif";g.textAlign=al||"center";g.fillStyle=col||"#15241e";g.fillText(t,X,y,max)};
  g.strokeStyle="#b8893a";g.lineWidth=6;g.strokeRect(40,40,1160,1674);
  tx("نتيجة اختبار القرآن الكريم",620,130,54,"center","#0b5d4b");tx([S.circle,S.sheikh].filter(Boolean).join(" · "),620,200,30);
  tx("الطالب: "+n,1140,300,40,"right",null,1000);tx("التاريخ: "+x.d.split("-").reverse().join("/"),1140,355,30,"right");if(x.r)tx("المقدار: "+x.r,1140,400,30,"right","#0b5d4b",1040);
  const cols=[[1040,120,"السؤال"],[440,600,"الموضع"],[270,170,"الشك"],[100,170,"الخطأ"]];
- const row=(y,v,head)=>cols.forEach(([X,w],i)=>{g.fillStyle=head?"#0b5d4b":"#fffdf6";g.fillRect(X,y,w,80);g.lineWidth=2;g.strokeRect(X,y,w,80);tx(String(v[i]),X+w/2,y+40,30,"center",head?"#fff":null,w-20)});
- let y=440;row(y,cols.map(c=>c[2]),1);x.q.forEach((q,i)=>{y+=80;row(y,[i+1,q.p||"—",q.s,q.k])});y+=80;row(y,["","المجموع",r.sh,r.kh]);
- y+=190;tx("الحفظ: "+r.h+" من 10",1140,y,42,"right");tx("الأحكام: "+r.a+" من 10",100,y,42,"left");
- g.fillStyle="#0b5d4b";g.fillRect(320,y+80,600,150);tx("المجموع: "+r.t+" من 20",620,y+155,60,"center","#fff");
- tx("خصم الشك نصف نقطة، والخطأ نقطة.",620,1660,26,"center","#6b7a70");return cv}
+ const rh=Math.min(80,760/(x.q.length+2)),row=(y,v,head)=>cols.forEach(([X,w],i)=>{g.fillStyle=head?"#0b5d4b":"#fffdf6";g.fillRect(X,y,w,rh);g.lineWidth=2;g.strokeRect(X,y,w,rh);tx(String(v[i]),X+w/2,y+rh/2,Math.min(30,rh*.65),"center",head?"#fff":null,w-20)});
+ let y=440;row(y,cols.map(c=>c[2]),1);x.q.forEach((q,i)=>{y+=rh;row(y,[i+1,q.p||"—",q.s,q.k])});y+=rh;row(y,["","المجموع",r.sh,r.kh]);
+ y+=190;tx("الحفظ: "+r.h+" من "+r.M,1140,y,42,"right");tx("الأحكام: "+r.a+" من "+r.M,100,y,42,"left");
+ g.fillStyle="#0b5d4b";g.fillRect(320,y+80,600,150);tx("المجموع: "+r.t+" من "+r.M,620,y+155,60,"center","#fff");
+ tx("خصم الشك نصف نقطة، والخطأ نقطة."+(x.v>=2?" النهائية = الحفظ × 0.6 + الأحكام × 0.4":""),620,1660,26,"center","#6b7a70");return cv}
 let WQ=null,WF=null;
 function quranData(){if(!WF)WF=new FontFace("KFWarsh","url(warsh.ttf)").load().then(f=>document.fonts.add(f)).catch(e=>{WF=null;throw e});
  return WF.then(()=>WQ||fetch("warsh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>WQ=d))}
@@ -1216,10 +1218,10 @@ function examOpen(){if($("examO"))return;
  const marks=(q,t)=>Object.values(q.mus.e).filter(x=>!x.ok&&x.t===t).length;
  const sync=q=>{q.s=q.ms+marks(q,"r");q.k=q.mk+marks(q,"m")};
  const where=q=>{const c=q.mus.cur;if(!c||!NM)return"";return c.f[0]===c.t[0]?"سورة "+NM[c.f[0]-1]+" من الآية "+c.f[1]+" إلى الآية "+c.t[1]:"من سورة "+NM[c.f[0]-1]+" آية "+c.f[1]+" إلى سورة "+NM[c.t[0]-1]+" آية "+c.t[1]};
- const build=N=>{[...cnt.children].forEach(b=>b.className=+b.dataset.n===N?"btn":"btn alt");
+ const build=N=>{
   while(Q.length<N)Q.push({ms:0,mk:0,s:0,k:0,mus:{e:{}}});const list=Q.slice(0,N);body.textContent="";cq=Math.min(cq,N-1);
-  let sum,msg;const upd=()=>{const r=examScore(list,A);sum.textContent="الحفظ "+r.h+" من 10 · الأحكام "+A+" من 10 · المجموع "+r.t+" من 20"};
-  const tabs=el("div",null,null,body);tabs.style.cssText="display:flex;gap:6px;margin-top:10px";const card=el("div",null,null,body);card.style.cssText="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px";
+  let sum,msg;const upd=()=>{const r=examScore(list,A,3);sum.textContent="الحفظ "+r.h+" من 10 · الأحكام "+A+" من 10 · النهائية "+r.t+" من 10"};
+  const tabs=el("div",null,null,body);tabs.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px";const card=el("div",null,null,body);card.style.cssText="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px";
   const open=i=>{cq=i;const q=list[i];[...tabs.children].forEach((b,x)=>b.className=x===i?"btn":"btn alt");card.textContent="";el("b",null,"السؤال "+(i+1),card);
    const mush=el("div",null,null,card),r=el("div",null,null,card);r.style.cssText="display:flex;gap:10px";const val={};
    const show=()=>{sync(q);for(const k in val)val[k].textContent=q[k];upd()};
@@ -1229,9 +1231,9 @@ function examOpen(){if($("examO"))return;
    stepper("الشك","s","ms","r");stepper("الخطأ","k","mk","m");
    if(window.Mushaf&&Mushaf.inline)Mushaf.inline(mush,"exam"+i,{get:()=>q,save:()=>{dirty=true;show()},day:today,key:()=>"exam"});else el("p","note","ارفع ملف mushaf.js الأخير.",mush);
    show()};
-  list.forEach((q,i)=>{const b=el("button","btn alt",i+1,tabs);b.style.cssText="flex:1;min-width:0;padding:8px 0";b.onclick=()=>open(i)});
+  list.forEach((q,i)=>{const b=el("button","btn alt",i+1,tabs);b.style.cssText="flex:1;min-width:38px;padding:8px 0";b.onclick=()=>open(i)});
   el("p","note","المس الخطأ في المصحف: الإعراب يُحسب خطأ، والتردد شكًّا، والأحكام تُسجَّل دون خصم.",body);
-  el("p","note","علامة الأحكام (من 10)",body);const as=el("select",null,null,body);as.setAttribute("aria-label","علامة الأحكام");as.style.width="100%";
+  el("p","note","نقطة الأحكام (من 10)",body);const as=el("select",null,null,body);as.setAttribute("aria-label","علامة الأحكام");as.style.width="100%";
   for(let v=20;v>=0;v--)as.add(new Option(v/2,v/2));as.value=A;as.onchange=()=>{A=+as.value;dirty=true;upd()};
   sum=el("p",null,null,body);sum.style.cssText="font-weight:700;text-align:center;font-size:17px";
   const send=el("button","btn","حفظ وإرسال المختصر",body);send.style.width="100%";const send2=el("button","btn alt","حفظ وإرسال المفصل",body);send2.style.cssText="width:100%;margin-top:8px";msg=el("p","note","",body);
@@ -1239,12 +1241,13 @@ function examOpen(){if($("examO"))return;
   chat.onclick=()=>{let t=tel.value.replace(/\D/g,"");if(t.startsWith("00"))t=t.slice(2);else if(t.startsWith("0"))t="213"+t.slice(1);chat.href="https://wa.me/"+t};
   const go=(btn,full)=>{const n=who.value;if(!n){msg.textContent="اختر الطالب أولًا.";who.scrollIntoView({block:"center"});return}
    if(!range()){msg.textContent="حدّد مقدار الاختبار: من سورة إلى سورة.";rg.scrollIntoView({block:"center"});return}
-   const x={d:today(),r:range(),a:A,q:list.map(q=>(sync(q),{c:q.mus.cur||null,p:where(q),s:q.s,k:q.k,e:{...q.mus.e}}))},p=P(n);(p.exam||(p.exam={}))[id||(id="x"+Date.now().toString(36))]=x;p.tel=tel.value.trim();save();dirty=false;armed=false;back.textContent="رجوع";hist();output(n,x,btn,msg,full)};send.onclick=()=>go(send,false);send2.onclick=()=>go(send2,true);
+   const x={v:3,d:today(),r:range(),a:A,q:list.map(q=>(sync(q),{c:q.mus.cur||null,p:where(q),s:q.s,k:q.k,e:{...q.mus.e}}))},p=P(n);(p.exam||(p.exam={}))[id||(id="x"+Date.now().toString(36))]=x;p.tel=tel.value.trim();save();dirty=false;armed=false;back.textContent="رجوع";hist();output(n,x,btn,msg,full)};send.onclick=()=>go(send,false);send2.onclick=()=>go(send2,true);
   open(cq)};
  const hist=()=>{old.textContent="";const n=who.value,E=n&&P(n).exam;if(!E)return;el("p","note","اختبارات سابقة (المس لإعادة الإرسال)",old);const msg=el("p","note","");
-  Object.values(E).sort((a,b)=>a.d<b.d?1:-1).forEach(x=>{const b=el("button","btn alt",x.d.split("-").reverse().join("/")+" · "+examScore(x.q,x.a).t+" من 20"+(x.r?" · "+x.r:""),old);b.style.cssText="width:100%;margin-bottom:4px";b.onclick=()=>output(n,x,b,msg);const f=el("button","btn alt","المفصل لهذا الاختبار",old);f.style.cssText="width:100%;margin-bottom:14px";f.onclick=()=>output(n,x,f,msg,true)});old.appendChild(msg)};
- let prev="";who.onchange=()=>{if(prev){Q=[];cq=0;A=10;dirty=false;body.textContent="";[...cnt.children].forEach(b=>b.className="btn alt")}prev=who.value;id=null;tel.value=who.value?P(who.value).tel||"":"";hist()};
- [5,7].forEach(N=>{const b=el("button","btn alt",N+" أسئلة",cnt);b.dataset.n=N;b.style.flex="1";b.onclick=()=>build(N)})}
+  Object.values(E).sort((a,b)=>a.d<b.d?1:-1).forEach(x=>{const b=el("button","btn alt",x.d.split("-").reverse().join("/")+" · "+examScore(x.q,x.a,x.v).t+" من "+examScore(x.q,x.a,x.v).M+(x.r?" · "+x.r:""),old);b.style.cssText="width:100%;margin-bottom:4px";b.onclick=()=>output(n,x,b,msg);const f=el("button","btn alt","المفصل لهذا الاختبار",old);f.style.cssText="width:100%;margin-bottom:14px";f.onclick=()=>output(n,x,f,msg,true)});old.appendChild(msg)};
+ let prev="";who.onchange=()=>{if(prev){Q=[];cq=0;A=10;dirty=false;body.textContent="";cnt.firstChild.value=0}prev=who.value;id=null;tel.value=who.value?P(who.value).tel||"":"";hist()};
+ const num=el("select",null,null,cnt);num.setAttribute("aria-label","عدد الأسئلة");num.style.width="100%";num.add(new Option("— اختر العدد —",0));
+ for(let N=1;N<=20;N++)num.add(new Option(N,N));num.onchange=()=>{if(+num.value)build(+num.value);else body.textContent=""}}
 $("examBtn").onclick=examOpen;
 $("newBtn").onclick=()=>showNew(true);
 let ud=false;$("d").addEventListener("change",()=>ud=true);
