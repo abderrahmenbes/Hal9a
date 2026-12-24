@@ -146,10 +146,11 @@ function inline(root,name,env){
  css();
  const run=()=>{root.textContent="";const c=(env.get().mus||{})[env.slot||"cur"];
   const edit=el("div");
-  if(!c){root.appendChild(el("p","note","حدّد مقطع هذا الطالب:"));root.appendChild(edit);chooser(edit,env,{f:[1,1],t:[1,7]},"عرض المقطع",run);return}
+  if(!c){root.appendChild(el("p","note","حدّد مقطع هذا الطالب:"));root.appendChild(edit);chooser(edit,env,{f:[1,1],t:[1,7]},"عرض المقطع",()=>{env.fresh=true;run()});return}
+  if(env.fresh&&env.picked){env.fresh=false;const P=[];for(let s=c.f[0];s<=c.t[0];s++)P.push({s,a:String(s===c.f[0]?c.f[1]:1),b:String(s===c.t[0]?c.t[1]:DATA.a[s-1].length)});env.picked(P)}
   const bar=el("div","mus-bar"),pg=page(env,c),sc=el("div","mus-in"),key=name+(env.slot||"")+JSON.stringify(c);
   bar.appendChild(el("small",null,rangeTxt(c)));
-  bar.appendChild(btn("تغيير المقطع","btn alt",()=>{if(edit.firstChild)edit.textContent="";else chooser(edit,env,c,"اعتماد المقطع",run)}));
+  bar.appendChild(btn("تغيير المقطع","btn alt",()=>{if(edit.firstChild)edit.textContent="";else chooser(edit,env,c,"اعتماد المقطع",()=>{env.fresh=true;run()})}));
   bar.appendChild(btn("أ−","btn alt",()=>pg.zoom(-3)));bar.appendChild(btn("أ+","btn alt",()=>pg.zoom(3)));
   sc.appendChild(pg);sc.onscroll=()=>POS[key]=sc.scrollTop;
   [bar,edit,legend(),sc].forEach(x=>root.appendChild(x));sc.scrollTop=POS[key]||0};
