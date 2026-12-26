@@ -652,7 +652,7 @@ function showSummary(){const old=$("sumo");if(old)old.remove();const D=dayData()
  $("sGo").onclick=()=>{close();$("make").click()};
  const ab=$("sAb");if(ab)ab.onclick=()=>{close();AM=true;amDraw();const m=$("amp");if(m)m.scrollIntoView({behavior:"smooth",block:"center"})};
  $("sX").onclick=close}
-$("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n])D[n]={abs:true,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"]});save();render();showSummary()});
+$("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n])D[n]={abs:true,auto:1,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"]});save();render();showSummary()});
 $("rost").addEventListener("toggle",()=>{ROPEN=$("rost").open});
 $("tsq").addEventListener("input",()=>{ROPEN=true;applyStep();rosterDraw()});
 $("redit").onclick=()=>{STEP="att";render();window.scrollTo({top:0})};
@@ -663,10 +663,10 @@ function qaDraw(){const box=$("qa"),D=dayData(),np=S.names.filter(n=>D[n]&&!D[n]
  if(!S.names.length)g.innerHTML='<p class="note" style="grid-column:1/-1">لا توجد أسماء. اضغط «+ طالب جديد».</p>';
  const tq=nz($("tsq").value),sel=S.names.filter(n=>!tq||nz(n).includes(tq));if(!sel.length)g.innerHTML='<p class="note" style="grid-column:1/-1">لا يوجد طالب بهذا الاسم.</p>';
  sel.forEach(n=>{const b=document.createElement("button");b.type="button";const on=D[n]&&!D[n].abs;b.className="qb"+(on?" on":"");b.textContent=n;
-  b.onclick=()=>{const r=D[n];if(r&&!r.abs){if(didRec(r))return;delete D[n]}else D[n]={t:Date.now()};save();render()};g.appendChild(b)});
+  b.onclick=()=>{const r=D[n];if(on){if(r&&didRec(r))return;delete D[n]}else if(!r||r.abs)D[n]={t:Date.now()};save();render()};g.appendChild(b)});
  $("qall").onclick=()=>{S.names.forEach(n=>{if(!D[n]||D[n].abs)D[n]={t:Date.now()}});save();render()};
  const qd=$("qdone");qd.style.opacity=np?"":".5";
- qd.onclick=()=>{if(!S.names.some(n=>D[n]&&!D[n].abs))return;S.names.forEach(n=>{if(!D[n])D[n]={abs:true,t:Date.now()}});STEP="rec";ROPEN=true;save();render();window.scrollTo({top:0})}}
+ qd.onclick=()=>{if(!S.names.some(n=>D[n]&&!D[n].abs))return;S.names.forEach(n=>{if(!D[n])D[n]={abs:true,auto:1,t:Date.now()}});STEP="rec";ROPEN=true;save();render();window.scrollTo({top:0})}}
 function applyStep(){const hol=!!S.hol[$("d").value],att=STEP==="att"&&!hol,rec=STEP==="rec"&&!hol;
  $("qa").style.display=att?"block":"none";$("radd").style.display=att?"block":"none";$("rost").style.display=rec?"":"none";$("tsq").style.display=hol?"none":"";if(att)qaDraw()}
 $("qab").onclick=()=>{const b=$("qa"),s=b.style.display==="none";b.style.display=s?"block":"none";if(s)qaDraw()};
@@ -1067,14 +1067,18 @@ function showDiag(){const st=$("stat");if(!st||!/bad/.test(st.className))return;
  o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector("#dgX").onclick=()=>o.remove();
  o.querySelector("#dgR").onclick=()=>{o.remove();clearTimeout(rt);if(ready)push();else init()};
  o.querySelector("#dgC").onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch(e){}o.querySelector("#dgC").textContent="تم النسخ"}}
-function mirror(){try{const c=Object.assign({},S,{profiles:{}});for(const n in S.profiles){const p=Object.assign({},S.profiles[n]);if(p.photo&&last["photos/"+hid(n)])delete p.photo;c.profiles[n]=p}localStorage.setItem(MK,JSON.stringify(c))}catch(e){}}
+function mirror(){try{const c=Object.assign({},S,{profiles:{}});for(const n in S.profiles){const p=Object.assign({},S.profiles[n]);if(p.photo&&last["photos/"+hid(n)]===cj({n,d:p.photo}))delete p.photo;c.profiles[n]=p}localStorage.setItem(MK,JSON.stringify(c));saveBase()}catch(e){try{localStorage.removeItem(MK+":p")}catch(x){}}}
+/* نحفظ مع البيانات ما لم يُرفع بعد وأصله، حتى لا يطغى هاتف قديم على تعديلات غيره */
+let based=false;
+function saveBase(){if(!based)return;const m=docs(),d={};for(const p in m)if(last[p]!==cj(m[p]))d[p]=last[p]===undefined?null:last[p];for(const p in last)if(!(p in m))d[p]=last[p];localStorage.setItem(MK+":p",JSON.stringify(d))}
+function loadBase(){try{const d=JSON.parse(localStorage.getItem(MK+":p")||"null");if(!d)return;const m=docs();last={};for(const p in m)if(!(p in d))last[p]=cj(m[p]);for(const p in d)if(d[p]!==null)last[p]=d[p];based=true}catch(e){}}
 function sched(){clearTimeout(tm);tm=setTimeout(push,1200)}
 function docs(){const m={};m["meta/roster"]={names:S.names};const pr={};
  for(const n in S.profiles){const p=Object.assign({},S.profiles[n]);delete p.photo;pr[n]=p;if(S.profiles[n].photo)m["photos/"+hid(n)]={n,d:S.profiles[n].photo}}
  m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",d2:S.d2||{},cd:S.cd||[],vac:S.vac||[],vcd:S.vcd||[],card:S.card||null};
  for(const k in S.days){if(Object.keys(S.days[k]).length)m["days/"+k]={e:S.days[k]}}
  return m}
-let LASTERR=null;window.__ver="2026-12-24";
+let LASTERR=null;window.__ver="2027-01-18";
 function fail(e){try{LASTERR={t:Date.now(),code:String((e&&(e.code||e.status))||""),msg:String((e&&(e.message||e.error_description))||e||""),det:String((e&&(e.details||e.hint))||"")};console.error("sync error",e)}catch(_){}stat(e&&e.code==="quota_exceeded"?"quota":"err");clearTimeout(rt);rt=setTimeout(()=>ready?push():init(),e&&e.code==="resource_exhausted"?30000:10000)}
 
 /* ===== المزامنة والدمج بين الأجهزة ===== */
@@ -1112,11 +1116,13 @@ function mergeCloud(T,mode){
  ps.forEach(p=>{
   if(mode==="replace"){if(T[p]!==undefined)out[p]=T[p];return}
   const b=mode==="three"&&last[p]!=null?JSON.parse(last[p]):undefined;
-  const r=m3(b,M[p],T[p],p.indexOf("days/")!==0);if(r!==undefined)out[p]=r});
+  const day=p.indexOf("days/")===0,r=mode==="union"?m3(undefined,T[p],M[p],!day):m3(b,M[p],T[p],!day);if(r!==undefined)out[p]=r;
+  /* غياب وضعه زر «تم» تلقائيًا لا يغلب تسجيلًا فعليًا من معلم آخر */
+  if(day&&r&&r.e)for(const n in r.e){const a=((M[p]||{}).e||{})[n],c=((T[p]||{}).e||{})[n];if(((b||{}).e||{})[n]||!a||!c)continue;const x=a.abs&&a.auto,y=c.abs&&c.auto;if(x&&!y)r.e[n]=cp(c);else if(y&&!x)r.e[n]=cp(a)}});
  let ch=false;new Set(Object.keys(out).concat(Object.keys(M))).forEach(p=>{if(cj(out[p])!==cj(M[p]))ch=true});
  if(ch)applyDocs(cp(out));
  last={};for(const p in T)last[p]=cj(T[p]);
- mirror();return ch}
+ based=true;mirror();return ch}
 function isDirty(){const m=docs();for(const p in m)if(last[p]!==cj(m[p]))return true;for(const p in last)if(!(p in m))return true;return false}
 async function syncMerge(all){
  const res=await DB.sync(all?{}:kn);let changed=!!all;
@@ -1124,7 +1130,7 @@ async function syncMerge(all){
  Object.keys(cloud).forEach(p=>{if(!(p in res.stamps)){delete cloud[p];changed=true}});
  kn=res.stamps;
  if(!changed)return false;
- return mergeCloud(cloud,all?((S.lm||0)>(S.ls||0)?"union":"replace"):"three")}
+ return mergeCloud(cloud,all&&!based?((S.lm||0)>(S.ls||0)?"union":"replace"):"three")}
 function refreshUI(){
  applyTheme();setTitle();
  const nm=$("names");if(document.activeElement!==nm)nm.value=S.names.join("\n");
@@ -1147,7 +1153,7 @@ async function push(){if(!DB||!ready)return;if(busy){again=true;return}
  try{
   const ch=await syncMerge();if(ch)refreshUI();
   const m=docs();
-  for(const p in m){const j=cj(m[p]);if(last[p]===j)continue;try{const ts=await DB.doc(p).set(m[p],kn[p]);last[p]=j;cloud[p]=JSON.parse(j);if(ts)kn[p]=ts}catch(e){if(e&&e.code==="conflict"){cf=true}else{ok=false;fail(e)}break}}
+  for(const p in m){const j=cj(m[p]);if(last[p]===j)continue;try{const ts=await DB.doc(p).set(m[p],kn[p]);last[p]=j;cloud[p]=JSON.parse(j);if(ts)kn[p]=ts;mirror()}catch(e){if(e&&e.code==="conflict"){cf=true}else{ok=false;fail(e)}break}}
   if(ok&&!cf)for(const p of Object.keys(last)){if(!(p in m)){try{await DB.doc(p).delete();delete last[p];delete cloud[p];delete kn[p]}catch(e){ok=false;fail(e);break}}}
   if(ok&&!cf){S.ls=t0;mirror();stat("ok");cfN=0}
  }catch(e){ok=false;fail(e)}
@@ -1157,9 +1163,9 @@ async function push(){if(!DB||!ready)return;if(busy){again=true;return}
 function save(){S.lm=Date.now();mirror();sched()}
 async function init(){
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- stat("sync");let u=null;try{u=await makeDB()}catch(e){blockUI("لم يتم تحميل مكتبة الاتصال. تأكد من الإنترنت، وعطّل مانع الإعلانات أو إضافات الحماية لهذا الموقع، أو جرّب متصفحًا آخر. لا تُدخل بيانات قبل أن يعمل الاتصال، لأنها لن تُحفظ.");return}
+ stat("sync");loadBase();let u=null;try{u=await makeDB()}catch(e){blockUI("لم يتم تحميل مكتبة الاتصال. تأكد من الإنترنت، وعطّل مانع الإعلانات أو إضافات الحماية لهذا الموقع، أو جرّب متصفحًا آخر. لا تُدخل بيانات قبل أن يعمل الاتصال، لأنها لن تُحفظ.");return}
  DB=u;if(!DB){stat("local");setTimeout(showNew,700);return}
- try{cloud={};await syncMerge(true)}catch(e){fail(e);return}
+ for(;;){try{cloud={};kn={};await syncMerge(true);break}catch(e){fail(e);await new Promise(r=>setTimeout(r,8000))}}
  ready=true;sesInit();setTimeout(showNew,700);{const ab=$("acBtn");if(ab)ab.style.display=""}{const w=$("whoami");if(w)w.textContent=window.__em?"الحساب المسجَّل: "+window.__em:""}applyTheme();setTitle();mirror();setupChk();$("names").value=S.names.join("\n");render();bkChk();cdUI();if($("v2").style.display!=="none")plist();push()}
 function sure(b,txt,fn){if(b._t){clearTimeout(b._t);b._t=0;b.textContent=b._o;fn();return}b._o=b.textContent;b.textContent=txt;b._t=setTimeout(()=>{b._t=0;b.textContent=b._o},4000)}
 $("clear").onclick=()=>sure($("clear"),"اضغط للتأكيد",()=>{delete S.days[curKey()];save();$("out").style.display="none";render()});
@@ -1201,6 +1207,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+  {v:"2027-01-18",t:"إصلاح العمل بعدة هواتف",i:["لا ترجع أرقام الهواتف القديمة بعد تغييرها.","زر «تم» عند معلم لا يمحو حضور الطلاب الذين سجلهم معلم آخر.","إذا تعذّر الاتصال عند الفتح، يعيد التطبيق المحاولة وحده."]},
  {v:"2027-01-17",t:"أعلى أكثر ترتيبًا",i:["ترويسة وشريط تقدم أصغر، دون تكرار «اكتمل التسميع»."]},
  {v:"2027-01-16",t:"أزرار الورد في الأعلى",i:["عند فتح تبويب الورد يأخذ «أتم الورد / لم يتم» مكان «حفظ / لم يحفظ»."]},
  {v:"2027-01-15",t:"الحضور بالبطاقة",i:["في ملف الطالب ← «بطاقة الحضور»: ربط البطاقة ومفتاح جهاز الباب.","يظهر الحضور وحده خلال ثوانٍ والتطبيق مفتوح."]},
@@ -1337,11 +1344,11 @@ function examOpen(){if($("examO"))return;
   chat.onclick=()=>{let t=tel.value.replace(/\D/g,"");if(t.startsWith("00"))t=t.slice(2);else if(t.startsWith("0"))t="213"+t.slice(1);chat.href="https://wa.me/"+t};
   const go=(btn,full)=>{const n=who.value;if(!n){msg.textContent="اختر الطالب أولًا.";who.scrollIntoView({block:"center"});return}
    if(!range()){msg.textContent="حدّد مقدار الاختبار: من سورة إلى سورة.";rg.scrollIntoView({block:"center"});return}
-   const x={v:4,d:today(),r:range(),a:A,q:list.map(q=>(sync(q),{c:q.mus.cur||null,p:where(q),s:q.s,k:q.k,e:{...q.mus.e}}))},p=P(n);(p.exam||(p.exam={}))[id||(id="x"+Date.now().toString(36))]=x;p.tel=tel.value.trim();save();dirty=false;armed=false;back.textContent="رجوع";hist();if(full===null)msg.textContent="حُفظ في سجل الاختبارات.";else output(n,x,btn,msg,full)};const keepB=el("button","btn alt","حفظ دون إرسال",body);keepB.style.cssText="width:100%;margin-top:8px";body.insertBefore(keepB,msg);keepB.onclick=()=>go(keepB,null);send.onclick=()=>go(send,false);send2.onclick=()=>go(send2,true);
+   const x={v:4,d:today(),r:range(),a:A,q:list.map(q=>(sync(q),{c:q.mus.cur||null,p:where(q),s:q.s,k:q.k,e:{...q.mus.e}}))},p=P(n);(p.exam||(p.exam={}))[id||(id="x"+Date.now().toString(36))]=x;if(tel.value.trim()!==(tel.dataset.o||"").trim()){p.tel=tel.value.trim();tel.dataset.o=tel.value}save();dirty=false;armed=false;back.textContent="رجوع";hist();if(full===null)msg.textContent="حُفظ في سجل الاختبارات.";else output(n,x,btn,msg,full)};const keepB=el("button","btn alt","حفظ دون إرسال",body);keepB.style.cssText="width:100%;margin-top:8px";body.insertBefore(keepB,msg);keepB.onclick=()=>go(keepB,null);send.onclick=()=>go(send,false);send2.onclick=()=>go(send2,true);
   open(cq)};
  const hist=()=>{old.textContent="";const n=who.value,E=n&&P(n).exam;if(!E)return;el("p","note","اختبارات سابقة (المس لإعادة الإرسال)",old);const msg=el("p","note","");
   Object.values(E).sort((a,b)=>a.d<b.d?1:-1).forEach(x=>{const b=el("button","btn alt",x.d.split("-").reverse().join("/")+" · "+examScore(x.q,x.a,x.v).t+" من "+examScore(x.q,x.a,x.v).M+(x.r?" · "+x.r:""),old);b.style.cssText="width:100%;margin-bottom:4px";b.onclick=()=>output(n,x,b,msg);const f=el("button","btn alt","المفصل لهذا الاختبار",old);f.style.cssText="width:100%;margin-bottom:14px";f.onclick=()=>output(n,x,f,msg,true)});old.appendChild(msg)};
- let prev="";who.onchange=()=>{if(prev){Q=[];cq=0;A=10;dirty=false;body.textContent="";cnt.firstChild.value=0}prev=who.value;id=null;tel.value=who.value?P(who.value).tel||"":"";hist()};
+ let prev="";who.onchange=()=>{if(prev){Q=[];cq=0;A=10;dirty=false;body.textContent="";cnt.firstChild.value=0}prev=who.value;id=null;tel.value=who.value?P(who.value).tel||"":"";tel.dataset.o=tel.value;hist()};
  const num=el("select",null,null,cnt);num.setAttribute("aria-label","عدد الأسئلة");num.style.width="100%";num.add(new Option("— اختر العدد —",0));
  for(let N=1;N<=20;N++)num.add(new Option(N,N));num.onchange=()=>{if(+num.value)build(+num.value);else body.textContent=""}}
 $("examBtn").onclick=examOpen;
