@@ -66,7 +66,9 @@ body.solo{overflow:hidden}
 #list .st.solo{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;overflow:auto;background:var(--bg);padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 380px)) 0}
 #list .st.solo.done{background:var(--bg)}
 #list .st.solo [data-min]{font-size:14px;padding:6px 14px}
-#list .st.solo .prevh{background:var(--card);border:1px solid var(--gold);border-radius:10px;padding:6px 10px;margin:6px 0;font-weight:600;font-size:13.5px}
+#list .st.solo .prevh{color:var(--mute);font-size:12.5px;margin:2px 0 6px}
+#list .st.solo .ctabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+#list .st.solo .ctabs .btn{flex:1;min-width:80px;padding:9px 6px}
 #list .st.solo .cac{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
 .rm{background:none;border:0;color:var(--mute);font-size:24px;line-height:1;cursor:pointer;padding:0 6px}
 .add{background:none;border:1px dashed var(--line);border-radius:10px;padding:6px 12px;color:var(--accent);cursor:pointer;font-weight:700;font:inherit;margin-bottom:4px}
@@ -641,7 +643,7 @@ function applyStep(){const hol=!!S.hol[$("d").value],att=STEP==="att"&&!hol,rec=
  $("qa").style.display=att?"block":"none";$("radd").style.display=att?"block":"none";$("rost").style.display=rec?"":"none";$("tsq").style.display=hol?"none":"";if(att)qaDraw()}
 $("qab").onclick=()=>{const b=$("qa"),s=b.style.display==="none";b.style.display=s?"block":"none";if(s)qaDraw()};
 
-const MOPEN={};
+const MOPEN={},TAB={};
 const sortNames=()=>S.names.sort((a,b)=>a.localeCompare(b,"ar"));
 /* محفوظ آخر حصة قبل الحصة المفتوحة */
 function prevHifz(n,ek){const ks=Object.keys(S.days).filter(k=>k<ek).sort().reverse();
@@ -650,6 +652,11 @@ function prevHifz(n,ek){const ks=Object.keys(S.days).filter(k=>k<ek).sort().reve
 const PREDONE={},HK=["hs","ha","hb","hx","hu"],noHifz=r=>!r.hs&&!(r.hu&&r.hu.z)&&!(r.hx||[]).some(x=>x&&x.s);
 function prevRaw(n,ek){for(const k of Object.keys(S.days).filter(k=>k<ek).sort().reverse()){const r=S.days[k][n];if(!r||r.abs||noHifz(r))continue;
  const o={};HK.forEach(f=>{if(r[f]!==undefined)o[f]=JSON.parse(JSON.stringify(r[f]))});return o}return null}
+/* هل اطّلع ولي الأمر على نتيجة الحصة السابقة؟ */
+async function seenLine(el,n,ek){if(!SB||!CUID)return;const k=Object.keys(S.days).filter(k=>k<ek&&S.days[k][n]).sort().pop();if(!k)return;
+ const {data,error}=await SB.from("parent_codes").select("seen").eq("user_id",CUID).eq("student",n).maybeSingle();if(error||!data)return;
+ const at=data.seen?new Date(data.seen):null,ok=at&&at.getTime()>=(S.days[k][n].t||0),d=k.slice(8,10)+"/"+k.slice(5,7);
+ el.textContent=ok?" · ✅ اطّلع الولي":" · ⚠️ لم يطّلع الولي";el.title="نتيجة "+d;el.style.display="inline"}
 function render(){sortNames();
  const L=$("list");L.innerHTML="";document.body.classList.remove("solo");const D=dayData(),dk=$("d").value,ek=curKey();
  if(STEPKEY!==ek){STEPKEY=ek;STEP=S.names.some(n=>D[n])?"rec":"att"}if(STEP==="rec"&&!S.names.some(n=>D[n]&&!D[n].abs))STEP="att";
@@ -726,7 +733,7 @@ function render(){sortNames();
   drawW();drawX();upd();L.appendChild(c);
   if(!document.body.classList.contains("solo")){document.body.classList.add("solo");c.classList.add("solo");
    const bk=c.querySelector("[data-min]");bk.textContent="رجوع";bk.setAttribute("aria-label","رجوع");
-   const pv=prevHifz(n,ek),pl=document.createElement("div");pl.className="prevh";pl.textContent=pv?"محفوظ المرة السابقة: "+pv.t+" · "+pv.d:"محفوظ المرة السابقة: لا يوجد";c.querySelector(".top").after(pl);
+   const pv=prevHifz(n,ek),pl=document.createElement("div");pl.className="prevh";pl.textContent=pv?"السابق: "+pv.t+" · "+pv.d:"السابق: لا يوجد";c.querySelector(".top").after(pl);{const sl=document.createElement("span");sl.style.display="none";pl.appendChild(sl);seenLine(sl,n,ek)}
    ["wird","hifz"].forEach(slot=>{const h=c.querySelector('[data-blk="'+slot+'"] .sec[data-l]');if(!h)return;
     const b=document.createElement("button"),mb=document.createElement("div"),k=key+"|"+slot;b.type="button";b.className="btn alt";b.style.cssText="width:100%;margin-bottom:8px";mb.className="cmus";mb.dataset.slot=slot;h.after(b,mb);
     const paint=fresh=>{const on=!!MOPEN[k];
@@ -739,7 +746,12 @@ function render(){sortNames();
     let used=false;const commit=e=>{const t=e.target,inH=t.closest('[data-blk="hifz"]')&&!t.closest(".cmus")&&!t.closest("[aria-expanded]");
      if(used||!(inH||t.closest(".cg .chip,[data-next],[data-wa]")))return;used=true;PREDONE[key]=1;if(tag)tag.remove();
      if(noHifz(D[n])){HK.forEach(f=>{if(shown[f]!==undefined)D[n][f]=shown[f]});save();upd()}};
-    c.addEventListener("click",commit,true);c.addEventListener("input",commit,true)}}});
+    c.addEventListener("click",commit,true);c.addEventListener("input",commit,true)}
+   /* تبويبات: قسم واحد في كل مرة */
+   {const bl=[...c.querySelector(".flds").children];bl.forEach((x,i)=>{if(!x.dataset.blk)x.dataset.blk="f"+i});if(bl.length>1){const bar=document.createElement("div");bar.className="ctabs";
+    const show=id=>{TAB[key]=id;bl.forEach((x,i)=>{const on=x.dataset.blk===id;x.style.display=on?"":"none";bar.children[i].className=on?"btn":"btn alt";bar.children[i].setAttribute("aria-pressed",on)})};
+    bl.forEach(x=>{const h=x.querySelector(".sec[data-l]")||x.querySelector(".sec"),b=document.createElement("button");b.type="button";b.textContent=h?h.textContent.trim():x.dataset.blk;if(h)h.style.display="none";b.onclick=()=>show(x.dataset.blk);bar.appendChild(b)});
+    c.querySelector(".flds").before(bar);const ids=bl.map(x=>x.dataset.blk);show(ids.includes(TAB[key])?TAB[key]:ids.includes("hifz")?"hifz":ids[0])}}}});
  if(!L.children.length)L.innerHTML='<p class="note">اضغط «التسميع» واكتب اسم الطالب.</p>';
 }
 function sug(){const q=nz($("q").value),sg=$("sg"),D=dayData();sg.innerHTML="";if(!q)return;
@@ -1158,6 +1170,8 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+ {v:"2027-01-11",t:"بطاقة تسميع أبسط",i:["المحفوظ والورد والتحضير في تبويبات، يظهر واحد منها.","السابق واطلاع الولي في سطر واحد."]},
+ {v:"2027-01-10",t:"هل اطّلع ولي الأمر؟",i:["أعلى بطاقة التسميع: هل فتح الولي نتيجة الحصة السابقة أم لا."]},
  {v:"2027-01-09",t:"المحفوظ يُملأ تلقائيًا",i:["خانة المحفوظ تأتي مملوءة بمحفوظ المرة السابقة.","تُحفظ عندما تلمس التقدير أو «تم» أو «إرسال» أو تعدّلها. «رجوع» لا يحفظها."]},
  {v:"2027-01-08",t:"ترتيب الأسماء ومحفوظ السابق",i:["أسماء الطلاب مرتبة أبجديًا.","بطاقة التسميع تعرض دائمًا محفوظ المرة السابقة."]},
  {v:"2027-01-07",t:"المقطع يُسجَّل من المصحف",i:["عند فتح المصحف في الورد أو المحفوظ يُسجَّل مقطعه تلقائيًا وتختفي الخانة.","بدون فتح المصحف تكتب في الخانة كالعادة."]},
