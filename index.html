@@ -264,6 +264,11 @@ summary{color:var(--accent)}
 .mt small{color:var(--mute);font-size:13.5px;font-weight:400}
 .mb{padding:4px 14px 14px}
 .mnu .mb .btn{min-height:48px}
+body.pop{overflow:hidden}
+body.pop::before{content:"";position:fixed;inset:0;z-index:59;background:rgba(20,30,25,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.mnu details[open]{position:fixed;inset:0;z-index:60;margin:auto;width:calc(100% - 20px);max-width:520px;height:-webkit-fit-content;height:fit-content;max-height:calc(100% - 48px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;background:var(--card);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.mnu details[open]>summary{position:sticky;top:0;z-index:2}
+.mnu details[open]>summary::after{content:"✕";transform:none;font-size:20px;padding:6px 8px}
 @media (max-width:999px){
  main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
  .tabs.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:none;margin:0;border-radius:0;border:0;border-top:2px solid var(--gold);background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:2px;box-shadow:0 -6px 18px rgba(80,60,15,.12)}
@@ -1171,6 +1176,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+ {v:"2027-01-14",t:"الإعدادات في نوافذ منبثقة",i:["كل قسم يفتح في وسط الشاشة، ويُغلق بـ ✕ أو بلمس الخلفية أو زر الرجوع."]},
  {v:"2027-01-13",t:"زر الرجوع في الهاتف",i:["يغلق بطاقة التسميع والمصحف والاختبار بدل الخروج من التطبيق."]},
  {v:"2027-01-12",t:"البطاقة منبثقة",i:["بطاقة التسميع تظهر فوق القائمة وخلفها مبلور."]},
  {v:"2027-01-11",t:"بطاقة تسميع أبسط",i:["المحفوظ والورد والتحضير في تبويبات، يظهر واحد منها.","السابق واطلاع الولي في سطر واحد."]},
@@ -1311,6 +1317,10 @@ function examOpen(){if($("examO"))return;
  const num=el("select",null,null,cnt);num.setAttribute("aria-label","عدد الأسئلة");num.style.width="100%";num.add(new Option("— اختر العدد —",0));
  for(let N=1;N<=20;N++)num.add(new Option(N,N));num.onchange=()=>{if(+num.value)build(+num.value);else body.textContent=""}}
 $("examBtn").onclick=examOpen;
+/* أقسام الإعدادات تُفتح في نافذة منبثقة */
+{const all=[...document.querySelectorAll(".mnu details")];
+ all.forEach(d=>d.addEventListener("toggle",()=>{if(d.open)all.forEach(o=>{if(o!==d)o.open=false});document.body.classList.toggle("pop",all.some(o=>o.open))}));
+ document.addEventListener("click",e=>{if(e.target===document.body&&document.body.classList.contains("pop"))all.forEach(o=>o.open=false)})}
 /* زر الرجوع في الهاتف يغلق النافذة المفتوحة فوق الصفحة بدل الخروج من التطبيق */
 {let depth=0,skip=false;
  const tap=(sel,f)=>{const b=[...document.querySelectorAll(sel)].pop();if(b)f(b)};
@@ -1319,10 +1329,11 @@ $("examBtn").onclick=examOpen;
   [".mus-ov",x=>[...x.querySelectorAll(".mus-top button")].pop().click()],
   [".exlog",x=>x.querySelector("button").click()],
   ["#examO",x=>x.querySelector("button").click()],
-  ["#list .st.solo",x=>x.querySelector("[data-min]").click()]].filter(([q])=>document.querySelector(q)&&document.querySelector(q).offsetParent!==undefined);
+  ["#list .st.solo",x=>x.querySelector("[data-min]").click()],
+  [".mnu details[open]",x=>{x.open=false}]].filter(([q])=>document.querySelector(q)&&document.querySelector(q).offsetParent!==undefined);
  const sync=()=>{if(skip)return;const n=layers().length;while(depth<n)history.pushState({hq:++depth},"");if(depth>n){skip=true;const d=depth-n;depth=n;history.go(-d)}};
  addEventListener("popstate",e=>{if(skip){skip=false;sync();return}depth=(e.state&&e.state.hq)||0;const top=layers()[0];if(top)tap(top[0],top[1]);sync()});
- new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});}
+ new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","open"]});}
 $("newBtn").onclick=()=>showNew(true);
 let ud=false;$("d").addEventListener("change",()=>ud=true);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(!ud&&$("d").value!==today()){$("d").value=today();render();holUpd()}}else push()});
