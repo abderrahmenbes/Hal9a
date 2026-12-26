@@ -452,6 +452,28 @@ input,#list select{font-size:14px}
 .wn ul{margin:0;padding-inline-start:20px;line-height:1.75;font-size:14.5px}
 .wn li{margin-bottom:4px}
 .kps{display:flex;gap:8px;margin:6px 0 10px}.kps .kp{flex:1}
+/* أعلى مرتب على الهاتف */
+@media (max-width:999px){
+.hero{padding:calc(6px + env(safe-area-inset-top,0px)) 12px 8px;margin-bottom:4px;border-radius:0 0 16px 16px;box-shadow:0 3px 10px rgba(7,55,45,.25)}
+.hero .bism{font-size:15px;line-height:1.5}
+.hero h1{font-size:19px}
+.hero #sub{display:none}
+.hero #acBtn{font-size:0;top:auto;bottom:8px;padding:4px 10px;min-height:0}
+.hero #acBtn::after{content:"الحساب ▾";font-size:12px}
+#stat:not(.bad){font-size:11px;line-height:1.3;margin:0;min-height:0;padding:0;opacity:.75}
+.pbar{padding-bottom:6px;margin-bottom:8px}
+.pb1{margin-bottom:4px}
+.pbar .pb1 .btn{min-height:0;padding:5px 10px;font-size:13px}
+.pbar .pbs{height:5px}
+.pane1 .date{margin-bottom:6px}
+.pane1 .date input,.pane1 .date .btn{min-height:36px;height:36px;padding-top:4px;padding-bottom:4px}
+#tsq{min-height:38px;height:38px;padding-top:6px;padding-bottom:6px;margin-bottom:8px}
+#rost[open]:not(:has(#rgrid button)){background:none;border:0;box-shadow:none;margin:0 0 6px;padding:0}
+#rost[open]:not(:has(#rgrid button))>summary,#rost[open]:not(:has(#rgrid button)) #rgrid{display:none}
+#rost[open]:not(:has(#rgrid button)) .rb{padding:0}
+#rost:not(:has(#rgrid button)) #redit{margin:0!important;min-height:0;padding:6px;font-size:13px}
+#list .note.miss{font-size:12px;padding:4px 8px;line-height:1.5}
+}
 </style>
 </head>
 <body>
@@ -586,7 +608,7 @@ function lateN(n,f,t){let c=0;Object.keys(S.days).forEach(k=>{if(S.hol[bd(k)]||(
 function cntr(){const e=$("cnt");if(!e)return;const D=dayData();applyStep();
  if(S.hol[$("d").value]){e.innerHTML="";pbDraw();rosterDraw();return}
  const present=S.names.filter(n=>D[n]&&!D[n].abs);
- e.innerHTML=vacNote()+(!present.length?'<div class="note" style="margin:0 0 6px">'+(isClassDay($("d").value)?'لم تبدأ الحصة بعد · لا غياب قبل حضور أول طالب.':'ليس من أيام الدراسة · إن كانت حصة إضافية فسجّل الحضور كالمعتاد.')+'</div>':'')+(missDays().length?'<div class="note" style="margin:0 0 6px">لديك '+missDays().length+' من أيام الدراسة بلا تسجيل، وتجدها في «الإعدادات ← سجل الأيام».</div>':'');
+ e.innerHTML=vacNote()+(!present.length?'<div class="note" style="margin:0 0 6px">'+(isClassDay($("d").value)?'لم تبدأ الحصة بعد · لا غياب قبل حضور أول طالب.':'ليس من أيام الدراسة · إن كانت حصة إضافية فسجّل الحضور كالمعتاد.')+'</div>':'')+(missDays().length?'<div class="note miss" style="margin:0 0 6px">لديك '+missDays().length+' من أيام الدراسة بلا تسجيل، وتجدها في «الإعدادات ← سجل الأيام».</div>':'');
  const lf=$("left");if(lf)lf.innerHTML="";
  pbDraw();rosterDraw()}
 function tsSt(){const D=dayData(),N=S.names.length,present=S.names.filter(n=>D[n]&&!D[n].abs),rec=present.filter(n=>didRec(D[n])),nm=present.filter(n=>isNM(D[n])),pend=present.filter(n=>!didRec(D[n])&&!isNM(D[n])),ab=S.names.filter(n=>D[n]&&D[n].abs);return{N,present,rec,nm,pend,ab}}
@@ -1179,6 +1201,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+ {v:"2027-01-17",t:"أعلى أكثر ترتيبًا",i:["ترويسة وشريط تقدم أصغر، دون تكرار «اكتمل التسميع»."]},
  {v:"2027-01-16",t:"أزرار الورد في الأعلى",i:["عند فتح تبويب الورد يأخذ «أتم الورد / لم يتم» مكان «حفظ / لم يحفظ»."]},
  {v:"2027-01-15",t:"الحضور بالبطاقة",i:["في ملف الطالب ← «بطاقة الحضور»: ربط البطاقة ومفتاح جهاز الباب.","يظهر الحضور وحده خلال ثوانٍ والتطبيق مفتوح."]},
  {v:"2027-01-14",t:"الإعدادات في نوافذ منبثقة",i:["كل قسم يفتح في وسط الشاشة، ويُغلق بـ ✕ أو بلمس الخلفية أو زر الرجوع."]},
