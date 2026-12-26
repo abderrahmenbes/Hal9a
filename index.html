@@ -66,6 +66,7 @@ body.solo{overflow:hidden}
 #list .st.solo{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;overflow:auto;background:var(--bg);padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 380px)) 0}
 #list .st.solo.done{background:var(--bg)}
 #list .st.solo [data-min]{font-size:14px;padding:6px 14px}
+#list .st.solo .prevh{background:var(--card);border:1px solid var(--gold);border-radius:10px;padding:6px 10px;margin:6px 0;font-weight:600;font-size:13.5px}
 #list .st.solo .cac{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
 .rm{background:none;border:0;color:var(--mute);font-size:24px;line-height:1;cursor:pointer;padding:0 6px}
 .add{background:none;border:1px dashed var(--line);border-radius:10px;padding:6px 12px;color:var(--accent);cursor:pointer;font-weight:700;font:inherit;margin-bottom:4px}
@@ -641,7 +642,11 @@ function applyStep(){const hol=!!S.hol[$("d").value],att=STEP==="att"&&!hol,rec=
 $("qab").onclick=()=>{const b=$("qa"),s=b.style.display==="none";b.style.display=s?"block":"none";if(s)qaDraw()};
 
 const MOPEN={};
-function render(){
+const sortNames=()=>S.names.sort((a,b)=>a.localeCompare(b,"ar"));
+/* محفوظ آخر حصة قبل الحصة المفتوحة */
+function prevHifz(n,ek){const ks=Object.keys(S.days).filter(k=>k<ek).sort().reverse();
+ for(const k of ks){const r=S.days[k][n];if(!r||r.abs)continue;const t=hTxt(r).filter(Boolean);if(t.length)return{d:k.slice(0,10).split("-").reverse().join("/")+(k.length>10?" (مسائية)":""),t:t.join("، ")}}return null}
+function render(){sortNames();
  const L=$("list");L.innerHTML="";document.body.classList.remove("solo");const D=dayData(),dk=$("d").value,ek=curKey();
  if(STEPKEY!==ek){STEPKEY=ek;STEP=S.names.some(n=>D[n])?"rec":"att"}if(STEP==="rec"&&!S.names.some(n=>D[n]&&!D[n].abs))STEP="att";
  const ab1=n=>D[n].abs&&!EXP[ek+"|"+n]?1:0,open=S.names.filter(n=>D[n]).sort((a,b)=>ab1(a)-ab1(b)||(D[b].t||0)-(D[a].t||0));
@@ -715,6 +720,7 @@ function render(){
   drawW();drawX();upd();L.appendChild(c);
   if(!document.body.classList.contains("solo")){document.body.classList.add("solo");c.classList.add("solo");
    const bk=c.querySelector("[data-min]");bk.textContent="رجوع";bk.setAttribute("aria-label","رجوع");
+   const pv=prevHifz(n,ek),pl=document.createElement("div");pl.className="prevh";pl.textContent=pv?"محفوظ المرة السابقة: "+pv.t+" · "+pv.d:"محفوظ المرة السابقة: لا يوجد";c.querySelector(".top").after(pl);
    ["wird","hifz"].forEach(slot=>{const h=c.querySelector('[data-blk="'+slot+'"] .sec[data-l]');if(!h)return;
     const b=document.createElement("button"),mb=document.createElement("div"),k=key+"|"+slot;b.type="button";b.className="btn alt";b.style.cssText="width:100%;margin-bottom:8px";mb.className="cmus";mb.dataset.slot=slot;h.after(b,mb);
     const paint=fresh=>{const on=!!MOPEN[k];
@@ -1140,6 +1146,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+ {v:"2027-01-08",t:"ترتيب الأسماء ومحفوظ السابق",i:["أسماء الطلاب مرتبة أبجديًا.","بطاقة التسميع تعرض دائمًا محفوظ المرة السابقة."]},
  {v:"2027-01-07",t:"المقطع يُسجَّل من المصحف",i:["عند فتح المصحف في الورد أو المحفوظ يُسجَّل مقطعه تلقائيًا وتختفي الخانة.","بدون فتح المصحف تكتب في الخانة كالعادة."]},
  {v:"2027-01-06",t:"المصحف داخل الورد والمحفوظ",i:["في بطاقة التسميع: زر «إظهار المصحف» داخل الورد وداخل المحفوظ، ولكل منهما مقطعه."]},
  {v:"2027-01-05",t:"خصم الاختبار",i:["لكل سؤال نقطة: الشك يخصم 0.25 والخطأ 0.5، ويشمل كل الاختبارات."]},
