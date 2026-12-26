@@ -63,13 +63,14 @@ input[type=number]{width:100%;min-width:0;background:var(--card);border:1px soli
 .g4{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center}
 #sg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 body.solo{overflow:hidden}
-#list .st.solo{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;overflow:auto;background:var(--bg);padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 380px)) 0}
+body.solo::before{content:"";position:fixed;inset:0;z-index:59;background:rgba(20,30,25,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#list .st.solo{position:fixed;inset:0;z-index:60;margin:auto;width:calc(100% - 20px);max-width:520px;height:-webkit-fit-content;height:fit-content;max-height:calc(100% - 48px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:20px;background:var(--bg);box-shadow:0 12px 40px rgba(0,0,0,.3);padding:10px 12px 0}
 #list .st.solo.done{background:var(--bg)}
 #list .st.solo [data-min]{font-size:14px;padding:6px 14px}
 #list .st.solo .prevh{color:var(--mute);font-size:12.5px;margin:2px 0 6px}
 #list .st.solo .ctabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
 #list .st.solo .ctabs .btn{flex:1;min-width:80px;padding:9px 6px}
-#list .st.solo .cac{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+#list .st.solo .cac{position:sticky;bottom:0;background:var(--bg);padding:8px 0 10px}
 .rm{background:none;border:0;color:var(--mute);font-size:24px;line-height:1;cursor:pointer;padding:0 6px}
 .add{background:none;border:1px dashed var(--line);border-radius:10px;padding:6px 12px;color:var(--accent);cursor:pointer;font-weight:700;font:inherit;margin-bottom:4px}
 .tabs{display:flex;gap:8px;margin-bottom:12px}
@@ -1170,6 +1171,8 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+ {v:"2027-01-13",t:"زر الرجوع في الهاتف",i:["يغلق بطاقة التسميع والمصحف والاختبار بدل الخروج من التطبيق."]},
+ {v:"2027-01-12",t:"البطاقة منبثقة",i:["بطاقة التسميع تظهر فوق القائمة وخلفها مبلور."]},
  {v:"2027-01-11",t:"بطاقة تسميع أبسط",i:["المحفوظ والورد والتحضير في تبويبات، يظهر واحد منها.","السابق واطلاع الولي في سطر واحد."]},
  {v:"2027-01-10",t:"هل اطّلع ولي الأمر؟",i:["أعلى بطاقة التسميع: هل فتح الولي نتيجة الحصة السابقة أم لا."]},
  {v:"2027-01-09",t:"المحفوظ يُملأ تلقائيًا",i:["خانة المحفوظ تأتي مملوءة بمحفوظ المرة السابقة.","تُحفظ عندما تلمس التقدير أو «تم» أو «إرسال» أو تعدّلها. «رجوع» لا يحفظها."]},
@@ -1244,7 +1247,7 @@ function examOpen(){if($("examO"))return;
  let dirty=false,armed=false,NM=null,cq=0;const top=el("div",null,null,o);top.style.cssText="display:flex;justify-content:space-between;align-items:center";el("h2",null,"اختبار طالب",top);
  const back=el("button","btn alt","رجوع",top);back.onclick=()=>{if(dirty&&!armed){armed=true;back.textContent="خروج دون حفظ؟";return}o.remove()};
  const logB=el("button","btn alt","📋 سجل الاختبارات",o);logB.style.width="100%";logB.onclick=()=>examLog();
- const examLog=()=>{const v=el("div",null,null,o);v.style.cssText="position:fixed;inset:0;z-index:8100;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 280px)) calc(30px + env(safe-area-inset-bottom,0px))";
+ const examLog=()=>{const v=el("div",null,null,o);v.className="exlog";v.style.cssText="position:fixed;inset:0;z-index:8100;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 280px)) calc(30px + env(safe-area-inset-bottom,0px))";
   const h=el("div",null,null,v);h.style.cssText="display:flex;justify-content:space-between;align-items:center";el("h2",null,"سجل الاختبارات",h);el("button","btn alt","رجوع",h).onclick=()=>{v.remove();hist()};
   const q=el("input",null,null,v);q.placeholder="ابحث باسم الطالب";q.setAttribute("aria-label",q.placeholder);q.style.cssText="width:100%;box-sizing:border-box;margin-bottom:8px";
   const msg=el("p","note","",v),L=el("div",null,null,v);
@@ -1308,6 +1311,18 @@ function examOpen(){if($("examO"))return;
  const num=el("select",null,null,cnt);num.setAttribute("aria-label","عدد الأسئلة");num.style.width="100%";num.add(new Option("— اختر العدد —",0));
  for(let N=1;N<=20;N++)num.add(new Option(N,N));num.onchange=()=>{if(+num.value)build(+num.value);else body.textContent=""}}
 $("examBtn").onclick=examOpen;
+/* زر الرجوع في الهاتف يغلق النافذة المفتوحة فوق الصفحة بدل الخروج من التطبيق */
+{let depth=0,skip=false;
+ const tap=(sel,f)=>{const b=[...document.querySelectorAll(sel)].pop();if(b)f(b)};
+ const layers=()=>[
+  [".mus-sh",x=>x.remove()],
+  [".mus-ov",x=>[...x.querySelectorAll(".mus-top button")].pop().click()],
+  [".exlog",x=>x.querySelector("button").click()],
+  ["#examO",x=>x.querySelector("button").click()],
+  ["#list .st.solo",x=>x.querySelector("[data-min]").click()]].filter(([q])=>document.querySelector(q)&&document.querySelector(q).offsetParent!==undefined);
+ const sync=()=>{if(skip)return;const n=layers().length;while(depth<n)history.pushState({hq:++depth},"");if(depth>n){skip=true;const d=depth-n;depth=n;history.go(-d)}};
+ addEventListener("popstate",e=>{if(skip){skip=false;sync();return}depth=(e.state&&e.state.hq)||0;const top=layers()[0];if(top)tap(top[0],top[1]);sync()});
+ new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});}
 $("newBtn").onclick=()=>showNew(true);
 let ud=false;$("d").addEventListener("change",()=>ud=true);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(!ud&&$("d").value!==today()){$("d").value=today();render();holUpd()}}else push()});
