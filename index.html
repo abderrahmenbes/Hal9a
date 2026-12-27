@@ -652,7 +652,7 @@ function showSummary(){const old=$("sumo");if(old)old.remove();const D=dayData()
  $("sGo").onclick=()=>{close();$("make").click()};
  const ab=$("sAb");if(ab)ab.onclick=()=>{close();AM=true;amDraw();const m=$("amp");if(m)m.scrollIntoView({behavior:"smooth",block:"center"})};
  $("sX").onclick=close}
-$("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n])D[n]={abs:true,auto:1,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"]});save();render();showSummary()});
+$("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n])D[n]={abs:true,auto:1,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"];D[n].fin=1});save();render();showSummary()});
 $("rost").addEventListener("toggle",()=>{ROPEN=$("rost").open});
 $("tsq").addEventListener("input",()=>{ROPEN=true;applyStep();rosterDraw()});
 $("redit").onclick=()=>{STEP="att";render();window.scrollTo({top:0})};
@@ -742,7 +742,7 @@ function render(){sortNames();
   if(D[n].n||D[n].late||D[n].ex||(D[n].c||[]).some(t=>t==="جيد"||t==="متهاون"))c.querySelector(".mr").open=true;
   c.querySelectorAll(".chip[data-t]").forEach(b=>b.addEventListener("click",()=>{const r=D[n],t=b.dataset.t,o=PAIRS.find(p=>p.includes(t)).find(u=>u!==t);let a=(r.c||[]).filter(u=>u!==o);a=a.includes(t)?a.filter(u=>u!==t):a.concat(t);r.c=a;r.abs=false;save();upd()}));
   {const ad=c.querySelector('[data-blk="wird"] .add');if(ad)ad.onclick=()=>{wl(D[n]).push({s:"",a:"",b:""});save();drawW()}}
-  ab.onclick=()=>{const t=D[n].t;D[n]=(D[n].abs&&!D[n].ex)?{t}:{abs:true,t};save();render()};
+  ab.onclick=()=>{const t=D[n].t,f=Object.values(D).some(r=>r.fin)?{fin:1}:{};D[n]=(D[n].abs&&!D[n].ex)?{t,...f}:{abs:true,t,...f};save();render()};
   c.querySelector("[data-ex]").onclick=()=>{const t=D[n].t;D[n]=D[n].ex?{t}:{abs:true,ex:true,t};save();render()};
   c.querySelector("[data-late]").onclick=()=>{const r=D[n];r.late=!r.late;if(!r.late)delete r.lm;save();upd()};
   function waUp(){const w=c.querySelector("[data-wa]"),u=waLink(n,ek),sent=!!(D[n]&&D[n].sentMsg===u&&P(n).tel);w.href=u;w.textContent=!P(n).tel?"أضف رقم الأب":sent?"تم الإرسال ✓":"إرسال لولي الأمر";w.classList.toggle("ok",sent)}
@@ -1078,7 +1078,7 @@ function docs(){const m={};m["meta/roster"]={names:S.names};const pr={};
  m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",d2:S.d2||{},cd:S.cd||[],vac:S.vac||[],vcd:S.vcd||[],card:S.card||null};
  for(const k in S.days){if(Object.keys(S.days[k]).length)m["days/"+k]={e:S.days[k]}}
  return m}
-let LASTERR=null;window.__ver="2027-01-18";
+let LASTERR=null;window.__ver="2027-01-19";
 function fail(e){try{LASTERR={t:Date.now(),code:String((e&&(e.code||e.status))||""),msg:String((e&&(e.message||e.error_description))||e||""),det:String((e&&(e.details||e.hint))||"")};console.error("sync error",e)}catch(_){}stat(e&&e.code==="quota_exceeded"?"quota":"err");clearTimeout(rt);rt=setTimeout(()=>ready?push():init(),e&&e.code==="resource_exhausted"?30000:10000)}
 
 /* ===== المزامنة والدمج بين الأجهزة ===== */
@@ -1207,6 +1207,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+  {v:"2027-01-19",t:"غياب الولي بعد إنهاء الحصة",i:["لا يرى ولي الأمر «غائب» حتى تضغط «إنهاء الحصة».","إن لم تُنهِ الحصة يظهر الغياب في اليوم التالي."]},
   {v:"2027-01-18",t:"إصلاح العمل بعدة هواتف",i:["لا ترجع أرقام الهواتف القديمة بعد تغييرها.","زر «تم» عند معلم لا يمحو حضور الطلاب الذين سجلهم معلم آخر.","إذا تعذّر الاتصال عند الفتح، يعيد التطبيق المحاولة وحده."]},
  {v:"2027-01-17",t:"أعلى أكثر ترتيبًا",i:["ترويسة وشريط تقدم أصغر، دون تكرار «اكتمل التسميع»."]},
  {v:"2027-01-16",t:"أزرار الورد في الأعلى",i:["عند فتح تبويب الورد يأخذ «أتم الورد / لم يتم» مكان «حفظ / لم يحفظ»."]},

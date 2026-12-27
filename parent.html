@@ -19,7 +19,7 @@ let codes=[],cur=0;try{codes=JSON.parse(localStorage.getItem("hq_par"))||[]}catc
 const keep=()=>{try{localStorage.setItem("hq_par",JSON.stringify(codes))}catch(e){}};
 async function get(code){const r=await fetch(URL_+"/rest/v1/rpc/parent_view",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:code})});if(!r.ok)throw 0;return r.json()}
 const ERR={code:"الرقم غير صحيح.",wait:"محاولات كثيرة. أعد المحاولة بعد ساعة."},NET="تعذّر الاتصال. تأكد من الإنترنت.";
-function form(msg){$("m").textContent="";el("h1",0,"متابعة ولي الأمر");el("p","m","أدخل رقم الطالب الذي أرسله لك الشيخ.");
+function form(msg){SEQ++;$("m").textContent="";el("h1",0,"متابعة ولي الأمر");el("p","m","أدخل رقم الطالب الذي أرسله لك الشيخ.");
  const i=el("input");i.inputMode="numeric";i.maxLength=8;i.setAttribute("aria-label","رقم الطالب");
  const b=el("button","go","دخول"),n=el("p","m",msg||"");if(codes.length)el("button",0,"رجوع").onclick=show;
  b.onclick=async()=>{const v=i.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");if(v.length!==8){n.textContent="الرقم من 8 أرقام.";return}
@@ -31,17 +31,21 @@ function lines(r,card){const L=[];for(const f of card){if(f.on===false)continue;
  else{const x=(r.x||{})[f.id];if(f.t==="surah")v=many(x);else if(x)v=[x+(f.u?" "+f.u:"")]}
  if(v.length)L.push([f,f.l+": "+v.join("، ")])}return L}
 const day=k=>new Date(k.slice(0,10)+"T12:00").toLocaleDateString("ar-DZ",{weekday:"long",day:"numeric",month:"numeric"})+(k.length>10?" (مسائية)":"");
-const state=r=>r.abs?(r.ex?"غائب بعذر":"غائب"):r.late?"متأخر"+(r.lm?" "+r.lm+" د":""):"حاضر";
-async function show(){const M=$("m");if(!codes.length)return form();cur=Math.min(cur,codes.length-1);const me=codes[cur];M.textContent="";
+const state=r=>r.abs?(r.ex?"غائب بعذر":"غائب"):(r.late?"متأخر"+(r.lm?" "+r.lm+" د":""):"حاضر")+(r.rf?" (دخل "+r.rf+")":"");
+let SEQ=0;
+async function show(){const seq=++SEQ;const M=$("m");if(!codes.length)return form();cur=Math.min(cur,codes.length-1);const me=codes[cur];M.textContent="";
  const tabs=el("div","row");codes.forEach((c,i)=>el("button",i===cur?"on":"",c.n,tabs).onclick=()=>{cur=i;show()});el("button",0,"+ إضافة ابن",tabs).onclick=()=>form();
  const wait=el("p","m","جارٍ التحميل…");let d;try{d=await get(me.c)}catch(e){wait.textContent=NET;el("button",0,"إعادة المحاولة").onclick=show;return}
- if(me!==codes[cur])return;wait.remove();const out=()=>{codes.splice(cur,1);keep();show()};
+ if(seq!==SEQ||me!==codes[cur])return;wait.remove();const out=()=>{codes.splice(cur,1);keep();show()};
  if(d.error){el("p",0,ERR[d.error]);el("button",0,"إزالة هذا الرقم").onclick=out;return}
+ /* الغياب لا يُعرض قبل أن ينهي الشيخ الحصة (أو يمضي يومها) */
+ const now=new Date(),today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ const open_=x=>x.r.abs&&!x.r.fin&&x.k.slice(0,10)>=today,pend=d.days[0]&&open_(d.days[0])?d.days[0]:null;d.days=d.days.filter(x=>!open_(x));
  el("h1",0,d.name);el("div","m",[d.circle,d.sheikh].filter(Boolean).join(" · "));
  const card=d.card&&d.card.length?d.card:[{id:"wird",t:"wird",l:"الورد"},{id:"hifz",t:"hifz",l:"المحفوظ"},{id:"prep",t:"surah",l:"مقدار التحضير"}];
  const prep=d.days.map(x=>[x.k,lines(x.r,card).find(l=>l[0].id==="prep")]).find(x=>x[1]);
  if(prep){const c=el("div","c next");el("b",0,prep[1][1],c);el("div","m","حُدّد يوم "+day(prep[0]),c)}
- const last=d.days[0];if(last){const c=el("div","c hero"+(last.r.abs?" no":""));el("span",0,"آخر حصة: "+day(last.k),c);el("b",0,state(last.r),c);const t=(last.r.c||[]).join("، ");if(t)el("span",0,t,c);M.insertBefore(c,M.querySelector(".next"))}
+ const last=pend?null:d.days[0];if(pend){const c=el("div","c");el("span","m","حصة "+day(pend.k),c);el("div","big","لم يُسجَّل حضوره بعد",c);M.insertBefore(c,M.querySelector(".next"))}if(last){const c=el("div","c hero"+(last.r.abs?" no":""));el("span",0,"آخر حصة: "+day(last.k),c);el("b",0,state(last.r),c);const t=(last.r.c||[]).join("، ");if(t)el("span",0,t,c);M.insertBefore(c,M.querySelector(".next"))}
  el("h2",0,"ملخص ابنكم");const sw=el("div","row"),sum=el("div");
  const stat=month=>{const now=new Date(),ym=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),n={p:0,a:0,h:0,x:0};
   d.days.forEach(({k,r})=>{if(month&&!k.startsWith(ym))return;if(r.abs){n.a++;return}n.p++;const c=r.c||[];if(c.includes("لم يحفظ"))n.x++;else if(c.includes("حفظ"))n.h++});
@@ -61,6 +65,7 @@ async function show(){const M=$("m");if(!codes.length)return form();cur=Math.min
  d.days.forEach(({k,r},i)=>{const c=el("div","c",null,H);el("b",0,day(k)+" · "+state(r),c);if(!r.abs)[...lines(r,card).map(l=>l[1]),(r.c||[]).join("، "),r.n].filter(Boolean).forEach(t=>el("div",0,t,c));if(i>29)c.remove()});
  el("button",0,"خروج من "+d.name).onclick=out}
 show();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&codes.length&&!$("m").querySelector("input"))show()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 let ask=null;const app=matchMedia("(display-mode: standalone)").matches,droid=/Android/i.test(navigator.userAgent);
 function install(){const box=$("ins");box.textContent="";if(app||!droid)return;
