@@ -657,9 +657,11 @@ function showSummary(){const old=$("sumo");if(old)old.remove();const D=dayData()
 async function notifyParents(k){if(!SB||!SB.functions)return;const el=document.createElement("p");el.className="note";el.id="ntf";const say=t=>{el.textContent="🔔 "+t};
  const box=document.querySelector("#sumo .acp");if(box)box.insertBefore(el,box.querySelector(".sec"));say("جارٍ إشعار الأولياء…");
  try{await flush();if(isDirty())return say("لم يُرسل الإشعار: تعذّر رفع البيانات. تأكد من الإنترنت ثم اضغط «إنهاء الحصة» مرة أخرى.");
-  const {data,error}=await SB.functions.invoke("notify",{body:{k}});if(error||!data)throw 0;
+  const {data,error}=await SB.functions.invoke("notify",{body:{k}});if(error||!data)throw error||0;
   say(data.already?"أُرسل إشعار هذه الحصة من قبل.":data.sent?"وصل الإشعار إلى "+data.sent+" من أجهزة الأولياء.":"لا يوجد ولي مفعّل للإشعارات بعد.")}
- catch(e){say("تعذّر إرسال الإشعار.")}}
+ catch(e){const c=e&&e.context&&e.context.status;say("تعذّر إرسال الإشعار. "+(
+  c===404?"(404) الدالة notify غير موجودة في Supabase.":c===401?"(401) أطفئ Verify JWT في إعدادات الدالة.":c===409?"(409) الحصة لم تصل إلى الخادم بعد.":
+  c?"("+c+") خطأ داخل الدالة: تأكد من push.sql ومن القيمتين في Secrets.":"لم نصل إلى الدالة: تأكد أن اسمها notify وأنها منشورة، ومن الإنترنت."))}}
 $("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n])D[n]={abs:true,auto:1,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"];D[n].fin=1});save();render();showSummary();notifyParents(curKey())});
 $("rost").addEventListener("toggle",()=>{ROPEN=$("rost").open});
 $("tsq").addEventListener("input",()=>{ROPEN=true;applyStep();rosterDraw()});
@@ -906,7 +908,12 @@ function pdetail(n){const p=P(n),v=$("v2");
   arr.forEach((o,i)=>{const d=document.createElement("div");d.className="it";const s=document.createElement("span");s.textContent=fd(o.d)+" — "+o.t+(o.g?" — الدرجة: "+o.g:"");const b=document.createElement("button");b.className="rm";b.type="button";b.textContent="×";b.onclick=()=>{arr.splice(i,1);save();lst(id,arr)};d.append(s,b);L.appendChild(d)})};
  $("et").insertAdjacentHTML("afterend",'<input type="text" id="eg" placeholder="الدرجة" style="max-width:90px">');
  [["a",p.ach||(p.ach=[])],["w",p.warn||(p.warn=[])],["e",p.exams||(p.exams=[])]].forEach(([id,arr])=>{lst(id,arr);$(id+"a").onclick=()=>{const t=$(id+"t").value.trim();if(!t)return;const o={d:today(),t};if(id==="e"&&$("eg").value.trim())o.g=$("eg").value.trim();arr.push(o);$(id+"t").value="";if(id==="e")$("eg").value="";save();lst(id,arr)}});
- $("ph").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*sc;c.height=im.height*sc;c.getContext("2d").drawImage(im,0,0,c.width,c.height);p.photo=c.toDataURL("image/jpeg",0.8);save();av()};im.src=r.result};r.readAsDataURL(f)};
+ /* رابط مباشر للملف (أخف على أندرويد)، ثم قراءة بديلة، ورسالة واضحة إن تعذّر */
+ $("ph").onchange=e=>{const inp=e.target,f=inp.files[0];if(!f)return;
+  const msg=t=>{let m=$("phm");if(!m){m=document.createElement("p");m.id="phm";m.className="note";inp.parentNode.after(m)}m.textContent=t};msg("جارٍ تحميل الصورة…");
+  const fail=()=>{msg("تعذّر فتح هذه الصورة ("+(f.type||"نوع غير معروف")+"). جرّب لقطة شاشة لها، أو صورة محفوظة في الهاتف.");inp.value=""};
+  const use=(src,free)=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{try{const sc=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext("2d").drawImage(im,0,0,c.width,c.height);p.photo=c.toDataURL("image/jpeg",0.8);save();av();ok()}catch(x){no(x)}finally{free&&URL.revokeObjectURL(src)}};im.onerror=()=>{free&&URL.revokeObjectURL(src);no()};im.src=src});
+  use(URL.createObjectURL(f),true).catch(()=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)}).then(u=>use(u))).then(()=>{msg("حُفظت الصورة ✓");inp.value=""},fail)};
  certInit(n);$("rw").onclick=()=>doRep(n,addDays(-6),today());$("rm2").onclick=()=>doRep(n,today().slice(0,8)+"01",today());
  $("pdf").onclick=async()=>{const cv=await drawProfile(n),blob=pdfFrom(cv);$("pn2").textContent="اختر واتساب ثم ولي الأمر.";
   if(DLC){try{await DLC.save({filename:"ملف-"+n+".pdf",data:blob});return}catch(e){if(e&&e.code==="declined")return}}
@@ -1101,7 +1108,7 @@ function docs(){const m={};m["meta/roster"]={names:S.names};const pr={};
  m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",d2:S.d2||{},cd:S.cd||[],vac:S.vac||[],vcd:S.vcd||[],card:S.card||null};
  for(const k in S.days){if(Object.keys(S.days[k]).length)m["days/"+k]={e:S.days[k]}}
  return m}
-let LASTERR=null;window.__ver="2027-01-22";
+let LASTERR=null;window.__ver="2027-01-24";
 function fail(e){try{LASTERR={t:Date.now(),code:String((e&&(e.code||e.status))||""),msg:String((e&&(e.message||e.error_description))||e||""),det:String((e&&(e.details||e.hint))||"")};console.error("sync error",e)}catch(_){}stat(e&&e.code==="quota_exceeded"?"quota":"err");clearTimeout(rt);rt=setTimeout(()=>ready?push():init(),e&&e.code==="resource_exhausted"?30000:10000)}
 
 /* ===== المزامنة والدمج بين الأجهزة ===== */
@@ -1230,6 +1237,8 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+  {v:"2027-01-24",t:"سبب فشل الإشعار",i:["إن تعذّر إرسال الإشعار تظهر الآن علة ذلك."]},
+  {v:"2027-01-23",t:"صور الطلاب",i:["تحميل الصورة أقوى على أندرويد، وتظهر رسالة إن تعذّر."]},
   {v:"2027-01-22",t:"إشعار الأولياء",i:["عند «إنهاء الحصة» يصل إشعار للأولياء الذين فعّلوه في صفحتهم."]},
   {v:"2027-01-21",t:"ملف طالب أبسط",i:["أعلى الملف ملخص قصير، والباقي أقسام تُفتح بالضغط. لم يُحذف شيء."]},
   {v:"2027-01-20",t:"تثبيت أسهل لولي الأمر",i:["زر واضح في صفحة الولي بخطوات مرقمة، للآيفون والأندرويد."]},
