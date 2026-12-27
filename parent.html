@@ -18,6 +18,22 @@ const $=id=>document.getElementById(id),el=(t,c,x,p)=>{const e=document.createEl
 let codes=[],cur=0;try{codes=JSON.parse(localStorage.getItem("hq_par"))||[]}catch(e){}
 const keep=()=>{try{localStorage.setItem("hq_par",JSON.stringify(codes))}catch(e){}};
 async function get(code){const r=await fetch(URL_+"/rest/v1/rpc/parent_view",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:code})});if(!r.ok)throw 0;return r.json()}
+const VAPID="BCDCaQiWvkaYctHERW-0a5zUmlgb9HczxgC82WPnoi3AVkQOD-APzho6ZwfDROeIaXitxku1l-tQ1yBROoa93KE";
+async function rpc(f,a){const r=await fetch(URL_+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(a)});if(!r.ok)throw 0;return r.json()}
+let pushed={};try{pushed=JSON.parse(localStorage.getItem("hq_push"))||{}}catch(e){}
+const keepPush=()=>{try{localStorage.setItem("hq_push",JSON.stringify(pushed))}catch(e){}};
+function bell(code){const box=el("div");const can="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+ if(!can){if(ios&&!app)el("p","m","🔔 لتصلك الإشعارات: ضع التطبيق على شاشة هاتفك أولًا (الزر الأخضر في الأعلى)، ثم افتحه من الأيقونة.",box);return}
+ const note=el("p","m","",box),on=()=>pushed[code]&&Notification.permission==="granted";
+ const b=el("button",0,"",box);b.style.width="100%";b.style.marginBottom="10px";
+ const paint=()=>{b.className=on()?"":"go";b.textContent=on()?"🔔 الإشعارات مفعّلة ✓ (اضغط للإيقاف)":"🔔 فعّل الإشعارات"};paint();
+ b.onclick=async()=>{b.disabled=true;note.textContent="";try{
+   if(on()){await rpc("parent_unsub",{p_code:code,p_endpoint:pushed[code]});delete pushed[code]}
+   else{if(await Notification.requestPermission()!=="granted")note.textContent="لم تسمح بالإشعارات. فعّلها من إعدادات الهاتف.";
+    else{const reg=await navigator.serviceWorker.ready;const key=Uint8Array.from(atob(VAPID.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+     const s=(await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})).toJSON();
+     if(await rpc("parent_sub",{p_code:code,p_endpoint:s.endpoint,p_p256dh:s.keys.p256dh,p_auth:s.keys.auth})!==true)throw 0;pushed[code]=s.endpoint}}
+   keepPush();paint()}catch(e){note.textContent="تعذّر ذلك الآن. حاول لاحقًا."}b.disabled=false}}
 const ERR={code:"الرقم غير صحيح.",wait:"محاولات كثيرة. أعد المحاولة بعد ساعة."},NET="تعذّر الاتصال. تأكد من الإنترنت.";
 function form(msg){SEQ++;$("m").textContent="";el("h1",0,"متابعة ولي الأمر");el("p","m","أدخل رقم الطالب الذي أرسله لك الشيخ.");
  const i=el("input");i.inputMode="numeric";i.maxLength=8;i.setAttribute("aria-label","رقم الطالب");
@@ -36,12 +52,13 @@ let SEQ=0;
 async function show(){const seq=++SEQ;const M=$("m");if(!codes.length)return form();cur=Math.min(cur,codes.length-1);const me=codes[cur];M.textContent="";
  const tabs=el("div","row");codes.forEach((c,i)=>el("button",i===cur?"on":"",c.n,tabs).onclick=()=>{cur=i;show()});el("button",0,"+ إضافة ابن",tabs).onclick=()=>form();
  const wait=el("p","m","جارٍ التحميل…");let d;try{d=await get(me.c)}catch(e){wait.textContent=NET;el("button",0,"إعادة المحاولة").onclick=show;return}
- if(seq!==SEQ||me!==codes[cur])return;wait.remove();const out=()=>{codes.splice(cur,1);keep();show()};
+ if(seq!==SEQ||me!==codes[cur])return;wait.remove();const out=()=>{if(pushed[me.c]){rpc("parent_unsub",{p_code:me.c,p_endpoint:pushed[me.c]}).catch(()=>{});delete pushed[me.c];keepPush()}codes.splice(cur,1);keep();show()};
  if(d.error){el("p",0,ERR[d.error]);el("button",0,"إزالة هذا الرقم").onclick=out;return}
  /* الغياب لا يُعرض قبل أن ينهي الشيخ الحصة (أو يمضي يومها) */
  const now=new Date(),today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
  const open_=x=>x.r.abs&&!x.r.fin&&x.k.slice(0,10)>=today,pend=d.days[0]&&open_(d.days[0])?d.days[0]:null;d.days=d.days.filter(x=>!open_(x));
  el("h1",0,d.name);el("div","m",[d.circle,d.sheikh].filter(Boolean).join(" · "));
+ bell(me.c);
  const card=d.card&&d.card.length?d.card:[{id:"wird",t:"wird",l:"الورد"},{id:"hifz",t:"hifz",l:"المحفوظ"},{id:"prep",t:"surah",l:"مقدار التحضير"}];
  const prep=d.days.map(x=>[x.k,lines(x.r,card).find(l=>l[0].id==="prep")]).find(x=>x[1]);
  if(prep){const c=el("div","c next");el("b",0,prep[1][1],c);el("div","m","حُدّد يوم "+day(prep[0]),c)}
@@ -67,11 +84,15 @@ async function show(){const seq=++SEQ;const M=$("m");if(!codes.length)return for
 show();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&codes.length&&!$("m").querySelector("input"))show()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-let ask=null;const app=matchMedia("(display-mode: standalone)").matches,droid=/Android/i.test(navigator.userAgent);
-function install(){const box=$("ins");box.textContent="";if(app||!droid)return;
- el("button","go","⬇ تثبيت التطبيق على الهاتف",box).onclick=async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null;return}
-  h.textContent="اضغط النقاط الثلاث ⋮ في أعلى Chrome، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."};
- const h=el("p","m","",box),a=el("a","m","لم يظهر؟ افتح الصفحة في Chrome",box);a.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;end"}
+let ask=null;const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,droid=/Android/i.test(navigator.userAgent),ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function install(){const box=$("ins");box.textContent="";if(app||!(droid||ios))return;
+ const b=el("button","go","📲 ضع التطبيق على شاشة هاتفك",box),h=el("div","c",null,box);h.hidden=true;
+ (ios?["افتح هذه الصفحة في Safari","اضغط زر المشاركة ⬆️ (أو ⋯ ثم «مشاركة»)","اختر «إضافة إلى الشاشة الرئيسية» ➕","اضغط «إضافة»، ثم افتح الأيقونة الجديدة"]
+     :["افتح هذه الصفحة في Chrome","اضغط النقاط الثلاث ⋮ في الأعلى","اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»","اضغط «تثبيت»، ثم افتح الأيقونة الجديدة"])
+  .forEach((t,i)=>el("div","big","١٢٣٤"[i]+". "+t,h));
+ if(ios)el("p","m","قد يطلب التطبيق رقم الطالب مرة أخرى، فاحتفظ به.",h);
+ else el("a","m","لست في Chrome؟ اضغط هنا",h).href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;end";
+ b.onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();await a.userChoice;return}h.hidden=!h.hidden}}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
 addEventListener("appinstalled",()=>$("ins").textContent="");install();
 </script></body></html>

@@ -653,7 +653,14 @@ function showSummary(){const old=$("sumo");if(old)old.remove();const D=dayData()
  $("sGo").onclick=()=>{close();$("make").click()};
  const ab=$("sAb");if(ab)ab.onclick=()=>{close();AM=true;amDraw();const m=$("amp");if(m)m.scrollIntoView({behavior:"smooth",block:"center"})};
  $("sX").onclick=close}
-$("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n])D[n]={abs:true,auto:1,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"];D[n].fin=1});save();render();showSummary()});
+/* إشعار الأولياء بعد إنهاء الحصة: نرفع البيانات أولًا ثم نطلب الإرسال */
+async function notifyParents(k){if(!SB||!SB.functions)return;const el=document.createElement("p");el.className="note";el.id="ntf";const say=t=>{el.textContent="🔔 "+t};
+ const box=document.querySelector("#sumo .acp");if(box)box.insertBefore(el,box.querySelector(".sec"));say("جارٍ إشعار الأولياء…");
+ try{await flush();if(isDirty())return say("لم يُرسل الإشعار: تعذّر رفع البيانات. تأكد من الإنترنت ثم اضغط «إنهاء الحصة» مرة أخرى.");
+  const {data,error}=await SB.functions.invoke("notify",{body:{k}});if(error||!data)throw 0;
+  say(data.already?"أُرسل إشعار هذه الحصة من قبل.":data.sent?"وصل الإشعار إلى "+data.sent+" من أجهزة الأولياء.":"لا يوجد ولي مفعّل للإشعارات بعد.")}
+ catch(e){say("تعذّر إرسال الإشعار.")}}
+$("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n])D[n]={abs:true,auto:1,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"];D[n].fin=1});save();render();showSummary();notifyParents(curKey())});
 $("rost").addEventListener("toggle",()=>{ROPEN=$("rost").open});
 $("tsq").addEventListener("input",()=>{ROPEN=true;applyStep();rosterDraw()});
 $("redit").onclick=()=>{STEP="att";render();window.scrollTo({top:0})};
@@ -1094,7 +1101,7 @@ function docs(){const m={};m["meta/roster"]={names:S.names};const pr={};
  m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",d2:S.d2||{},cd:S.cd||[],vac:S.vac||[],vcd:S.vcd||[],card:S.card||null};
  for(const k in S.days){if(Object.keys(S.days[k]).length)m["days/"+k]={e:S.days[k]}}
  return m}
-let LASTERR=null;window.__ver="2027-01-21";
+let LASTERR=null;window.__ver="2027-01-22";
 function fail(e){try{LASTERR={t:Date.now(),code:String((e&&(e.code||e.status))||""),msg:String((e&&(e.message||e.error_description))||e||""),det:String((e&&(e.details||e.hint))||"")};console.error("sync error",e)}catch(_){}stat(e&&e.code==="quota_exceeded"?"quota":"err");clearTimeout(rt);rt=setTimeout(()=>ready?push():init(),e&&e.code==="resource_exhausted"?30000:10000)}
 
 /* ===== المزامنة والدمج بين الأجهزة ===== */
@@ -1223,6 +1230,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+  {v:"2027-01-22",t:"إشعار الأولياء",i:["عند «إنهاء الحصة» يصل إشعار للأولياء الذين فعّلوه في صفحتهم."]},
   {v:"2027-01-21",t:"ملف طالب أبسط",i:["أعلى الملف ملخص قصير، والباقي أقسام تُفتح بالضغط. لم يُحذف شيء."]},
   {v:"2027-01-20",t:"تثبيت أسهل لولي الأمر",i:["زر واضح في صفحة الولي بخطوات مرقمة، للآيفون والأندرويد."]},
   {v:"2027-01-19",t:"غياب الولي بعد إنهاء الحصة",i:["لا يرى ولي الأمر «غائب» حتى تضغط «إنهاء الحصة».","إن لم تُنهِ الحصة يظهر الغياب في اليوم التالي."]},
