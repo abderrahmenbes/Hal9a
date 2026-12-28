@@ -722,7 +722,7 @@ function render(){sortNames();
   if(draft){HK.forEach(f=>had[f]=D[n][f]);Object.assign(D[n],JSON.parse(JSON.stringify(draft)))}
   const c=document.createElement("div");c.className="st";
   const chB=(t,i)=>'<button type="button" class="chip'+(i%2?' neg':'')+'" data-t="'+t+'">'+t+'</button>',chips=PAIRS.flat().slice(0,2).map((t,i)=>chB(t,i)).join(""),chipsX=PAIRS.flat().slice(2).map((t,i)=>chB(t,i+2)).join("");
-  c.innerHTML='<div class="top"><span class="nm"></span><span><button class="abs" data-min="1" aria-label="تصغير" type="button">▾</button><button class="rm" type="button" aria-label="إزالة الطالب">×</button></span></div><div class="sec">التقدير</div><div class="chips cg">'+chips+'</div><div class="flds"></div><details class="mr"><summary>المزيد</summary><div class="stb"><button class="abs" type="button">غائب</button><button class="abs" data-ex="1" type="button">بعذر</button><button class="abs" data-late="1" type="button">متأخر</button></div><div class="late" style="display:none;margin-top:6px"><input type="number" inputmode="numeric" min="1" placeholder="دقائق التأخر" data-k="lm"></div><div class="sec">تقدير إضافي</div><div class="chips cg">'+chipsX+'</div><input type="text" data-k="n" placeholder="ملاحظة" style="margin-top:8px"></details><div class="cac"><button class="btn" data-next="1" type="button">تم</button><a class="btn alt" data-wa="1" target="_blank" rel="noopener">إرسال لولي الأمر</a></div><div class="tl" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button" data-tl="1">حفظ</button></div></div>';
+  c.innerHTML='<div class="top"><span class="nm"></span><span><button class="abs" data-min="1" aria-label="تصغير" type="button">▾</button></span></div><div class="sec">التقدير</div><div class="chips cg">'+chips+'</div><div class="flds"></div><details class="mr"><summary>المزيد</summary><div class="stb"><button class="abs" type="button">غائب</button><button class="abs" data-ex="1" type="button">بعذر</button><button class="abs" data-late="1" type="button">متأخر</button></div><div class="late" style="display:none;margin-top:6px"><input type="number" inputmode="numeric" min="1" placeholder="دقائق التأخر" data-k="lm"></div><div class="sec">تقدير إضافي</div><div class="chips cg">'+chipsX+'</div><input type="text" data-k="n" placeholder="ملاحظة" style="margin-top:8px"></details><div class="cac"><button class="btn" data-next="1" type="button">تم</button><a class="btn alt" data-wa="1" target="_blank" rel="noopener">إرسال لولي الأمر</a></div><div class="tl" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input type="tel" inputmode="tel" placeholder="رقم واتساب الأب"><button class="btn" type="button" data-tl="1">حفظ</button></div></div>';
   c.querySelector(".nm").textContent=n;
   const fl=c.querySelector(".flds"),bW='<div class="sec" data-l="1"></div><div class="chips cg"><button type="button" class="chip" data-wd="أتم الورد">أتم الورد</button><button type="button" class="chip neg" data-wd="لم يتم الورد">لم يتم الورد</button></div><div class="wc"></div><button class="add" type="button">+ سورة أخرى</button>',bH='<div class="sec" data-l="1"></div><div class="g4"><div class="sp"><input type="text" placeholder="بداية السورة" autocomplete="off"><div class="spl"></div></div><input type="number" inputmode="numeric" min="1" placeholder="من آية" data-k="ha"><input type="number" inputmode="numeric" min="1" placeholder="إلى آية" data-k="hb"><span></span></div><div class="hxc"></div><button class="add" type="button" data-hx="1">+ سورة أخرى</button><div class="note hu" style="margin:2px 0 0"></div>';
   const mkX=f=>{const w=document.createElement("div");w.className="fld";w.dataset.x=f.id;const h=document.createElement("div");h.className="sec";h.textContent=f.l;w.appendChild(h);
@@ -767,7 +767,7 @@ function render(){sortNames();
   {const hb=c.querySelector("[data-hx]");if(hb)hb.onclick=()=>{(D[n].hx||(D[n].hx=[])).push({s:"",a:"",b:""});save();drawX()}}
   c.querySelector("[data-min]").onclick=()=>{COL[key]=true;render()};
   c.querySelector("[data-next]").onclick=()=>{COL[key]=true;ROPEN=true;render();window.scrollTo({top:0,behavior:"smooth"})};
-  c.querySelector(".top .rm").onclick=()=>{delete D[n];save();render()};
+  
   drawW();drawX();upd();L.appendChild(c);
   if(!document.body.classList.contains("solo")){document.body.classList.add("solo");c.classList.add("solo");
    const bk=c.querySelector("[data-min]");bk.textContent="رجوع";bk.setAttribute("aria-label","رجوع");
@@ -1108,7 +1108,7 @@ function docs(){const m={};m["meta/roster"]={names:S.names};const pr={};
  m["meta/profiles"]={p:pr};m["meta/settings"]={hol:S.hol||{},revDays:S.revDays||14,absN:S.absN||3,lb:S.lb||0,wait:S.wait||[],sheikh:S.sheikh||"",circle:S.circle||"",theme:S.theme||"",d2:S.d2||{},cd:S.cd||[],vac:S.vac||[],vcd:S.vcd||[],card:S.card||null};
  for(const k in S.days){if(Object.keys(S.days[k]).length)m["days/"+k]={e:S.days[k]}}
  return m}
-let LASTERR=null;window.__ver="2027-01-24";
+let LASTERR=null;window.__ver="2027-01-25";
 function fail(e){try{LASTERR={t:Date.now(),code:String((e&&(e.code||e.status))||""),msg:String((e&&(e.message||e.error_description))||e||""),det:String((e&&(e.details||e.hint))||"")};console.error("sync error",e)}catch(_){}stat(e&&e.code==="quota_exceeded"?"quota":"err");clearTimeout(rt);rt=setTimeout(()=>ready?push():init(),e&&e.code==="resource_exhausted"?30000:10000)}
 
 /* ===== المزامنة والدمج بين الأجهزة ===== */
@@ -1237,6 +1237,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+  {v:"2027-01-25",t:"زخرفة الزليج وبطاقة التسميع",i:["زخرفة زليج جديدة بدل النجمة.","حُذف زر × من بطاقة التسميع.","إصلاح مواضع التشكيل في المصحف على الآيفون."]},
   {v:"2027-01-24",t:"سبب فشل الإشعار",i:["إن تعذّر إرسال الإشعار تظهر الآن علة ذلك."]},
   {v:"2027-01-23",t:"صور الطلاب",i:["تحميل الصورة أقوى على أندرويد، وتظهر رسالة إن تعذّر."]},
   {v:"2027-01-22",t:"إشعار الأولياء",i:["عند «إنهاء الحصة» يصل إشعار للأولياء الذين فعّلوه في صفحتهم."]},

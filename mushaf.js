@@ -14,11 +14,35 @@ const btn=(txt,cls,fn)=>{const b=el("button",cls||"btn",txt);b.type="button";if(
 const AR=v=>String(v).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const dm=d=>d?d.split("-").reverse().join("/"):"";
 
+/* محرك تشكيل HarfBuzz: آيفون يضع حركات هذا الخط في غير مواضعها، فنرسم كل كلمة بأنفسنا من الخط نفسه دون تعديله.
+   وإن تعذّر تحميله تُكتب الكلمة نصًا كالسابق. */
+const HBU="https://cdn.jsdelivr.net/npm/harfbuzzjs@0.3.6/";
+let SHAPE=null;
+function loadShaper(){
+ const js=window.hbjs?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement("script");x.src=HBU+"hbjs.js";x.onload=ok;x.onerror=no;document.head.appendChild(x)});
+ const bin=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
+ return js.then(()=>Promise.all([bin(HBU+"hb.wasm").then(b=>WebAssembly.instantiate(b)),bin("warsh.ttf")])).then(([w,ttf])=>{
+  const hb=window.hbjs(w.instance),face=hb.createFace(hb.createBlob(ttf),0),font=hb.createFont(face),em=face.upem;
+  const v=new DataView(ttf);let asc=em,desc=-em/2;
+  for(let i=0,n=v.getUint16(4);i<n;i++){const o=12+i*16;if(v.getUint32(o)===0x68686561){const h=v.getUint32(o+8);asc=v.getInt16(h+4);desc=v.getInt16(h+6)}}
+  const paths={},done={};
+  SHAPE=t=>{if(done[t])return done[t];
+   const b=hb.createBuffer();b.addText(t);b.guessSegmentProperties();hb.shape(font,b);let x=0,h="";
+   b.json().forEach(g=>{const d=paths[g.g]!=null?paths[g.g]:(paths[g.g]=font.glyphToPath(g.g));if(d)h+='<path transform="translate('+(x+g.dx)+' '+(-g.dy)+') scale(1 -1)" d="'+d+'"/>';x+=g.ax});
+   b.destroy();return done[t]={h,w:x,em,asc,desc}}})}
+function glyphs(node,t){
+ if(!SHAPE){node.textContent=t;return node}
+ const r=SHAPE(t),v=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ v.setAttribute("viewBox","0 "+(-r.asc)+" "+r.w+" "+(r.asc-r.desc));v.setAttribute("role","img");v.setAttribute("aria-label",t);
+ v.style.cssText="width:"+r.w/r.em+"em;height:"+(r.asc-r.desc)/r.em+"em;vertical-align:"+r.desc/r.em+"em;fill:currentColor;overflow:visible;display:inline-block";
+ v.innerHTML=r.h;node.appendChild(v);return node}
+
 function load(){
  if(DATA)return Promise.resolve(DATA);
  if(!LOADING)LOADING=Promise.all([
   fetch("warsh.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
-  new FontFace("KFWarsh","url(warsh.ttf)").load().then(f=>document.fonts.add(f))
+  new FontFace("KFWarsh","url(warsh.ttf)").load().then(f=>document.fonts.add(f)),
+  loadShaper().catch(()=>{})
  ]).then(([d])=>{if(!d||!Array.isArray(d.a)||d.a.length!==114)throw 0;return DATA=d}).catch(e=>{LOADING=null;throw e});
  return LOADING}
 
@@ -65,7 +89,7 @@ function sheet(env,s,a,w,done){
  const o=el("div","mus-sh"),bx=el("div","mus-bx");o.appendChild(bx);
  const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};
  bx.appendChild(el("div","note",sname(s)+" · الآية "+a+(w<0?" · الآية كلها":"")));
- if(w>=0)bx.appendChild(el("div","mus-wd",words(s,a)[w]));
+ if(w>=0)bx.appendChild(glyphs(el("div","mus-wd"),words(s,a)[w]));
  const here=errs(env).filter(x=>x.s===s&&x.a===a&&x.w===w);
  here.forEach(x=>{const r=el("div","mus-er",(TY[x.t]||x.t)+" · "+dm(x.d)+(x.ok?" · صُحّح "+dm(x.ok):""));
   const ac=el("div","acts");
@@ -91,11 +115,11 @@ function page(env,c){
  for(let s=c.f[0];s<=c.t[0];s++){
   const from=s===c.f[0]?c.f[1]:1,to=s===c.t[0]?c.t[1]:DATA.a[s-1].length;
   pg.appendChild(el("div","mus-h","سورة "+sname(s)));
-  if(from===1&&s!==1&&s!==9)pg.appendChild(el("div","mus-bs",bs));
+  if(from===1&&s!==1&&s!==9){const b=el("div","mus-bs");bs.split(/[\s\u00a0]+/).filter(Boolean).forEach(t=>{glyphs(b,t);b.appendChild(document.createTextNode(" "))});pg.appendChild(b)};
   const block=el("div");
   for(let a=from;a<=to;a++){
-   words(s,a).forEach((t,i)=>{const mark=t==="۞",sp=el("span",mark?"mus-m":"mus-w",t);if(!mark){sp.dataset.k=s+":"+a+":"+i}block.appendChild(sp);block.appendChild(document.createTextNode(" "))});
-   const nm=el("span","mus-n",AR(a));nm.dataset.k=s+":"+a+":-1";block.appendChild(nm);block.appendChild(document.createTextNode(" "))}
+   words(s,a).forEach((t,i)=>{const mark=t==="۞",sp=glyphs(el("span",mark?"mus-m":"mus-w"),t);if(!mark){sp.dataset.k=s+":"+a+":"+i}block.appendChild(sp);block.appendChild(document.createTextNode(" "))});
+   const nm=glyphs(el("span","mus-n"),AR(a));nm.dataset.k=s+":"+a+":-1";block.appendChild(nm);block.appendChild(document.createTextNode(" "))}
   pg.appendChild(block)}
  pg.paint=()=>{const st={},old={};errs(env).forEach(x=>{const k=x.s+":"+x.a+":"+x.w;if(x.ok)old[k]=x.t;else st[k]=x.t});
   pg.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k,t=st[k];e.style.background=t?CLR[t]+"40":"";e.style.boxShadow=t||old[k]?"inset 0 -3px 0 "+CLR[t||old[k]]:""})};
@@ -179,7 +203,7 @@ function draw(root,name,env){
   if(open.length){const a=el("a","btn alt","إرسال الأخطاء لولي الأمر");a.href=waText(env,name,open);a.target="_blank";a.rel="noopener";a.style.display="block";d.appendChild(a)}
   all.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).forEach(x=>{const r=el("div","mus-er");
    const h=el("div",null,sname(x.s)+" "+x.a+(x.w<0?" (الآية كلها)":" "));
-   if(x.w>=0){const q=el("span",null,x.x);q.style.cssText="font-family:KFWarsh;font-size:22px";h.appendChild(q)}
+   if(x.w>=0){const q=glyphs(el("span"),x.x);q.style.cssText="font-family:KFWarsh;font-size:22px";h.appendChild(q)}
    h.appendChild(document.createTextNode(" — "+(TY[x.t]||x.t)+" · "+dm(x.d)+(x.ok?" · صُحّح":"")));r.appendChild(h);
    const ac=el("div","acts");ac.appendChild(btn("عرض في المصحف","btn alt",()=>show({f:[x.s,x.a],t:[x.s,x.a]})));r.appendChild(ac);d.appendChild(r)})}
  root.appendChild(d)}
