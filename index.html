@@ -531,6 +531,17 @@ body.typing .acs{padding-bottom:50vh!important;overflow-y:auto!important;align-i
 #v4.page .sgrp:not(:has([open])){display:none}
 #v4.page details[open]>summary::after{content:"›"!important}
 
+body.homeOn #v1>.date:not(#home){display:flex!important}
+/* محتوى الشاشات الكاملة في الوسط */
+#list .st.solo,#examO,#examO .exlog{display:flex;flex-direction:column}
+#list .st.solo{display:flex!important}
+#list .st.solo>*,#examO>*,#examO .exlog>*{flex-shrink:0}
+#list .st.solo::before,#list .st.solo::after,#examO::before,#examO::after,#examO .exlog::before,#examO .exlog::after{content:""!important;display:block!important;position:static!important;margin:auto 0 0;background:none!important;border:0!important;width:auto!important;height:0!important}
+#v4.page{min-height:calc(100vh - 240px);min-height:calc(100dvh - 240px);display:flex!important;flex-direction:column}
+#v4.page>.mcard{display:none}
+body:has(#v4.page:not([style*="none"])){padding-bottom:100px!important}
+#v4.page .sgrp:has([open]){margin-block:auto;flex-shrink:0}
+
 /* إصلاح: الإعدادات صفحات لا نوافذ، فلا نقفل التمرير */
 body.pop{overflow:visible!important}body.pop::before{display:none!important}
 </style>
@@ -720,7 +731,7 @@ async function notifyParents(k){if(!SB||!SB.functions)return;const el=document.c
  catch(e){const c=e&&e.context&&e.context.status;say("تعذّر إرسال الإشعار. "+(
   c===404?"(404) الدالة notify غير موجودة في Supabase.":c===401?"(401) أطفئ Verify JWT في إعدادات الدالة.":c===409?"(409) الحصة لم تصل إلى الخادم بعد.":
   c?"("+c+") خطأ داخل الدالة: تأكد من push.sql ومن القيمتين في Secrets.":"لم نصل إلى الدالة: تأكد أن اسمها notify وأنها منشورة، ومن الإنترنت."))}}
-$("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n])D[n]={abs:true,auto:1,t:Date.now()};else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"];D[n].fin=1});save();render();showSummary();notifyParents(curKey())});
+$("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n]){if(inDay(n,curKey()))D[n]={abs:true,auto:1,t:Date.now()}}else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"];if(D[n])D[n].fin=1});save();render();showSummary();notifyParents(curKey())});
 $("rost").addEventListener("toggle",()=>{ROPEN=$("rost").open});
 $("tsq").addEventListener("input",()=>{ROPEN=true;applyStep();rosterDraw()});
 $("redit").onclick=()=>{STEP="att";render();window.scrollTo({top:0})};
@@ -734,7 +745,7 @@ function qaDraw(){const box=$("qa"),D=dayData(),np=S.names.filter(n=>D[n]&&!D[n]
   b.onclick=()=>{const r=D[n];if(on){if(r&&didRec(r))return;delete D[n]}else if(!r||r.abs)D[n]={t:Date.now()};save();render()};g.appendChild(b)});
  $("qall").onclick=()=>{S.names.forEach(n=>{if(!D[n]||D[n].abs)D[n]={t:Date.now()}});save();render()};
  const qd=$("qdone");qd.style.opacity=np?"":".5";
- qd.onclick=()=>{if(!S.names.some(n=>D[n]&&!D[n].abs))return;S.names.forEach(n=>{if(!D[n])D[n]={abs:true,auto:1,t:Date.now()}});STEP="rec";ROPEN=true;save();render();window.scrollTo({top:0})}}
+ qd.onclick=()=>{if(!S.names.some(n=>D[n]&&!D[n].abs))return;S.names.forEach(n=>{if(!D[n]&&inDay(n,curKey()))D[n]={abs:true,auto:1,t:Date.now()}});STEP="rec";ROPEN=true;save();render();window.scrollTo({top:0})}}
 function applyStep(){const hol=!!S.hol[$("d").value],att=STEP==="att"&&!hol,rec=STEP==="rec"&&!hol;
  $("qa").style.display=att?"block":"none";$("radd").style.display=att?"block":"none";$("rost").style.display=rec?"":"none";$("tsq").style.display=hol?"none":"";if(att)qaDraw()}
 $("qab").onclick=()=>{const b=$("qa"),s=b.style.display==="none";b.style.display=s?"block":"none";if(s)qaDraw()};
@@ -855,7 +866,7 @@ function render(){sortNames();
 }
 function sug(){const q=nz($("q").value),sg=$("sg"),D=dayData();sg.innerHTML="";if(!q)return;
  S.names.filter(n=>{const m=nz(n);return m.startsWith(q)||m.split(" ").some(w=>w.startsWith(q))}).slice(0,10).forEach(n=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=n+(D[n]?" ✓":"");b.onclick=()=>pick(n);sg.appendChild(b)});
- if(!sg.children.length){const nm=$("q").value.replace(/\s+/g," ").trim(),b=document.createElement("button");b.type="button";b.className="chip on";b.textContent="+ إضافة «"+nm+"» كطالب جديد";b.onclick=()=>{S.names.push(nm);P(nm);save();$("names").value=S.names.join("\n");pick(nm)};sg.appendChild(b)}}
+ if(!sg.children.length){const nm=$("q").value.replace(/\s+/g," ").trim(),b=document.createElement("button");b.type="button";b.className="chip on";b.textContent="+ إضافة «"+nm+"» كطالب جديد";b.onclick=()=>{S.names.push(nm);regDay(nm,$("d").value<today()?$("d").value:today());save();$("names").value=S.names.join("\n");pick(nm)};sg.appendChild(b)}}
 function pick(n){$("tsq").value="";ROPEN=window.innerWidth>=1000;const D=dayData();if(!D[n])D[n]={};D[n].t=Date.now();EXP[curKey()+"|"+n]=1;COL[curKey()+"|"+n]=false;S.names.forEach(m=>{if(m!==n&&D[m])COL[curKey()+"|"+m]=true});save();$("q").value="";$("sg").innerHTML="";$("pk").style.display="none";render()}
 $("tas").onclick=()=>{const p=$("pk"),show=p.style.display==="none";p.style.display=show?"block":"none";if(show){$("q").value="";$("sg").innerHTML="";$("q").focus()}};
 $("q").addEventListener("input",sug);
@@ -896,7 +907,7 @@ function drawDay(rows,pi,pn,ttl,sub){
 function build(){
  const D=dayData(),rows=[],dk=$("d").value;
  if(S.hol[dk]||!S.names.some(n=>D[n]&&!D[n].abs)){$("out").style.display="block";$("imgs").innerHTML="";$("oacts").innerHTML="";$("note").textContent=S.hol[dk]?"عطلة: لا جدول.":"لم تسمّع أحدًا بعد.";return}
- S.names.forEach(n=>{const r=D[n]||{abs:true};
+ S.names.filter(n=>inDay(n,curKey())).forEach(n=>{const r=D[n]||{abs:true};
   const note=r.abs?(r.ex?"غائب بعذر":"غائب"):PAIRS.flat().filter(t=>(r.c||[]).includes(t)).concat(r.n?[r.n]:[],lateTxt(r)?[lateTxt(r)]:[],xTxt(r)).join("، ")||"حاضر";
   const w=r.abs?[]:wTxt(r),h=r.abs?[]:hTxt(r);
   rows.push([[String(rows.length+1)],[n],w,h,[note],(r.abs&&!r.ex)||/لم يحفظ|متهاون/.test(note)])});
@@ -931,7 +942,7 @@ function plist(){const v=$("v2");v.innerHTML='<div style="display:flex;gap:8px;m
  $("pq").addEventListener("input",draw);draw();waitInit();rosterInit();
  $("pa").onclick=()=>{const b=$("pnew");b.style.display=b.style.display==="none"?"block":"none";if(b.style.display==="block")$("pnn").focus()};
  $("pns").onclick=()=>{const nm=$("pnn").value.replace(/\s+/g," ").trim();if(!nm)return;if(S.names.includes(nm)){$("pne").textContent="هذا الاسم موجود بالفعل.";return}
-  S.names.push(nm);P(nm);save();$("names").value=S.names.join("\n");render();pdetail(nm)}}
+  S.names.push(nm);regDay(nm);save();$("names").value=S.names.join("\n");render();pdetail(nm)}}
 /* ملف الطالب: ملخص ظاهر، والباقي أقسام تُفتح بالضغط */
 function tidy(v){const card=v.children[1],main=[...card.children],heads=main.filter(e=>e.classList.contains("sec"));
  const after=t=>{const h=heads.find(e=>e.textContent===t),L=[];for(let e=h.nextElementSibling;e&&!e.classList.contains("sec");e=e.nextElementSibling)L.push(e);h.remove();return L};
@@ -1261,7 +1272,7 @@ $("saveNames").onclick=()=>{const nn=$("names").value.split("\n").map(s=>s.trim(
  if(nn.length===old.length)nn.forEach((x,i)=>{const o=old[i];if(x===o||old.includes(x))return;
   for(const k in S.days){const D=S.days[k];if(D[o]){D[x]=D[o];delete D[o]}}
   if(S.profiles[o]){S.profiles[x]=S.profiles[o];delete S.profiles[o]}});
- S.names=nn;save();render();$("saveNames").textContent="تم الحفظ";setTimeout(()=>$("saveNames").textContent="حفظ الأسماء",1800)};
+ S.names=nn;nn.forEach(x=>{if(!old.includes(x))regDay(x)});save();render();$("saveNames").textContent="تم الحفظ";setTimeout(()=>$("saveNames").textContent="حفظ الأسماء",1800)};
 $("bkx").onclick=async()=>{const data=JSON.stringify({v:1,names:S.names,days:S.days,profiles:S.profiles,hol:S.hol,revDays:S.revDays,absN:S.absN,wait:S.wait,cd:S.cd,vac:S.vac,vcd:S.vcd,card:S.card||null});
  if(DLC){try{await DLC.save({filename:"backup-"+today()+".json",data});S.lb=Date.now();save();bkChk();return}catch(e){if(e&&e.code==="declined")return}}
  $("stat").textContent="تعذّر التصدير على هذا الجهاز."};
@@ -1294,52 +1305,52 @@ $("cfAdd").onclick=()=>{const nm=$("cfNm").value.replace(/\s+/g," ").trim(),t=$(
 $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;save();render();cfDraw()});
 
 /* ===== نافذة «ما الجديد» ===== */
-const WHATS=[ {v:"2027-01-30",t:"إصلاح التمرير",i:["التمرير يعمل بعد فتح الإعدادات."]}, {v:"2027-01-29",t:"التصميم الجديد",i:["رأس عاجي وأزرار موحدة.","الإعدادات في مجموعات، وكل خيار في صفحة.","طالب واحد يملأ الشاشة أثناء التسميع."]}, {v:"2027-01-28",t:"الكتابة أسهل",i:["لا تكبّر الشاشة عند الكتابة.","تصعد الخانة فوق لوحة المفاتيح."]}, {v:"2027-01-27",t:"شاشة أهدأ",i:["قائمة الطلاب أبسط وأريح للعين.","حُذفت الزخرفة من خلفية الصفحات."]}, {v:"2027-01-26",t:"واجهة جديدة",i:["شاشة رئيسية: ملخص الحصة الفارطة وما يجب الاهتمام به وزر بدء الحصة.","شريط سفلي عائم.","أيقونات بدل الإيموجي."]},
-  {v:"2027-01-25",t:"زخرفة الزليج وبطاقة التسميع",i:["زخرفة زليج جديدة بدل النجمة.","حُذف زر × من بطاقة التسميع.","إصلاح مواضع التشكيل في المصحف على الآيفون."]},
-  {v:"2027-01-24",t:"سبب فشل الإشعار",i:["إن تعذّر إرسال الإشعار تظهر الآن علة ذلك."]},
-  {v:"2027-01-23",t:"صور الطلاب",i:["تحميل الصورة أقوى على أندرويد، وتظهر رسالة إن تعذّر."]},
-  {v:"2027-01-22",t:"إشعار الأولياء",i:["عند «إنهاء الحصة» يصل إشعار للأولياء الذين فعّلوه في صفحتهم."]},
-  {v:"2027-01-21",t:"ملف طالب أبسط",i:["أعلى الملف ملخص قصير، والباقي أقسام تُفتح بالضغط. لم يُحذف شيء."]},
-  {v:"2027-01-20",t:"تثبيت أسهل لولي الأمر",i:["زر واضح في صفحة الولي بخطوات مرقمة، للآيفون والأندرويد."]},
-  {v:"2027-01-19",t:"غياب الولي بعد إنهاء الحصة",i:["لا يرى ولي الأمر «غائب» حتى تضغط «إنهاء الحصة».","إن لم تُنهِ الحصة يظهر الغياب في اليوم التالي."]},
-  {v:"2027-01-18",t:"إصلاح العمل بعدة هواتف",i:["لا ترجع أرقام الهواتف القديمة بعد تغييرها.","زر «تم» عند معلم لا يمحو حضور الطلاب الذين سجلهم معلم آخر.","إذا تعذّر الاتصال عند الفتح، يعيد التطبيق المحاولة وحده."]},
- {v:"2027-01-17",t:"أعلى أكثر ترتيبًا",i:["ترويسة وشريط تقدم أصغر، دون تكرار «اكتمل التسميع»."]},
- {v:"2027-01-16",t:"أزرار الورد في الأعلى",i:["عند فتح تبويب الورد يأخذ «أتم الورد / لم يتم» مكان «حفظ / لم يحفظ»."]},
- {v:"2027-01-15",t:"الحضور بالبطاقة",i:["في ملف الطالب ← «بطاقة الحضور»: ربط البطاقة ومفتاح جهاز الباب.","يظهر الحضور وحده خلال ثوانٍ والتطبيق مفتوح."]},
- {v:"2027-01-14",t:"الإعدادات في نوافذ منبثقة",i:["كل قسم يفتح في وسط الشاشة، ويُغلق بـ ✕ أو بلمس الخلفية أو زر الرجوع."]},
- {v:"2027-01-13",t:"زر الرجوع في الهاتف",i:["يغلق بطاقة التسميع والمصحف والاختبار بدل الخروج من التطبيق."]},
- {v:"2027-01-12",t:"البطاقة منبثقة",i:["بطاقة التسميع تظهر فوق القائمة وخلفها مبلور."]},
- {v:"2027-01-11",t:"بطاقة تسميع أبسط",i:["المحفوظ والورد والتحضير في تبويبات، يظهر واحد منها.","السابق واطلاع الولي في سطر واحد."]},
- {v:"2027-01-10",t:"هل اطّلع ولي الأمر؟",i:["أعلى بطاقة التسميع: هل فتح الولي نتيجة الحصة السابقة أم لا."]},
- {v:"2027-01-09",t:"المحفوظ يُملأ تلقائيًا",i:["خانة المحفوظ تأتي مملوءة بمحفوظ المرة السابقة.","تُحفظ عندما تلمس التقدير أو «تم» أو «إرسال» أو تعدّلها. «رجوع» لا يحفظها."]},
- {v:"2027-01-08",t:"ترتيب الأسماء ومحفوظ السابق",i:["أسماء الطلاب مرتبة أبجديًا.","بطاقة التسميع تعرض دائمًا محفوظ المرة السابقة."]},
- {v:"2027-01-07",t:"المقطع يُسجَّل من المصحف",i:["عند فتح المصحف في الورد أو المحفوظ يُسجَّل مقطعه تلقائيًا وتختفي الخانة.","بدون فتح المصحف تكتب في الخانة كالعادة."]},
- {v:"2027-01-06",t:"المصحف داخل الورد والمحفوظ",i:["في بطاقة التسميع: زر «إظهار المصحف» داخل الورد وداخل المحفوظ، ولكل منهما مقطعه."]},
- {v:"2027-01-05",t:"خصم الاختبار",i:["لكل سؤال نقطة: الشك يخصم 0.25 والخطأ 0.5، ويشمل كل الاختبارات."]},
- {v:"2027-01-04",t:"تصحيح نقطة الاختبار",i:["كل الاختبارات، والقديمة أيضًا، تُحسب: الحفظ × 0.6 + الأحكام × 0.4."]},
- {v:"2027-01-03",t:"سجل الاختبارات",i:["أعلى شاشة الاختبار: كل الاختبارات المحفوظة، مع البحث وإعادة الإرسال والحذف.","زر «حفظ دون إرسال»."]},
- {v:"2027-01-02",t:"حساب الحفظ حسب عدد الأسئلة",i:["لكل سؤال نقطة: الشك يخصم نصفها والخطأ كلها.","الحفظ = مجموع النقاط × 10 ÷ عدد الأسئلة."]},
- {v:"2027-01-01",t:"الاختبار من 10",i:["الحفظ والأحكام والنهائية من 10.","أنت تختار عدد الأسئلة (من 1 إلى 20)."]},
- {v:"2026-12-31",t:"حساب نقطة الاختبار",i:["النقطة النهائية = الحفظ × 0.6 + الأحكام × 0.4، وكلها من 20."]},
- {v:"2026-12-30",t:"PDF مختصر ومفصل",i:["مواضع الاختبار من المصحف مع تسجيل الأخطاء.","المفصل فيه ما قرأه الطالب وأخطاؤه ملوّنة."]},
- {v:"2026-12-29",t:"اختبار الطالب",i:["من الإعدادات ← «اختبار طالب»: 5 أو 7 أسئلة، الشك نصف نقطة والخطأ نقطة.","العلامة من 20 (حفظ 10 وأحكام 10) وتُرسل PDF."]},
- {v:"2026-12-28",t:"نسيت كلمة المرور",i:["في شاشة الدخول: اكتب بريدك ثم المس «نسيت كلمة المرور؟»."]},
- {v:"2026-12-27",t:"تطبيق ولي الأمر",i:["صفحة أكبر وأوضح، ويمكن للولي تثبيتها على أندرويد من Chrome."]},
- {v:"2026-12-26",t:"صفحة ولي الأمر",i:["في ملف الطالب ← «ولي الأمر»: أنشئ رقم الطالب وأرسله بالواتساب.","يرى الولي حضور ابنه وإحصاءاته وأخطاءه والمطلوب تحضيره فقط."]},
- {v:"2026-12-25",t:"المصحف داخل بطاقة التسميع",i:["تفتح بطاقة الطالب وحدها وفيها مقطعه من المصحف.","المس موضع الخطأ واختر: إعراب (أحمر) أو أحكام (أزرق) أو تردد (برتقالي).","زر «تغيير المقطع» فوق المصحف."]},
- {v:"2026-12-24",t:"المصحف التفاعلي (ورش)",i:["في ملف الطالب ← «المحفوظ (المصحف)»: حدّد من سورة وآية إلى سورة وآية، ثم «عرض المقطع».","المس الكلمة أو رقم الآية لتسجيل الخطأ، وتبقى الأخطاء في سجل الطالب.","يمكنك إرسال الأخطاء لولي الأمر بالواتساب."]},
- {v:"2026-12-23",t:"ملف الطالب",i:["في ملف كل طالب وفي PDF الملف: عدد مرات «حفظ» وعدد مرات «لم يحفظ»."]},
- {v:"2026-12-22",t:"حقول البطاقة",i:["من الإعدادات ← حقول البطاقة: أظهر الورد والمحفوظ أو أخفِهما، وغيّر اسميهما ورتّبهما.","حقل جديد «مقدار التحضير»، ويمكنك إضافة حقول بنفسك (نص، رقم، خيارات، سورة وآيات) أو حذفها نهائيًا.","الحقول تظهر في البطاقة ورسالة ولي الأمر والجدول وتقرير اليوم."]},
- {v:"2026-12-21",t:"البحث",i:["خانة «ابحث عن طالب» في صفحة التسميع، في خطوة الحضور وخطوة التسميع."]},
- {v:"2026-12-20",t:"تسميع أبسط",i:["ثلاث خطوات: الحضور ثم التسميع ثم الإنهاء. من لم تحدده في الحضور يُعدّ غائبًا.","في «إنهاء الحصة» يظهر الغائبون مع زر إرسال وزر «بعذر» يلغي الإرسال.","بعد «تم» تعود القائمة لتختار الطالب التالي بنفسك، ولمن سمّع بطاقة صغيرة فيها إرسال وتعديل.","بطاقة أصغر تتسع في الشاشة، وما لا تحتاجه دائمًا داخل «المزيد».","زر «تقرير» في سجل الأيام يعطيك PDF لنتائج ذلك اليوم.","شريط سفلي بأيقونات وصفحة «الإعدادات»، وخط IBM Plex Sans Arabic بأحجام أصغر."]}
+const WHATS=[ {v:"2026-12-30.04",t:"الطالب الجديد وتحسينات",i:["يُسجَّل تاريخ انضمام الطالب الجديد، ولا يُحسب غائبًا قبله.","زر إضافة حصة ثانية عاد إلى أول الإعدادات.","التاريخ فوق ملخص الحصة في الرئيسية.","محتوى الشاشات الكاملة صار في الوسط."]}, {v:"2026-12-30.03",t:"إصلاح التمرير",i:["التمرير يعمل بعد فتح الإعدادات."]}, {v:"2026-12-30.02",t:"التصميم الجديد",i:["رأس عاجي وأزرار موحدة.","الإعدادات في مجموعات، وكل خيار في صفحة.","طالب واحد يملأ الشاشة أثناء التسميع."]}, {v:"2026-12-30.01",t:"الكتابة أسهل",i:["لا تكبّر الشاشة عند الكتابة.","تصعد الخانة فوق لوحة المفاتيح."]}, {v:"2026-12-29.04",t:"شاشة أهدأ",i:["قائمة الطلاب أبسط وأريح للعين.","حُذفت الزخرفة من خلفية الصفحات."]}, {v:"2026-12-29.03",t:"واجهة جديدة",i:["شاشة رئيسية: ملخص الحصة الفارطة وما يجب الاهتمام به وزر بدء الحصة.","شريط سفلي عائم.","أيقونات بدل الإيموجي."]},
+  {v:"2026-12-29.02",t:"زخرفة الزليج وبطاقة التسميع",i:["زخرفة زليج جديدة بدل النجمة.","حُذف زر × من بطاقة التسميع.","إصلاح مواضع التشكيل في المصحف على الآيفون."]},
+  {v:"2026-12-29.01",t:"سبب فشل الإشعار",i:["إن تعذّر إرسال الإشعار تظهر الآن علة ذلك."]},
+  {v:"2026-12-28.04",t:"صور الطلاب",i:["تحميل الصورة أقوى على أندرويد، وتظهر رسالة إن تعذّر."]},
+  {v:"2026-12-28.03",t:"إشعار الأولياء",i:["عند «إنهاء الحصة» يصل إشعار للأولياء الذين فعّلوه في صفحتهم."]},
+  {v:"2026-12-28.02",t:"ملف طالب أبسط",i:["أعلى الملف ملخص قصير، والباقي أقسام تُفتح بالضغط. لم يُحذف شيء."]},
+  {v:"2026-12-28.01",t:"تثبيت أسهل لولي الأمر",i:["زر واضح في صفحة الولي بخطوات مرقمة، للآيفون والأندرويد."]},
+  {v:"2026-12-27.04",t:"غياب الولي بعد إنهاء الحصة",i:["لا يرى ولي الأمر «غائب» حتى تضغط «إنهاء الحصة».","إن لم تُنهِ الحصة يظهر الغياب في اليوم التالي."]},
+  {v:"2026-12-27.03",t:"إصلاح العمل بعدة هواتف",i:["لا ترجع أرقام الهواتف القديمة بعد تغييرها.","زر «تم» عند معلم لا يمحو حضور الطلاب الذين سجلهم معلم آخر.","إذا تعذّر الاتصال عند الفتح، يعيد التطبيق المحاولة وحده."]},
+ {v:"2026-12-27.02",t:"أعلى أكثر ترتيبًا",i:["ترويسة وشريط تقدم أصغر، دون تكرار «اكتمل التسميع»."]},
+ {v:"2026-12-27.01",t:"أزرار الورد في الأعلى",i:["عند فتح تبويب الورد يأخذ «أتم الورد / لم يتم» مكان «حفظ / لم يحفظ»."]},
+ {v:"2026-12-26.04",t:"الحضور بالبطاقة",i:["في ملف الطالب ← «بطاقة الحضور»: ربط البطاقة ومفتاح جهاز الباب.","يظهر الحضور وحده خلال ثوانٍ والتطبيق مفتوح."]},
+ {v:"2026-12-26.03",t:"الإعدادات في نوافذ منبثقة",i:["كل قسم يفتح في وسط الشاشة، ويُغلق بـ ✕ أو بلمس الخلفية أو زر الرجوع."]},
+ {v:"2026-12-26.02",t:"زر الرجوع في الهاتف",i:["يغلق بطاقة التسميع والمصحف والاختبار بدل الخروج من التطبيق."]},
+ {v:"2026-12-26.01",t:"البطاقة منبثقة",i:["بطاقة التسميع تظهر فوق القائمة وخلفها مبلور."]},
+ {v:"2026-12-25.03",t:"بطاقة تسميع أبسط",i:["المحفوظ والورد والتحضير في تبويبات، يظهر واحد منها.","السابق واطلاع الولي في سطر واحد."]},
+ {v:"2026-12-25.02",t:"هل اطّلع ولي الأمر؟",i:["أعلى بطاقة التسميع: هل فتح الولي نتيجة الحصة السابقة أم لا."]},
+ {v:"2026-12-25.01",t:"المحفوظ يُملأ تلقائيًا",i:["خانة المحفوظ تأتي مملوءة بمحفوظ المرة السابقة.","تُحفظ عندما تلمس التقدير أو «تم» أو «إرسال» أو تعدّلها. «رجوع» لا يحفظها."]},
+ {v:"2026-12-24.04",t:"ترتيب الأسماء ومحفوظ السابق",i:["أسماء الطلاب مرتبة أبجديًا.","بطاقة التسميع تعرض دائمًا محفوظ المرة السابقة."]},
+ {v:"2026-12-24.03",t:"المقطع يُسجَّل من المصحف",i:["عند فتح المصحف في الورد أو المحفوظ يُسجَّل مقطعه تلقائيًا وتختفي الخانة.","بدون فتح المصحف تكتب في الخانة كالعادة."]},
+ {v:"2026-12-24.02",t:"المصحف داخل الورد والمحفوظ",i:["في بطاقة التسميع: زر «إظهار المصحف» داخل الورد وداخل المحفوظ، ولكل منهما مقطعه."]},
+ {v:"2026-12-24.01",t:"خصم الاختبار",i:["لكل سؤال نقطة: الشك يخصم 0.25 والخطأ 0.5، ويشمل كل الاختبارات."]},
+ {v:"2026-12-23.04",t:"تصحيح نقطة الاختبار",i:["كل الاختبارات، والقديمة أيضًا، تُحسب: الحفظ × 0.6 + الأحكام × 0.4."]},
+ {v:"2026-12-23.03",t:"سجل الاختبارات",i:["أعلى شاشة الاختبار: كل الاختبارات المحفوظة، مع البحث وإعادة الإرسال والحذف.","زر «حفظ دون إرسال»."]},
+ {v:"2026-12-23.02",t:"حساب الحفظ حسب عدد الأسئلة",i:["لكل سؤال نقطة: الشك يخصم نصفها والخطأ كلها.","الحفظ = مجموع النقاط × 10 ÷ عدد الأسئلة."]},
+ {v:"2026-12-23.01",t:"الاختبار من 10",i:["الحفظ والأحكام والنهائية من 10.","أنت تختار عدد الأسئلة (من 1 إلى 20)."]},
+ {v:"2026-12-22.04",t:"حساب نقطة الاختبار",i:["النقطة النهائية = الحفظ × 0.6 + الأحكام × 0.4، وكلها من 20."]},
+ {v:"2026-12-22.03",t:"PDF مختصر ومفصل",i:["مواضع الاختبار من المصحف مع تسجيل الأخطاء.","المفصل فيه ما قرأه الطالب وأخطاؤه ملوّنة."]},
+ {v:"2026-12-22.02",t:"اختبار الطالب",i:["من الإعدادات ← «اختبار طالب»: 5 أو 7 أسئلة، الشك نصف نقطة والخطأ نقطة.","العلامة من 20 (حفظ 10 وأحكام 10) وتُرسل PDF."]},
+ {v:"2026-12-22.01",t:"نسيت كلمة المرور",i:["في شاشة الدخول: اكتب بريدك ثم المس «نسيت كلمة المرور؟»."]},
+ {v:"2026-12-21.04",t:"تطبيق ولي الأمر",i:["صفحة أكبر وأوضح، ويمكن للولي تثبيتها على أندرويد من Chrome."]},
+ {v:"2026-12-21.03",t:"صفحة ولي الأمر",i:["في ملف الطالب ← «ولي الأمر»: أنشئ رقم الطالب وأرسله بالواتساب.","يرى الولي حضور ابنه وإحصاءاته وأخطاءه والمطلوب تحضيره فقط."]},
+ {v:"2026-12-21.02",t:"المصحف داخل بطاقة التسميع",i:["تفتح بطاقة الطالب وحدها وفيها مقطعه من المصحف.","المس موضع الخطأ واختر: إعراب (أحمر) أو أحكام (أزرق) أو تردد (برتقالي).","زر «تغيير المقطع» فوق المصحف."]},
+ {v:"2026-12-21.01",t:"المصحف التفاعلي (ورش)",i:["في ملف الطالب ← «المحفوظ (المصحف)»: حدّد من سورة وآية إلى سورة وآية، ثم «عرض المقطع».","المس الكلمة أو رقم الآية لتسجيل الخطأ، وتبقى الأخطاء في سجل الطالب.","يمكنك إرسال الأخطاء لولي الأمر بالواتساب."]},
+ {v:"2026-12-20.04",t:"ملف الطالب",i:["في ملف كل طالب وفي PDF الملف: عدد مرات «حفظ» وعدد مرات «لم يحفظ»."]},
+ {v:"2026-12-20.03",t:"حقول البطاقة",i:["من الإعدادات ← حقول البطاقة: أظهر الورد والمحفوظ أو أخفِهما، وغيّر اسميهما ورتّبهما.","حقل جديد «مقدار التحضير»، ويمكنك إضافة حقول بنفسك (نص، رقم، خيارات، سورة وآيات) أو حذفها نهائيًا.","الحقول تظهر في البطاقة ورسالة ولي الأمر والجدول وتقرير اليوم."]},
+ {v:"2026-12-20.02",t:"البحث",i:["خانة «ابحث عن طالب» في صفحة التسميع، في خطوة الحضور وخطوة التسميع."]},
+ {v:"2026-12-20.01",t:"تسميع أبسط",i:["ثلاث خطوات: الحضور ثم التسميع ثم الإنهاء. من لم تحدده في الحضور يُعدّ غائبًا.","في «إنهاء الحصة» يظهر الغائبون مع زر إرسال وزر «بعذر» يلغي الإرسال.","بعد «تم» تعود القائمة لتختار الطالب التالي بنفسك، ولمن سمّع بطاقة صغيرة فيها إرسال وتعديل.","بطاقة أصغر تتسع في الشاشة، وما لا تحتاجه دائمًا داخل «المزيد».","زر «تقرير» في سجل الأيام يعطيك PDF لنتائج ذلك اليوم.","شريط سفلي بأيقونات وصفحة «الإعدادات»، وخط IBM Plex Sans Arabic بأحجام أصغر."]}
 ];
-function showNew(all){let seen="";try{seen=localStorage.getItem("hq_seen")||""}catch(e){}
+function showNew(all){let seen="";try{seen=localStorage.getItem("hq_wn")||(localStorage.getItem("hq_seen")?"2026-12-30.03":"")}catch(e){}
  const L=all===true?WHATS:WHATS.filter(w=>w.v>seen);if(!L.length||$("newo")||$("blk"))return;
  const o=document.createElement("div");o.className="acs";o.id="newo";const p=document.createElement("div");p.className="acp wn";
  const h=document.createElement("div");h.className="sec";h.style.margin="0 0 8px";h.textContent="ما الجديد";p.appendChild(h);
  L.forEach(w=>{const t=document.createElement("div");t.className="wnt";t.textContent=w.t;p.appendChild(t);const u=document.createElement("ul");w.i.forEach(x=>{const li=document.createElement("li");li.textContent=x;u.appendChild(li)});p.appendChild(u)});
  const b=document.createElement("button");b.type="button";b.className="btn";b.style.cssText="width:100%;margin-top:10px";b.textContent="حسنًا";p.appendChild(b);o.appendChild(p);document.body.appendChild(o);
- const close=()=>{try{localStorage.setItem("hq_seen",WHATS[0].v)}catch(e){}o.remove()};b.onclick=close;o.addEventListener("click",e=>{if(e.target===o)close()})}
+ const close=()=>{try{localStorage.setItem("hq_wn",WHATS[0].v)}catch(e){}o.remove()};b.onclick=close;o.addEventListener("click",e=>{if(e.target===o)close()})}
 /* ===== اختبار طالب ===== */
 function examScore(Q,a,v){if(v===2)a=a/2;const sh=Q.reduce((t,q)=>t+q.s,0),kh=Q.reduce((t,q)=>t+q.k,0),sum=Q.reduce((t,q)=>t+Math.max(0,1-q.s*0.25-q.k*0.5),0),x=sum*10/Q.length;return {sum,M:10,sh,kh,h:Math.round(x*100)/100,a,t:Math.round((x*0.6+a*0.4)*100)/100}}
 function examCanvas(n,x){const r=examScore(x.q,x.a,x.v),cv=document.createElement("canvas");cv.width=1240;cv.height=1754;const g=cv.getContext("2d");
@@ -1488,6 +1499,8 @@ function st(n,f,t){const jd=(S.profiles[n]&&S.profiles[n].jd)||"";let T=0,Q=0,X=
  sess(f,t).forEach(k=>{if(jd&&k<jd)return;const e=S.days[k][n];if(e&&!e.abs){Q++;T++}else if(e&&e.ex)X++;else T++});
  return {T,P:Q,A:T-Q,X,pp:T?Math.round(Q*100/T):null}}
 function stats(n){return st(n)}
+function regDay(n,day){const p=P(n);if(!p.jd&&!Object.keys(S.days).some(k=>S.days[k][n]))p.jd=day||today()}
+function inDay(n,k){const jd=(S.profiles[n]||{}).jd,r=(S.days[k]||{})[n];return !jd||k.slice(0,10)>=jd||!!(r&&!r.abs)}
 const QS=[[1,1],[2,26],[2,44],[2,60],[2,75],[2,92],[2,106],[2,124],[2,142],[2,158],[2,177],[2,189],[2,203],[2,219],[2,233],[2,243],[2,253],[2,263],[2,272],[2,283],[3,15],[3,33],[3,52],[3,75],[3,93],[3,113],[3,133],[3,153],[3,171],[3,186],[4,1],[4,12],[4,24],[4,36],[4,58],[4,74],[4,88],[4,100],[4,114],[4,135],[4,148],[4,163],[5,1],[5,12],[5,27],[5,41],[5,51],[5,67],[5,82],[5,97],[5,109],[6,13],[6,36],[6,59],[6,74],[6,95],[6,111],[6,127],[6,141],[6,151],[7,1],[7,31],[7,47],[7,65],[7,88],[7,117],[7,142],[7,156],[7,171],[7,189],[8,1],[8,22],[8,41],[8,61],[9,1],[9,19],[9,34],[9,46],[9,60],[9,75],[9,93],[9,111],[9,122],[10,11],[10,26],[10,53],[10,71],[10,90],[11,6],[11,24],[11,41],[11,61],[11,84],[11,108],[12,7],[12,30],[12,53],[12,77],[12,101],[13,5],[13,19],[13,35],[14,10],[14,28],[15,1],[15,49],[16,1],[16,30],[16,51],[16,75],[16,90],[16,111],[17,1],[17,23],[17,50],[17,70],[17,99],[18,17],[18,32],[18,51],[18,75],[18,99],[19,22],[19,59],[20,1],[20,55],[20,83],[20,111],[21,1],[21,29],[21,51],[21,83],[22,1],[22,19],[22,38],[22,60],[23,1],[23,36],[23,75],[24,1],[24,21],[24,35],[24,53],[25,1],[25,21],[25,53],[26,1],[26,52],[26,111],[26,181],[27,1],[27,27],[27,56],[27,82],[28,12],[28,29],[28,51],[28,76],[29,1],[29,26],[29,46],[30,1],[30,31],[30,54],[31,22],[32,11],[33,1],[33,18],[33,31],[33,51],[33,60],[34,10],[34,24],[34,46],[35,15],[35,41],[36,28],[36,60],[37,22],[37,83],[37,145],[38,21],[38,52],[39,8],[39,32],[39,53],[40,1],[40,21],[40,41],[40,66],[41,9],[41,25],[41,47],[42,13],[42,27],[42,51],[43,24],[43,57],[44,17],[45,12],[46,1],[46,21],[47,10],[47,33],[48,18],[49,1],[49,14],[50,27],[51,31],[52,24],[53,26],[54,9],[55,1],[56,1],[56,75],[57,16],[58,1],[58,14],[59,11],[60,7],[62,1],[63,4],[65,1],[66,1],[67,1],[68,1],[69,1],[70,19],[72,1],[73,20],[75,1],[76,19],[78,1],[80,1],[82,1],[84,1],[87,1],[90,1],[94,1],[100,9]];
 const CUM=[0];SU.forEach(s=>CUM.push(CUM[CUM.length-1]+s[1]));
 const QST=QS.map(x=>CUM[x[0]-1]+x[1]).concat([6237]);
@@ -1703,7 +1716,7 @@ let dlN=40;
 async function dayPdf(k,btn,note){const D=S.days[k]||{},bk=bd(k),rows=[];let pr=0,rc=0,ab=0,ex=0;
  if(!S.names.some(n=>D[n]&&!D[n].abs)){const o=note.textContent;note.textContent="لا توجد نتائج تسميع في هذا اليوم.";setTimeout(()=>note.textContent=o,2500);return}
  const t0=btn.textContent;btn.disabled=true;btn.textContent="جارٍ التجهيز…";
- try{S.names.forEach(n=>{const r=D[n]||{abs:true};
+ try{S.names.filter(n=>inDay(n,k)).forEach(n=>{const r=D[n]||{abs:true};
   const nt=r.abs?(r.ex?"غائب بعذر":"غائب"):PAIRS.flat().filter(t=>(r.c||[]).includes(t)).concat(r.n?[r.n]:[],lateTxt(r)?[lateTxt(r)]:[],xTxt(r)).join("، ")||"حاضر";
   if(r.abs){r.ex?ex++:ab++}else{pr++;if(didRec(r))rc++}
   rows.push([[String(rows.length+1)],[n],r.abs?[]:wTxt(r),r.abs?[]:hTxt(r),[nt],(r.abs&&!r.ex)||/لم يحفظ|متهاون/.test(nt)])});
@@ -1718,8 +1731,8 @@ function dayLog(){const L=$("dlist");if(!L)return;L.innerHTML="";
  const miss=new Set(missDays()),ks=Array.from(new Set(Object.keys(S.days).filter(k=>Object.keys(S.days[k]).length).concat(Object.keys(S.hol),[...miss]))).sort().reverse();
  if(!ks.length){L.innerHTML='<p class="note">لا أيام مسجلة.</p>';return}
  ks.slice(0,dlN).forEach(k=>{const D=S.days[k]||{},hol=!!S.hol[bd(k)];let pr=0,ab=0,ex=0;
-  S.names.forEach(n=>{const e=D[n];if(e&&e.abs){if(e.ex)ex++;else ab++}else if(e)pr++});
-  const rest=S.names.length-pr-ab-ex,cls=!hol&&pr>0;
+  S.names.filter(n=>inDay(n,k)).forEach(n=>{const e=D[n];if(e&&e.abs){if(e.ex)ex++;else ab++}else if(e)pr++});
+  const rest=S.names.filter(n=>inDay(n,k)).length-pr-ab-ex,cls=!hol&&pr>0;
   const d=document.createElement("div");d.className="it";d.style.flexWrap="wrap";
   d.innerHTML='<span><b class="dd"></b><br><span class="note ds"></span></span><span style="display:flex;gap:6px"><button class="btn alt" type="button" data-a="open">فتح</button><button class="btn alt" type="button" data-a="rep">تقرير</button><button class="btn alt" type="button" data-a="del" style="color:var(--warn)">حذف</button></span>';
   d.querySelector(".dd").textContent=label(k)+(k===curKey()?" (المعروض الآن)":"");
@@ -1840,8 +1853,8 @@ function rosterInit(){const b=$("pst"),box=$("pstv");let hide=false,cv=null;
 
 let AM=false;
 function absMsg(){const D=dayData(),k=$("d").value,ab=[],ex=[];
- S.names.forEach(n=>{const e=D[n];if(e&&e.abs&&e.ex)ex.push(n);else if(!e||e.abs)ab.push(n)});
- const N=S.names.length,L=["السلام عليكم ورحمة الله وبركاته","حصة يوم "+label(k)+sesTag()+":","الحاضرون: "+(N-ab.length-ex.length)+" من "+N];
+ const all=S.names.filter(n=>inDay(n,curKey()));all.forEach(n=>{const e=D[n];if(e&&e.abs&&e.ex)ex.push(n);else if(!e||e.abs)ab.push(n)});
+ const N=all.length,L=["السلام عليكم ورحمة الله وبركاته","حصة يوم "+label(k)+sesTag()+":","الحاضرون: "+(N-ab.length-ex.length)+" من "+N];
  if(ab.length){L.push("","الغائبون ("+ab.length+"):");ab.forEach((n,i)=>L.push((i+1)+". "+n))}else L.push("","لا غياب اليوم، والحمد لله.");
  if(ex.length)L.push("","غائبون بعذر ("+ex.length+"): "+ex.join("، "));
  L.push("","جزاكم الله خيرًا");return L.join("\n")}
@@ -1874,17 +1887,18 @@ init();
 <script>
 /* الشاشة الرئيسية: عرض فقط، لا تغيّر أي بيانات */
 (function(){let started="";
-const box=document.createElement("div");box.id="home";$("v1").prepend(box);
+const box=document.createElement("div");box.id="home";$("v1").prepend(box);const mark=document.createComment("date");document.querySelector(".date").before(mark);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function draw(){const k=curKey(),D=S.days[k]||{},n=new Date(),today=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
  const on=started!==k&&$("d").value===today&&!S.hol[today]&&S.names.length&&!S.names.some(x=>D[x]);
- document.body.classList.toggle("homeOn",!!on);box.innerHTML="";if(!on)return;
+ document.body.classList.toggle("homeOn",!!on);box.innerHTML="";
+ const dt=document.querySelector(".date");if(on)$("v1").insertBefore(dt,box);else if(dt.parentNode===$("v1")&&mark.parentNode)mark.after(dt);if(!on)return;
  const keys=Object.keys(S.days).filter(x=>x<k&&S.names.some(m=>S.days[x][m])).sort().reverse(),L=keys[0];
  if(L){const R=S.days[L],p=S.names.filter(m=>R[m]&&!R[m].abs),ab=S.names.filter(m=>R[m]&&R[m].abs);
   box.append(el("h3","","ملخص الحصة الفارطة — "+label(L)));const q=el("div","hsq");
   [[p.filter(m=>didRec(R[m])).length,"سمّعوا"],[ab.length,"غائب"],[p.filter(m=>isNM(R[m])).length,"لم يحفظ"]].forEach(([v,t])=>{const d=el("div");d.append(el("b","",v),t);q.append(d)});box.append(q);
   box.append(el("h3","","ما يجب أن تهتم به"));const care=[];
-  S.names.forEach(m=>{let c=0;for(const x of keys){const r=S.days[x][m];if(r&&r.abs)c++;else if(r)break}if(c>1)care.push([m,"غاب "+c+" حصص متتالية"]);else if(R[m]&&isNM(R[m]))care.push([m,"لم يحفظ في الحصة الفارطة"])});
+  S.names.forEach(m=>{let c=0;for(const x of keys){const r=S.days[x][m];if(!inDay(m,x))break;if(r&&r.abs)c++;else if(r)break}if(c>1)care.push([m,"غاب "+c+" حصص متتالية"]);else if(R[m]&&isNM(R[m]))care.push([m,"لم يحفظ في الحصة الفارطة"])});
   (care.length?care.slice(0,6):[["لا شيء يستدعي الانتباه",""]]).forEach(([a,b])=>{const r=el("div","hrow",a);r.append(el("small","",b));box.append(r)})}
  else box.append(el("div","hrow","لا توجد حصة سابقة بعد."));
  const go=el("button","btn","ابدأ الحصة");go.id="hgo";go.type="button";go.onclick=()=>{started=k;draw()};box.append(go)}
@@ -1905,7 +1919,7 @@ function group(t,list){list=list.filter(Boolean);if(!list.length)return;const h=
 const old=[...v.children].filter(e=>!e.classList.contains("pgt"));
 group("الحلقة",[det("setupBtn"),det("saveNames"),$("cdd")]);
 group("بطاقة التسميع",[$("cfd")]);
-group("حصة اليوم",[$("examBtn"),$("two"),$("twoN"),$("dlg")]);
+group("حصة اليوم",[$("examBtn"),$("dlg")]);
 group("التطبيق",[det("bkx"),$("newBtn")]);
 old.forEach(e=>{if(!e.querySelector("button,input,select,details")&&!e.textContent.trim())e.remove()});
 /* مغادرة الإعدادات تغلق الصفحة المفتوحة */
