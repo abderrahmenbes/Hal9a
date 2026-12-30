@@ -538,6 +538,7 @@ body.solo::before,body.pop::before{height:auto!important;z-index:59!important}
 body:has(#examO){overflow:hidden}
 body:has(#examO)::after{content:"";position:fixed;inset:0;z-index:7999;background:rgba(20,30,25,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #setupO{background:rgba(20,30,25,.45)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body.ended #pbar,body.ended #tsq,body.ended #rost,body.ended #left,body.ended #list{display:none!important}
 </style>
 </head>
 <body>
@@ -550,6 +551,8 @@ body:has(#examO)::after{content:"";position:fixed;inset:0;z-index:7999;backgroun
 <div class="date"><label for="d">التاريخ</label><input type="date" id="d" aria-label="التاريخ"><button class="btn alt" id="hol" type="button" style="white-space:nowrap">عطلة</button></div>
 <div id="pbar" class="pbar" style="display:none"><div class="pb1"><div class="pbt" id="pbt"></div><button class="btn alt" id="endb" type="button" style="display:none">إنهاء الحصة</button></div><div class="pbs" id="pbs"></div><div class="pbm" id="pbm"></div></div>
 <div class="pane1">
+<div id="done" class="qa" style="display:none"></div>
+<button class="add" id="dback" type="button" style="display:none;width:100%;margin:0 0 10px">تم التعديل · عرض المختصر</button>
 <div class="tabs" id="sesBar" style="display:none;grid-template-columns:1fr 1fr;margin:0 0 10px"><button id="sMo" type="button" class="tab on">الفترة الصباحية</button><button id="sEv" type="button" class="tab">الفترة المسائية</button></div>
 <input type="text" id="tsq" placeholder="ابحث عن طالب" autocomplete="off" aria-label="ابحث عن طالب" style="margin-bottom:10px">
 <details class="rost" id="rost" open><summary><span class="rt1"><b>التسميع</b><small id="rsm"></small></span></summary><div class="rb"><div id="rgrid" class="rgrid"></div><button class="add" id="redit" type="button" style="width:100%;margin-top:10px">تعديل الحضور</button></div></details>
@@ -655,7 +658,7 @@ DLC={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([d
 const nz=s=>s.replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
 function wl(r){if(!r.w)r.w=r.ws?[{s:r.ws,a:r.wa||"",b:r.wb||""}]:[{s:"",a:"",b:""}];return r.w}
 function filled(r){return r&&(r.abs||(r.c&&r.c.length)||r.n||r.hs||r.wd||(r.hx||[]).some(o=>o.s)||(r.hu&&r.hu.z)||(r.wh&&r.wh.a)||wl(r).some(o=>o.s))}
-let EXP={},COL={},ROPEN=true,RF="pend",STEP="att",STEPKEY=null;
+let EXP={},COL={},ROPEN=true,RF="pend",STEP="att",STEPKEY=null,EDITEND={};
 let CDO={p:true,o:false,l:false};
 function didRec(r){return !!(r&&(r.hs||r.wd||(r.hx||[]).some(o=>o.s)||(r.hu&&r.hu.z)||(r.wh&&r.wh.a)||(r.w||[]).some(o=>o.s)||r.ws||r.n||(r.c&&r.c.some(x=>x!=="لم يحفظ"))))}
 const isNM=r=>!!(r&&r.c&&r.c.includes("لم يحفظ")&&!didRec(r));
@@ -725,7 +728,7 @@ async function notifyParents(k){if(!SB||!SB.functions)return;const el=document.c
  catch(e){const c=e&&e.context&&e.context.status;say("تعذّر إرسال الإشعار. "+(
   c===404?"(404) الدالة notify غير موجودة في Supabase.":c===401?"(401) أطفئ Verify JWT في إعدادات الدالة.":c===409?"(409) الحصة لم تصل إلى الخادم بعد.":
   c?"("+c+") خطأ داخل الدالة: تأكد من push.sql ومن القيمتين في Secrets.":"لم نصل إلى الدالة: تأكد أن اسمها notify وأنها منشورة، ومن الإنترنت."))}}
-$("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n]){if(inDay(n,curKey()))D[n]={abs:true,auto:1,t:Date.now()}}else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"];if(D[n])D[n].fin=1});save();render();showSummary();notifyParents(curKey())});
+$("endb").onclick=()=>sure($("endb"),"اضغط للتأكيد",()=>{const D=dayData();S.names.forEach(n=>{if(!D[n]){if(inDay(n,curKey()))D[n]={abs:true,auto:1,t:Date.now()}}else if(!D[n].abs&&!didRec(D[n])&&!isNM(D[n]))D[n].c=["لم يحفظ"];if(D[n])D[n].fin=1});delete EDITEND[curKey()];save();render();showSummary();notifyParents(curKey())});
 $("rost").addEventListener("toggle",()=>{ROPEN=$("rost").open});
 $("tsq").addEventListener("input",()=>{ROPEN=true;applyStep();rosterDraw()});
 $("redit").onclick=()=>{STEP="att";render();window.scrollTo({top:0})};
@@ -740,8 +743,15 @@ function qaDraw(){const box=$("qa"),D=dayData(),np=S.names.filter(n=>D[n]&&!D[n]
  $("qall").onclick=()=>{S.names.forEach(n=>{if(!D[n]||D[n].abs)D[n]={t:Date.now()}});save();render()};
  const qd=$("qdone");qd.style.opacity=np?"":".5";
  qd.onclick=()=>{if(!S.names.some(n=>D[n]&&!D[n].abs))return;S.names.forEach(n=>{if(!D[n]&&inDay(n,curKey()))D[n]={abs:true,auto:1,t:Date.now()}});STEP="rec";ROPEN=true;save();render();window.scrollTo({top:0})}}
+/* بعد إنهاء الحصة: مختصر وزر تعديل بدل أسماء الطلاب */
+function doneDraw(){const box=$("done"),D=dayData(),fin=STEP==="rec"&&!S.hol[$("d").value]&&S.names.some(n=>D[n]&&D[n].fin),show=fin&&!EDITEND[curKey()];
+ document.body.classList.toggle("ended",show);box.style.display=show?"block":"none";$("dback").style.display=fin&&!show?"block":"none";if(!show)return;
+ const o=tsSt(),k=(v,t)=>'<div class="kp"><b>'+v+'</b><small>'+t+'</small></div>';
+ box.innerHTML='<div class="sec" style="margin-top:0">انتهت الحصة ✓</div><div class="sumk">'+k(o.present.length,"حاضر")+k(o.rec.length,"سمّع")+k(o.nm.length,"لم يحفظ")+k(o.ab.length,"غائب")+'</div><button class="btn alt" id="dedit" type="button" style="width:100%">تعديل</button>';
+ $("dedit").onclick=()=>{EDITEND[curKey()]=1;render()}}
+$("dback").onclick=()=>{const k=curKey();delete EDITEND[k];S.names.forEach(n=>{delete EXP[k+"|"+n];delete COL[k+"|"+n]});render();window.scrollTo({top:0})};
 function applyStep(){const hol=!!S.hol[$("d").value],att=STEP==="att"&&!hol,rec=STEP==="rec"&&!hol;
- $("qa").style.display=att?"block":"none";$("radd").style.display=att?"block":"none";$("rost").style.display=rec?"":"none";$("tsq").style.display=hol?"none":"";if(att)qaDraw()}
+ $("qa").style.display=att?"block":"none";$("radd").style.display=att?"block":"none";$("rost").style.display=rec?"":"none";$("tsq").style.display=hol?"none":"";if(att)qaDraw();doneDraw()}
 $("qab").onclick=()=>{const b=$("qa"),s=b.style.display==="none";b.style.display=s?"block":"none";if(s)qaDraw()};
 
 const MOPEN={},TAB={};
@@ -1305,6 +1315,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+  {v:"2026-12-30.12",t:"بعد إنهاء الحصة",i:["يظهر مختصر الحصة بدل أسماء الطلاب.","اضغط «تعديل» لتظهر الأسماء وتغيّر ما تريد."]},
   {v:"2026-12-30.11",t:"الاستماع التلقائي",i:["زر «الاستماع التلقائي (تجريبي)» تحت «إظهار المصحف».","يملأ المصحف الشاشة ويبدأ الاستماع مباشرة."]},
   {v:"2026-12-30.10",t:"بطاقة التسميع",i:["في تبويب الورد يظهر «أتم/لم يتم» وحده، وفي غيره «حفظ/لم يحفظ» وحده.","التتبع بالمايك صار في تبويب مستقل «التتبع»."]},
   {v:"2026-12-30.09",t:"تتبع التلاوة بالمايك (تجريبي)",i:["مفتاح «تتبع بالمايك» في بطاقة التسميع، وهو مطفأ حتى تشغّله.","يظلّل ما قُرئ، ويلوّن ما قد يكون تُرك، ولا يسجل أي خطأ من نفسه.","دون تحديد مقطع يتعرّف على الموضع، ثم تعتمده أنت."]},
