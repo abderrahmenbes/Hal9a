@@ -148,7 +148,7 @@ function page(env,c,key){
     if(s!==1&&s!==9){const b=el("div","mus-bs");bs.split(/[\s\u00a0]+/).filter(Boolean).forEach(t=>{glyphs(b,t);b.appendChild(document.createTextNode(" "))});inner.appendChild(b)}}
    if(!block){block=el("div","mus-tx");inner.appendChild(block)}
    const put=n=>{if(out)n.classList.add("mus-out");block.appendChild(n);block.appendChild(document.createTextNode(" "))};
-   words(s,a).forEach((t,i)=>{const mark=t==="۞",sp=glyphs(el("span",mark?"mus-m":"mus-w"),t);if(!mark){sp.dataset.k=s+":"+a+":"+i}put(sp)});
+   let o=0;words(s,a).forEach((t,i)=>{const mark=t==="۞",sp=glyphs(el("span",mark?"mus-m":"mus-w"),t);if(!mark){sp.dataset.k=s+":"+a+":"+i;sp.dataset.o=s+":"+a+":"+o++}put(sp)});
    const nm=glyphs(el("span","mus-n"),AR(a));nm.dataset.k=s+":"+a+":-1";put(nm)});
   leaf.appendChild(el("div","mus-pn",AR(p+1)));
   hold.textContent="";hold.appendChild(leaf);
@@ -158,7 +158,8 @@ function page(env,c,key){
  const prev=btn("› السابقة","btn alt",()=>go(-1)),next=btn("التالية ‹","btn alt",()=>go(1));
  [prev,num,next].forEach(x=>nav.appendChild(x));pg.appendChild(hold);pg.appendChild(nav);
  pg.paint=()=>{const st={},old={};errs(env).forEach(x=>{const k=x.s+":"+x.a+":"+x.w;if(x.ok)old[k]=x.t;else st[k]=x.t});
-  pg.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k,t=st[k];e.style.background=t?CLR[t]+"40":"";e.style.boxShadow=t||old[k]?"inset 0 -3px 0 "+CLR[t||old[k]]:""})};
+  pg.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k,t=st[k];e.style.background=t?CLR[t]+"40":"";e.style.boxShadow=t||old[k]?"inset 0 -3px 0 "+CLR[t||old[k]]:""});if(window.Tatabbu)Tatabbu.paint(pg)};
+  pg.showAt=(s,a)=>{const n=pageOf(s,a);if(n!==cur){cur=POS[key]=n;draw()}};
  /* السحب: من اليسار إلى اليمين للصفحة التالية كتقليب المصحف، والعكس للسابقة */
  let x0=null,y0=0,swiped=false;
  pg.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;swiped=false});
@@ -178,7 +179,7 @@ function view(env,name,c,onClose){
  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
  const ti=el("div");ti.style.minWidth="0";ti.appendChild(el("b",null,name));ti.appendChild(el("small",null,rangeTxt(c)+" · ورش"));
  top.appendChild(ti);top.appendChild(btn("إغلاق","btn",()=>{ov.remove();document.body.style.overflow="";if(onClose)onClose()}));
- sc.appendChild(legend());sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden";pg.fit()}
+ if(window.Tatabbu&&!/^exam/.test(name))Tatabbu.bar(sc,{who:name+(env.slot||""),c,css:1});sc.appendChild(legend());sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden";pg.fit()}
 
 /* رسم مبسط للكلمة في رسائل الواتساب، لأن خطوط الهاتف لا تعرض كل علامات رسم ورش */
 const plain=t=>t.replace(/\u06D2/g,"ي").replace(/[^\u0621-\u063A\u0641-\u064A]/g,"");
@@ -209,14 +210,16 @@ function inline(root,name,env){
  css();
  const run=()=>{root.textContent="";const c=(env.get().mus||{})[env.slot||"cur"];
   const edit=el("div");
-  if(!c){root.appendChild(el("p","note","حدّد مقطع هذا الطالب:"));root.appendChild(edit);chooser(edit,env,{f:[1,1],t:[1,7]},"عرض المقطع",()=>{env.fresh=true;run()});return}
+  const mic=window.Tatabbu&&!/^exam/.test(name);
+  if(!c){if(mic)Tatabbu.bar(root,{who:name+(env.slot||""),c:null,accept:x=>{const m=mus(env);m[env.slot||"cur"]=x;env.save();env.fresh=true;run()}});root.appendChild(el("p","note","حدّد مقطع هذا الطالب:"));root.appendChild(edit);chooser(edit,env,{f:[1,1],t:[1,7]},"عرض المقطع",()=>{env.fresh=true;run()});return}
   if(env.fresh&&env.picked){env.fresh=false;const P=[];for(let s=c.f[0];s<=c.t[0];s++)P.push({s,a:String(s===c.f[0]?c.f[1]:1),b:String(s===c.t[0]?c.t[1]:DATA.a[s-1].length)});env.picked(P)}
   const bar=el("div","mus-bar"),key=name+(env.slot||"")+JSON.stringify(c),pg=page(env,c,key),sc=el("div","mus-in");
   bar.appendChild(el("small",null,rangeTxt(c)));
   bar.appendChild(btn("تغيير المقطع","btn alt",()=>{if(edit.firstChild)edit.textContent="";else chooser(edit,env,c,"اعتماد المقطع",()=>{env.fresh=true;run()})}));
   bar.appendChild(btn("ملء الشاشة","btn alt",()=>{POS["v"+name+JSON.stringify(c)]=POS[key];view(env,/^exam/.test(name)?"الاختبار":name,c,run)}));
   sc.appendChild(pg);
-  [bar,edit,legend(),sc].forEach(x=>root.appendChild(x));pg.fit()};
+  root.appendChild(bar);root.appendChild(edit);if(mic)Tatabbu.bar(root,{who:name+(env.slot||""),c});
+  [legend(),sc].forEach(x=>root.appendChild(x));pg.fit()};
  if(DATA){run();return}
  root.textContent="";root.appendChild(el("p","note","جارٍ تحميل المصحف…"));
  load().then(run).catch(()=>{root.textContent="";root.appendChild(el("p","note","تعذّر تحميل المصحف. تأكد من الإنترنت."));root.appendChild(btn("إعادة المحاولة","btn alt",()=>inline(root,name,env)))})}
