@@ -179,7 +179,7 @@ function view(env,name,c,onClose){
  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
  const ti=el("div");ti.style.minWidth="0";ti.appendChild(el("b",null,name));ti.appendChild(el("small",null,rangeTxt(c)+" · ورش"));
  top.appendChild(ti);top.appendChild(btn("إغلاق","btn",()=>{ov.remove();document.body.style.overflow="";if(onClose)onClose()}));
- if(window.Tatabbu&&!/^exam/.test(name))Tatabbu.bar(sc,{who:name+(env.slot||""),c,css:1});sc.appendChild(legend());sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden";pg.fit()}
+ if(window.Tatabbu&&env.mic)Tatabbu.bar(sc,{who:name+(env.slot||""),c});sc.appendChild(legend());sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden";pg.fit()}
 
 /* رسم مبسط للكلمة في رسائل الواتساب، لأن خطوط الهاتف لا تعرض كل علامات رسم ورش */
 const plain=t=>t.replace(/\u06D2/g,"ي").replace(/[^\u0621-\u063A\u0641-\u064A]/g,"");
@@ -210,7 +210,7 @@ function inline(root,name,env){
  css();
  const run=()=>{root.textContent="";const c=(env.get().mus||{})[env.slot||"cur"];
   const edit=el("div");
-  const mic=window.Tatabbu&&!/^exam/.test(name);
+  const mic=window.Tatabbu&&env.mic;
   if(!c){if(mic)Tatabbu.bar(root,{who:name+(env.slot||""),c:null,accept:x=>{const m=mus(env);m[env.slot||"cur"]=x;env.save();env.fresh=true;run()}});root.appendChild(el("p","note","حدّد مقطع هذا الطالب:"));root.appendChild(edit);chooser(edit,env,{f:[1,1],t:[1,7]},"عرض المقطع",()=>{env.fresh=true;run()});return}
   if(env.fresh&&env.picked){env.fresh=false;const P=[];for(let s=c.f[0];s<=c.t[0];s++)P.push({s,a:String(s===c.f[0]?c.f[1]:1),b:String(s===c.t[0]?c.t[1]:DATA.a[s-1].length)});env.picked(P)}
   const bar=el("div","mus-bar"),key=name+(env.slot||"")+JSON.stringify(c),pg=page(env,c,key),sc=el("div","mus-in");

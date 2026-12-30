@@ -849,11 +849,15 @@ function render(){sortNames();
      if(noHifz(D[n])){HK.forEach(f=>{if(shown[f]!==undefined)D[n][f]=shown[f]});save();upd()}};
     c.addEventListener("click",commit,true);c.addEventListener("input",commit,true)}
    /* تبويبات: قسم واحد في كل مرة */
-   {const bl=[...c.querySelector(".flds").children];bl.forEach((x,i)=>{if(!x.dataset.blk)x.dataset.blk="f"+i});if(bl.length>1){const bar=document.createElement("div");bar.className="ctabs";
+   let trk=null;if(window.Tatabbu&&window.Mushaf){trk=document.createElement("div");trk.className="fld";trk.dataset.blk="track";trk.innerHTML='<div class="sec">التتبع</div><div class="cmus"></div>';c.querySelector(".flds").appendChild(trk)}
+    /* تبويب التتبع: مصحفه ومايكه وحده، ويتوقف المايك عند الخروج منه */
+    const trkShow=on=>{if(!trk)return;const mb=trk.querySelector(".cmus");if(!on){Tatabbu.stop();mb.textContent="";return}
+     if(mb.firstChild)return;Mushaf.inline(mb,n,{mic:true,slot:"cur",picked:L=>{const r=D[n];if(!r)return;const [x,...rest]=L;r.hs=x.s;r.ha=x.a;r.hb=x.b;r.hx=rest;delete r.hu;r.abs=false;save();upd()},get:()=>P(n),save,day:()=>bd(ek),key:()=>ek})};
+    {const bl=[...c.querySelector(".flds").children];bl.forEach((x,i)=>{if(!x.dataset.blk)x.dataset.blk="f"+i});if(bl.length>1){const bar=document.createElement("div");bar.className="ctabs";
     /* في تبويب الورد يأخذ «أتم/لم يتم» مكان «حفظ/لم يحفظ» */
     const fl=c.querySelector(".flds"),g=[...c.querySelectorAll(".chips.cg")].find(x=>!fl.contains(x)),wc=fl.querySelector('[data-blk="wird"] .chips.cg');
     if(g&&wc){wc.classList.add("wcg");g.after(wc)}
-    const show=id=>{TAB[key]=id;if(g&&wc){const w=id==="wird";g.style.display=w?"none":"";wc.style.display=w?"":"none";}bl.forEach((x,i)=>{const on=x.dataset.blk===id;x.style.display=on?"":"none";bar.children[i].className=on?"btn":"btn alt";bar.children[i].setAttribute("aria-pressed",on)})};
+    const show=id=>{TAB[key]=id;if(g&&wc){const w=id==="wird";g.style.setProperty("display",w?"none":"",w?"important":"");wc.style.setProperty("display",w?"":"none",w?"":"important");}bl.forEach((x,i)=>{const on=x.dataset.blk===id;x.style.display=on?"":"none";bar.children[i].className=on?"btn":"btn alt";bar.children[i].setAttribute("aria-pressed",on)});trkShow(id==="track")};
     bl.forEach(x=>{const h=x.querySelector(".sec[data-l]")||x.querySelector(".sec"),b=document.createElement("button");b.type="button";b.textContent=h?h.textContent.trim():x.dataset.blk;if(h)h.style.display="none";b.onclick=()=>show(x.dataset.blk);bar.appendChild(b)});
     c.querySelector(".flds").before(bar);const ids=bl.map(x=>x.dataset.blk);show(ids.includes(TAB[key])?TAB[key]:ids.includes("hifz")?"hifz":ids[0])}}}});
  if(!L.children.length)L.innerHTML='<p class="note">اضغط «التسميع» واكتب اسم الطالب.</p>';
@@ -1300,6 +1304,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+  {v:"2026-12-30.10",t:"بطاقة التسميع",i:["في تبويب الورد يظهر «أتم/لم يتم» وحده، وفي غيره «حفظ/لم يحفظ» وحده.","التتبع بالمايك صار في تبويب مستقل «التتبع»."]},
   {v:"2026-12-30.09",t:"تتبع التلاوة بالمايك (تجريبي)",i:["مفتاح «تتبع بالمايك» في بطاقة التسميع، وهو مطفأ حتى تشغّله.","يظلّل ما قُرئ، ويلوّن ما قد يكون تُرك، ولا يسجل أي خطأ من نفسه.","دون تحديد مقطع يتعرّف على الموضع، ثم تعتمده أنت."]},
   {v:"2026-12-30.08",t:"صفحات المصحف",i:["الصفحة تظهر كاملة دون تمرير.","اسحب يمينًا أو يسارًا لتقليب الصفحات.","زر ملء الشاشة داخل البطاقة."]},
   {v:"2026-12-30.07",t:"سجل الاختبارات",i:["صار له خانة وحده في الإعدادات.","اختبار مقطع جديد لنفس الطالب لا يمحو الاختبار السابق."]}, {v:"2026-12-30.06",t:"النوافذ والتاريخ",i:["التاريخ فوق شريط التسميع.","بطاقة التسميع نافذة منبثقة من جديد، وكذلك نوافذ الإعدادات والاختبار."]}, {v:"2026-12-30.04",t:"الطالب الجديد وتحسينات",i:["يُسجَّل تاريخ انضمام الطالب الجديد، ولا يُحسب غائبًا قبله.","زر إضافة حصة ثانية عاد إلى أول الإعدادات.","التاريخ فوق ملخص الحصة في الرئيسية.","محتوى الشاشات الكاملة صار في الوسط."]}, {v:"2026-12-30.03",t:"إصلاح التمرير",i:["التمرير يعمل بعد فتح الإعدادات."]}, {v:"2026-12-30.02",t:"التصميم الجديد",i:["رأس عاجي وأزرار موحدة.","الإعدادات في مجموعات، وكل خيار في صفحة.","طالب واحد يملأ الشاشة أثناء التسميع."]}, {v:"2026-12-30.01",t:"الكتابة أسهل",i:["لا تكبّر الشاشة عند الكتابة.","تصعد الخانة فوق لوحة المفاتيح."]}, {v:"2026-12-29.04",t:"شاشة أهدأ",i:["قائمة الطلاب أبسط وأريح للعين.","حُذفت الزخرفة من خلفية الصفحات."]}, {v:"2026-12-29.03",t:"واجهة جديدة",i:["شاشة رئيسية: ملخص الحصة الفارطة وما يجب الاهتمام به وزر بدء الحصة.","شريط سفلي عائم.","أيقونات بدل الإيموجي."]},

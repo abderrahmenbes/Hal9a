@@ -96,5 +96,5 @@ function bar(root,o){
   }};
   bars.push(b);b.draw();if(enabled()&&!W){opt=o;load()}
 }
-window.Tatabbu={bar,paint};
+window.Tatabbu={bar,paint,stop(){stop();reset();status=ready?"جاهز":status}};
 })();
