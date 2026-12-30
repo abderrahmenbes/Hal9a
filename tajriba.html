@@ -21,8 +21,11 @@ DATA="https://cdn.jsdelivr.net/gh/TalqinApp/talqin-api@654c7b19186a5e82ab5b61fa7
 HF="https://huggingface.co/TalqinApp/talqin-zipformer-warsh/resolve/v1.1/";
 const $=id=>document.getElementById(id),say=t=>$("st").textContent=t;
 let Q,W,spans=[],first=0,last=0,session=0,ready=false,on=false,ac,mic,node,cur=null;
-function show(){
-  const s=+$("su").value;first=Q.words.findIndex(w=>w[1]===s);last=first;
+let shown=0,t0=0;
+function show(s=+$("su").value){
+  shown=s;
+  if(!s){$("tx").textContent="اقرأ من أي موضع، وسيظهر هنا.";spans=[];cur=null;return}
+  first=Q.words.findIndex(w=>w[1]===s);last=first;
   const tx=$("tx");tx.textContent="";spans=[];cur=null;
   for(let i=first;i<Q.words.length&&Q.words[i][1]===s;i++){
     const[t,,a]=Q.words[i],e=document.createElement("span");e.textContent=t;spans[i]=e;tx.append(e," ");last=i;
@@ -36,7 +39,15 @@ function point(i){
   if(cur!==null&&spans[cur])spans[cur].classList.remove("cur");
   cur=i;const e=spans[i];if(e){e.classList.add("cur");e.scrollIntoView({block:"center",behavior:"smooth"})}
 }
+function where(i){return "سورة "+Q.surahs.find(x=>x[0]===Q.words[i][1])[1].trim()+(Q.words[i][2]?"، آية "+Q.words[i][2]:"")}
 function apply(m){
+  if(m.elsewhere){say("⚠️ يبدو أنه يقرأ الآن من "+where(m.elsewhere.w0));return}
+  const at=m.said?m.said[0]:m.words&&m.words.length?m.words[0].w:null;
+  if(!+$("su").value&&at!==null&&Q.words[at][1]!==shown){
+    show(Q.words[at][1]);front=null;
+    say("📍 "+where(at)+" (بعد "+Math.round((Date.now()-t0)/1000)+" ث)");
+  }
+  if(!shown)return;
   const r=m.said||(m.words&&m.words.length?[m.words[0].w,m.words[m.words.length-1].w]:null);
   if(r){
     const[x,y]=r;
@@ -57,7 +68,7 @@ async function start(){
     ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();
     mic=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
   }catch(e){say("تعذّر فتح المايك: اسمح به من إعدادات المتصفح.");return}
-  W.postMessage({data:0,type:"start",session:++session,word:first,within:[first,last],opts:{find:true,jumps:true,pieces:true,places:false}});
+  W.postMessage({data:0,type:"start",session:++session,word:+$("su").value?first:null,within:+$("su").value?[first,last]:null,opts:{find:true,jumps:true,pieces:true,places:false}});
   const src=ac.createMediaStreamSource(mic),step=ac.sampleRate/16000;
   let inp=[],pos=0,out=[];
   node=ac.createScriptProcessor(4096,1,1);
@@ -71,14 +82,14 @@ async function start(){
     const d=Math.floor(pos);inp=inp.slice(d);pos-=d;
   };
   src.connect(node);node.connect(ac.destination);
-  on=true;front=null;$("go").textContent="أوقف";say("أسمع… ابدأ القراءة");
+  on=true;front=null;t0=Date.now();if(!+$("su").value)show(0);$("go").textContent="أوقف";say("أسمع… ابدأ القراءة");
 }
 function stop(){
   if(!on)return;on=false;node.disconnect();mic.getTracks().forEach(t=>t.stop());ac.close();
   W.postMessage({type:"stop"});$("go").textContent="ابدأ";say("متوقف");
 }
 $("go").onclick=()=>on?stop():start();
-$("rs").onclick=()=>{stop();session++;show();scrollTo(0,0)};
+$("rs").onclick=()=>{stop();session++;show();say(ready?"جاهز":"جارٍ التحميل…");scrollTo(0,0)};
 $("su").onchange=$("rs").onclick;
 (async()=>{
   try{
@@ -86,7 +97,8 @@ $("su").onchange=$("rs").onclick;
     const[q,sounds]=await Promise.all([get("quran.json"),get("sounds.json")]);
     Q=JSON.parse(q);
     Q.surahs.forEach(([n,name])=>$("su").add(new Option(n+" - "+name,n)));
-    $("su").value=93;show();
+    $("su").add(new Option("أي موضع (يتعرّف وحده)",0),0);
+    $("su").value=0;show();
     W=new Worker(URL.createObjectURL(new Blob([`importScripts("${APP}worker.js")`],{type:"text/javascript"})));
     W.onerror=()=>say("تعذّر تشغيل المحرك.");
     W.onmessage=({data:d})=>{
