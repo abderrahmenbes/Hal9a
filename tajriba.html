@@ -29,15 +29,27 @@ function show(){
     const n=Q.words[i+1];if(a&&(!n||n[1]!==s||n[2]!==a))tx.append((Q.markers[s+":"+a]||"")+" ");
   }
 }
-function mark(i,c){const e=spans[i];if(e){e.classList.remove("ok","sk");e.classList.add(c)}}
+let front=null;
+/* البرتقالي يبقى: لا يمحوه التظليل الأخضر، إلا إذا رجع القارئ إلى الكلمة وحدها */
+function mark(i,c){const e=spans[i];if(e&&!(c==="ok"&&e.classList.contains("sk"))){e.classList.remove("ok","sk");e.classList.add(c)}}
 function point(i){
   if(cur!==null&&spans[cur])spans[cur].classList.remove("cur");
   cur=i;const e=spans[i];if(e){e.classList.add("cur");e.scrollIntoView({block:"center",behavior:"smooth"})}
 }
 function apply(m){
-  if(m.said){for(let i=m.said[0];i<=m.said[1];i++)mark(i,"ok")}
+  const r=m.said||(m.words&&m.words.length?[m.words[0].w,m.words[m.words.length-1].w]:null);
+  if(r){
+    const[x,y]=r;
+    if(front!==null&&x>front+1){
+      let n=0;for(let i=front+1;i<x;i++)if(Q.words[i][2]&&!spans[i].classList.contains("ok")){mark(i,"sk");n++}
+      if(n)say("⚠️ قفز إلى الأمام، الكلمات المتروكة: "+n);
+    }else if(front!==null&&y<front-3)say("⚠️ رجع إلى موضع سابق");
+    if(x===y&&spans[x])spans[x].classList.remove("sk");
+    if(m.said)for(let i=x;i<=y;i++)mark(i,"ok");
+    front=front===null?y:Math.max(front,y);
+  }
   if(m.words)m.words.forEach(w=>mark(w.w,"ok"));
-  (m.skipped||[]).forEach(i=>mark(i,"sk"));
+  (m.skipped||[]).forEach(i=>{const e=spans[i];if(e){e.classList.remove("ok");e.classList.add("sk")}});
   if(m.type==="interim"&&m.word!=null)point(m.word);
 }
 async function start(){
@@ -59,7 +71,7 @@ async function start(){
     const d=Math.floor(pos);inp=inp.slice(d);pos-=d;
   };
   src.connect(node);node.connect(ac.destination);
-  on=true;$("go").textContent="أوقف";say("أسمع… ابدأ القراءة");
+  on=true;front=null;$("go").textContent="أوقف";say("أسمع… ابدأ القراءة");
 }
 function stop(){
   if(!on)return;on=false;node.disconnect();mic.getTracks().forEach(t=>t.stop());ac.close();
