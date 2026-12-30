@@ -61,7 +61,12 @@ function css(){
 .mus-top b{display:block;font-size:15px}.mus-top small{color:var(--mute);font-size:12.5px}
 .mus-top .btn{padding:8px 16px;white-space:nowrap}
 .mus-sc{flex:1;overflow:auto;padding:12px 12px calc(30px + env(safe-area-inset-bottom,0px))}
-.mus-pg{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-family:KFWarsh;font-size:var(--mfs,28px);line-height:2.3;text-align:justify}
+.mus-pg{max-width:760px;margin:0 auto;font-family:KFWarsh;font-size:var(--mfs,28px);line-height:2.3;text-align:justify}
+.mus-leaf{background:var(--card);border:3px double var(--gold);border-radius:8px;padding:8px 12px;margin-bottom:14px}
+.mus-ph{display:flex;justify-content:space-between;font:600 12.5px/1.4 "IBM Plex Sans Arabic",sans-serif;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:4px}
+.mus-pn{font:600 14px/1.4 "IBM Plex Sans Arabic",sans-serif;text-align:center;color:var(--mute);border-top:1px solid var(--line);padding-top:4px}
+.mus-tx{text-align-last:center}
+.mus-out{opacity:.4}
 .mus-h{font:700 15px/1.4 "IBM Plex Sans Arabic",sans-serif;text-align:center;border:1px solid var(--gold);border-radius:10px;padding:6px;margin:8px 0;color:var(--accent)}
 .mus-bs{text-align:center}
 .mus-w{cursor:pointer;border-radius:6px;padding:0 1px}
@@ -104,7 +109,15 @@ function sheet(env,s,a,w,done){
  g.appendChild(btn("إلغاء","btn alt",close));
  bx.appendChild(g);document.body.appendChild(o)}
 
-/* صفحة المقطع الملوّنة، تُستعمل في العرض الكامل وداخل بطاقة التسميع */
+/* صفحات مصحف المدينة برواية ورش (مجمع الملك فهد): رقم أول آية في كل صفحة (العدّ من الفاتحة، يبدأ من 0) وجزؤها.
+   الآية الممتدة على صفحتين تُعرض كاملة في الأولى. */
+const PS=[0,7,11,22,30,35,43,54,63,67,75,82,89,94,99,107,111,118,125,132,140,147,151,159,169,175,182,187,192,196,202,207,215,220,224,229,235,238,242,250,253,257,262,265,270,275,280,287,288,292,301,307,314,321,329,337,343,352,361,368,374,382,392,400,407,413,424,432,440,445,449,457,465,472,478,486,492,498,503,506,511,515,518,525,529,536,542,550,556,565,570,577,582,585,592,596,604,612,618,625,631,638,645,653,661,666,670,673,677,681,686,692,700,705,710,714,719,726,733,739,746,752,759,764,772,777,782,789,798,808,817,825,834,842,849,857,863,871,880,884,891,900,908,914,920,927,932,936,941,947,956,966,977,984,991,998,1006,1012,1022,1028,1036,1042,1050,1059,1075,1085,1093,1099,1105,1111,1115,1119,1126,1134,1143,1151,1162,1170,1178,1187,1195,1202,1208,1215,1224,1232,1238,1244,1251,1258,1264,1269,1274,1278,1285,1292,1299,1306,1311,1318,1325,1332,1338,1345,1350,1356,1361,1368,1374,1382,1388,1393,1401,1410,1421,1429,1438,1446,1456,1465,1474,1482,1489,1496,1505,1514,1522,1530,1538,1547,1557,1565,1574,1585,1594,1602,1612,1620,1628,1635,1641,1650,1661,1667,1676,1684,1693,1701,1709,1715,1723,1729,1738,1744,1752,1760,1766,1774,1779,1788,1797,1807,1822,1838,1858,1877,1897,1912,1920,1932,1940,1948,1960,1970,1978,1985,1993,1999,2008,2016,2024,2034,2041,2051,2061,2072,2083,2092,2100,2109,2120,2130,2138,2148,2159,2164,2171,2178,2188,2196,2204,2217,2226,2237,2249,2259,2273,2286,2300,2313,2326,2345,2359,2384,2398,2411,2423,2434,2444,2458,2471,2482,2492,2506,2517,2526,2539,2553,2562,2571,2582,2593,2598,2608,2614,2621,2629,2637,2646,2655,2663,2669,2686,2696,2711,2729,2744,2759,2774,2788,2798,2808,2815,2819,2824,2830,2839,2844,2847,2852,2861,2870,2882,2893,2905,2917,2927,2945,2965,2987,3010,3038,3063,3086,3110,3133,3153,3166,3175,3189,3199,3210,3218,3231,3243,3252,3260,3268,3276,3283,3291,3298,3307,3318,3325,3332,3341,3349,3358,3366,3374,3381,3388,3399,3409,3419,3428,3436,3445,3454,3464,3474,3482,3491,3497,3508,3517,3527,3533,3542,3549,3557,3562,3570,3577,3581,3589,3600,3607,3614,3622,3631,3639,3648,3657,3665,3672,3684,3692,3699,3711,3726,3739,3753,3769,3782,3806,3833,3858,3884,3908,3935,3964,3979,3989,4005,4024,4046,4056,4061,4070,4080,4087,4094,4103,4114,4121,4128,4137,4147,4155,4162,4171,4180,4188,4198,4206,4216,4225,4234,4243,4251,4259,4267,4272,4279,4288,4300,4307,4318,4330,4341,4355,4369,4382,4398,4415,4435,4454,4466,4475,4485,4494,4503,4509,4517,4524,4536,4544,4554,4563,4572,4578,4586,4591,4596,4603,4610,4625,4645,4661,4685,4706,4727,4744,4762,4788,4805,4829,4850,4872,4894,4918,4946,4973,5008,5034,5057,5065,5071,5077,5082,5088,5093,5102,5106,5112,5119,5127,5132,5138,5145,5154,5162,5169,5176,5185,5194,5199,5206,5213,5218,5231,5245,5265,5291,5308,5336,5363,5393,5407,5427,5440,5455,5472,5491,5519,5546,5572,5592,5617,5648,5678,5704,5733,5773,5804,5827,5856,5883,5906,5933,5964,5992,6018,6044,6069,6095,6113,6130,6154,6171,6185,6199];
+const JZ=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30];
+let FLAT=null;
+const flat=()=>{if(!FLAT){FLAT=[];DATA.a.forEach((x,i)=>x.forEach((_,j)=>FLAT.push([i+1,j+1])))}return FLAT};
+const pageOf=(s,a)=>{let i=a-1;for(let k=0;k<s-1;k++)i+=DATA.a[k].length;let p=PS.length-1;while(PS[p]>i)p--;return p};
+
+/* صفحات المقطع كاملة كما في المصحف، وما خارج المقطع باهت. تُستعمل في العرض الكامل وداخل بطاقة التسميع */
 function page(env,c){
  const pg=el("div","mus-pg");
  const fs=()=>{let v=28;try{v=+localStorage.getItem("hq_mfs")||28}catch(e){}return v};
@@ -112,15 +125,23 @@ function page(env,c){
  pg.zoom=d=>{const v=Math.min(46,Math.max(20,fs()+d));pg.style.setProperty("--mfs",v+"px");try{localStorage.setItem("hq_mfs",v)}catch(e){}};
  /* البسملة بالرسم نفسه، مأخوذة من الآية 30 من سورة النمل */
  const n30=DATA.a[26][29],bs=n30.slice(n30.indexOf("بِسْمِ"),n30.lastIndexOf("\u00a0"));
- for(let s=c.f[0];s<=c.t[0];s++){
-  const from=s===c.f[0]?c.f[1]:1,to=s===c.t[0]?c.t[1]:DATA.a[s-1].length;
-  pg.appendChild(el("div","mus-h","سورة "+sname(s)));
-  if(from===1&&s!==1&&s!==9){const b=el("div","mus-bs");bs.split(/[\s\u00a0]+/).filter(Boolean).forEach(t=>{glyphs(b,t);b.appendChild(document.createTextNode(" "))});pg.appendChild(b)};
-  const block=el("div");
-  for(let a=from;a<=to;a++){
-   words(s,a).forEach((t,i)=>{const mark=t==="۞",sp=glyphs(el("span",mark?"mus-m":"mus-w"),t);if(!mark){sp.dataset.k=s+":"+a+":"+i}block.appendChild(sp);block.appendChild(document.createTextNode(" "))});
-   const nm=glyphs(el("span","mus-n"),AR(a));nm.dataset.k=s+":"+a+":-1";block.appendChild(nm);block.appendChild(document.createTextNode(" "))}
-  pg.appendChild(block)}
+ const lt=(x,y)=>x[0]<y[0]||(x[0]===y[0]&&x[1]<y[1]),all=flat();
+ let first=null;
+ for(let p=pageOf(c.f[0],c.f[1]),last=pageOf(c.t[0],c.t[1]);p<=last;p++){
+  const list=all.slice(PS[p],p+1<PS.length?PS[p+1]:all.length),sheetEl=el("div","mus-leaf");
+  const head=el("div","mus-ph");head.appendChild(el("span",null,"سورة "+sname(list[0][0])));head.appendChild(el("span",null,"الجزء "+AR(JZ[p])));sheetEl.appendChild(head);
+  let block=null;
+  list.forEach(([s,a])=>{
+   const out=lt([s,a],c.f)||lt(c.t,[s,a]);
+   if(a===1){block=null;sheetEl.appendChild(el("div","mus-h","سورة "+sname(s)));
+    if(s!==1&&s!==9){const b=el("div","mus-bs");bs.split(/[\s\u00a0]+/).filter(Boolean).forEach(t=>{glyphs(b,t);b.appendChild(document.createTextNode(" "))});sheetEl.appendChild(b)}}
+   if(!block){block=el("div","mus-tx");sheetEl.appendChild(block)}
+   const put=n=>{if(out)n.classList.add("mus-out");else if(!first)first=n;block.appendChild(n);block.appendChild(document.createTextNode(" "))};
+   words(s,a).forEach((t,i)=>{const mark=t==="۞",sp=glyphs(el("span",mark?"mus-m":"mus-w"),t);if(!mark){sp.dataset.k=s+":"+a+":"+i}put(sp)});
+   const nm=glyphs(el("span","mus-n"),AR(a));nm.dataset.k=s+":"+a+":-1";put(nm)});
+  sheetEl.appendChild(el("div","mus-pn",AR(p+1)));pg.appendChild(sheetEl)}
+ /* ينزل إلى أول المقطع داخل صندوق التمرير */
+ pg.toStart=sc=>requestAnimationFrame(()=>{if(first&&first.isConnected)sc.scrollTop+=first.getBoundingClientRect().top-sc.getBoundingClientRect().top-60});
  pg.paint=()=>{const st={},old={};errs(env).forEach(x=>{const k=x.s+":"+x.a+":"+x.w;if(x.ok)old[k]=x.t;else st[k]=x.t});
   pg.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k,t=st[k];e.style.background=t?CLR[t]+"40":"";e.style.boxShadow=t||old[k]?"inset 0 -3px 0 "+CLR[t||old[k]]:""})};
  pg.onclick=e=>{const t=e.target.closest("[data-k]");if(!t)return;const [s,a,w]=t.dataset.k.split(":").map(Number);sheet(env,s,a,w,()=>document.querySelectorAll(".mus-pg").forEach(p=>p.paint()))};
@@ -139,7 +160,7 @@ function view(env,name,c,onClose){
  top.appendChild(ti);top.appendChild(zoom);
  const hint=el("p","note","المس موضع الخطأ فقط، وما لم تلمسه صواب. رقم الآية للآية كلها.");
  hint.style.cssText="max-width:760px;margin:0 auto 8px";
- sc.appendChild(hint);sc.appendChild(legend());sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden"}
+ sc.appendChild(hint);sc.appendChild(legend());sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden";pg.toStart(sc)}
 
 /* رسم مبسط للكلمة في رسائل الواتساب، لأن خطوط الهاتف لا تعرض كل علامات رسم ورش */
 const plain=t=>t.replace(/\u06D2/g,"ي").replace(/[^\u0621-\u063A\u0641-\u064A]/g,"");
@@ -177,7 +198,7 @@ function inline(root,name,env){
   bar.appendChild(btn("تغيير المقطع","btn alt",()=>{if(edit.firstChild)edit.textContent="";else chooser(edit,env,c,"اعتماد المقطع",()=>{env.fresh=true;run()})}));
   bar.appendChild(btn("أ−","btn alt",()=>pg.zoom(-3)));bar.appendChild(btn("أ+","btn alt",()=>pg.zoom(3)));
   sc.appendChild(pg);sc.onscroll=()=>POS[key]=sc.scrollTop;
-  [bar,edit,legend(),sc].forEach(x=>root.appendChild(x));sc.scrollTop=POS[key]||0};
+  [bar,edit,legend(),sc].forEach(x=>root.appendChild(x));if(POS[key]!=null)sc.scrollTop=POS[key];else pg.toStart(sc)};
  if(DATA){run();return}
  root.textContent="";root.appendChild(el("p","note","جارٍ تحميل المصحف…"));
  load().then(run).catch(()=>{root.textContent="";root.appendChild(el("p","note","تعذّر تحميل المصحف. تأكد من الإنترنت."));root.appendChild(btn("إعادة المحاولة","btn alt",()=>inline(root,name,env)))})}
