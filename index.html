@@ -530,6 +530,9 @@ body.typing .acs{padding-bottom:50vh!important;overflow-y:auto!important;align-i
 #v4.page h3,#v4.page .sgrp>:not([open]){display:none!important}
 #v4.page .sgrp:not(:has([open])){display:none}
 #v4.page details[open]>summary::after{content:"›"!important}
+
+/* إصلاح: الإعدادات صفحات لا نوافذ، فلا نقفل التمرير */
+body.pop{overflow:visible!important}body.pop::before{display:none!important}
 </style>
 </head>
 <body>
@@ -1291,7 +1294,7 @@ $("cfAdd").onclick=()=>{const nm=$("cfNm").value.replace(/\s+/g," ").trim(),t=$(
 $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;save();render();cfDraw()});
 
 /* ===== نافذة «ما الجديد» ===== */
-const WHATS=[ {v:"2027-01-29",t:"التصميم الجديد",i:["رأس عاجي وأزرار موحدة.","الإعدادات في مجموعات، وكل خيار في صفحة.","طالب واحد يملأ الشاشة أثناء التسميع."]}, {v:"2027-01-28",t:"الكتابة أسهل",i:["لا تكبّر الشاشة عند الكتابة.","تصعد الخانة فوق لوحة المفاتيح."]}, {v:"2027-01-27",t:"شاشة أهدأ",i:["قائمة الطلاب أبسط وأريح للعين.","حُذفت الزخرفة من خلفية الصفحات."]}, {v:"2027-01-26",t:"واجهة جديدة",i:["شاشة رئيسية: ملخص الحصة الفارطة وما يجب الاهتمام به وزر بدء الحصة.","شريط سفلي عائم.","أيقونات بدل الإيموجي."]},
+const WHATS=[ {v:"2027-01-30",t:"إصلاح التمرير",i:["التمرير يعمل بعد فتح الإعدادات."]}, {v:"2027-01-29",t:"التصميم الجديد",i:["رأس عاجي وأزرار موحدة.","الإعدادات في مجموعات، وكل خيار في صفحة.","طالب واحد يملأ الشاشة أثناء التسميع."]}, {v:"2027-01-28",t:"الكتابة أسهل",i:["لا تكبّر الشاشة عند الكتابة.","تصعد الخانة فوق لوحة المفاتيح."]}, {v:"2027-01-27",t:"شاشة أهدأ",i:["قائمة الطلاب أبسط وأريح للعين.","حُذفت الزخرفة من خلفية الصفحات."]}, {v:"2027-01-26",t:"واجهة جديدة",i:["شاشة رئيسية: ملخص الحصة الفارطة وما يجب الاهتمام به وزر بدء الحصة.","شريط سفلي عائم.","أيقونات بدل الإيموجي."]},
   {v:"2027-01-25",t:"زخرفة الزليج وبطاقة التسميع",i:["زخرفة زليج جديدة بدل النجمة.","حُذف زر × من بطاقة التسميع.","إصلاح مواضع التشكيل في المصحف على الآيفون."]},
   {v:"2027-01-24",t:"سبب فشل الإشعار",i:["إن تعذّر إرسال الإشعار تظهر الآن علة ذلك."]},
   {v:"2027-01-23",t:"صور الطلاب",i:["تحميل الصورة أقوى على أندرويد، وتظهر رسالة إن تعذّر."]},
@@ -1457,7 +1460,7 @@ $("examBtn").onclick=examOpen;
   [".exlog",x=>x.querySelector("button").click()],
   ["#examO",x=>x.querySelector("button").click()],
   ["#list .st.solo",x=>x.querySelector("[data-min]").click()],
-  [".mnu details[open]",x=>{x.open=false}]].filter(([q])=>document.querySelector(q)&&document.querySelector(q).offsetParent!==undefined);
+  [".mnu details[open]",x=>{x.open=false}],["#v4 .sgrp>details[open]",x=>{x.open=false}]].filter(([q])=>document.querySelector(q)&&document.querySelector(q).offsetParent!==undefined);
  const sync=()=>{if(skip)return;const n=layers().length;while(depth<n)history.pushState({hq:++depth},"");if(depth>n){skip=true;const d=depth-n;depth=n;history.go(-d)}};
  addEventListener("popstate",e=>{if(skip){skip=false;sync();return}depth=(e.state&&e.state.hq)||0;const top=layers()[0];if(top)tap(top[0],top[1]);sync()});
  new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","open"]});}
@@ -1905,6 +1908,8 @@ group("بطاقة التسميع",[$("cfd")]);
 group("حصة اليوم",[$("examBtn"),$("two"),$("twoN"),$("dlg")]);
 group("التطبيق",[det("bkx"),$("newBtn")]);
 old.forEach(e=>{if(!e.querySelector("button,input,select,details")&&!e.textContent.trim())e.remove()});
+/* مغادرة الإعدادات تغلق الصفحة المفتوحة */
+["t1","t2","t3","t4"].forEach(id=>$(id).addEventListener("click",()=>{v.querySelectorAll(".sgrp>details[open]").forEach(d=>d.open=false);v.classList.remove("page");document.body.classList.remove("pop")}));
 v.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{if(d.parentElement.classList.contains("sgrp")){v.classList.toggle("page",!!v.querySelector(".sgrp>details[open]"));window.scrollTo(0,0)}}));
 })();
 </script>
