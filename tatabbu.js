@@ -3,8 +3,7 @@
 const APP="https://cdn.jsdelivr.net/gh/TalqinApp/talqin-app@99f31f91d5c36425335e86ec7609bb7205308bea/web/ear/",
 DATA="https://cdn.jsdelivr.net/gh/TalqinApp/talqin-api@654c7b19186a5e82ab5b61fa74a0e7870fd877be/data/warsh/core/",
 HF="https://huggingface.co/TalqinApp/talqin-zipformer-warsh/resolve/v1.1/";
-let Q,key=[],W=null,ready=false,status="",session=0,on=false,ac,mic,node,who=null,marks={},cur=null,front=null,found=null,heard=null,bars=[],opt={};
-const enabled=()=>{try{return localStorage.getItem("hq_mic")==="1"}catch(e){return false}};
+let Q,key=[],W=null,ready=false,status="",session=0,on=false,ac,mic,node,who=null,marks={},cur=null,front=null,found=null,heard=null,bars=[],opt={},micP=null,want=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const where=i=>"سورة "+Q.surahs[Q.words[i][1]-1][1].trim()+(Q.words[i][2]?"، آية "+Q.words[i][2]:"");
 const say=t=>{status=t;draw()};
@@ -24,7 +23,7 @@ async function load(){
     W.onerror=()=>fail("تعذّر تشغيل المحرك.");
     W.onmessage=({data:d})=>{
       if(d.type==="progress")say("تنزيل النموذج (مرة واحدة): "+(d.loaded/1048576).toFixed(0)+" ميغا");
-      else if(d.type==="ready"){ready=true;say("جاهز")}
+      else if(d.type==="ready"){ready=true;say("جاهز");if(want)run()}
       else if(d.type==="error")fail("خطأ: "+d.message);
       else if(d.type==="out"&&d.session===session){JSON.parse(d.json).forEach(apply);repaint()}
     };
@@ -48,11 +47,31 @@ function apply(m){
   const p=m.type==="interim"&&m.word!=null?m.word:null;
   if(p!==null){const[,s,a]=Q.words[p];cur=key[p];document.querySelectorAll(".mus-pg").forEach(g=>g.showAt&&g.showAt(s,Math.max(1,a)))}
 }
+/* تُستدعى داخل الضغطة نفسها، لأن الآيفون لا يفتح المايك إلا بها */
+function arm(){
+  off();
+  ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  micP=navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+  micP.catch(()=>{});
+}
 async function start(){
-  try{
-    ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();
-    mic=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
-  }catch(e){say("تعذّر فتح المايك: اسمح به من إعدادات المتصفح.");return}
+  if(!micP)arm();
+  const p=micP;let m;
+  try{m=await p}catch(e){off();say("تعذّر فتح المايك: اسمح به من إعدادات المتصفح.");return}
+  if(p!==micP){m.getTracks().forEach(t=>t.stop());return}
+  mic=m;want=true;
+  if(ready)run();else{draw();load()}
+}
+/* يغلق المايك ولو لم يبدأ التتبع بعد */
+function off(){
+  want=false;
+  if(micP){micP.then(m=>m.getTracks().forEach(t=>t.stop()),()=>{});micP=null}
+  if(node){node.onaudioprocess=null;node.disconnect();node=null}
+  if(ac){ac.close();ac=null}
+}
+function run(){
+  want=false;
+  if(!bars.some(b=>b.root.isConnected&&b.who===who)){off();return}
   reset();
   let word=null,within=null;const c=opt.c;
   if(c){ /* البحث داخل سور المقطع، والبدء من أوله */
@@ -76,25 +95,22 @@ async function start(){
   src.connect(node);node.connect(ac.destination);on=true;say("أسمع…");
 }
 function stop(){
-  if(!on)return;on=false;node.onaudioprocess=null;node.disconnect();mic.getTracks().forEach(t=>t.stop());ac.close();
-  W.postMessage({type:"stop"});cur=null;say("متوقف");repaint();
+  const was=on;on=false;off();
+  if(was){W.postMessage({type:"stop"});cur=null;status="متوقف";repaint()}
+  draw();
 }
 function bar(root,o){
-  if(o.who!==who){stop();who=o.who;marks={};cur=front=found=heard=null}
+  who=o.who;opt=o;marks={};cur=front=found=heard=null;bars=[];
   const box=el("div");box.style.cssText="margin:4px 0;text-align:center";root.appendChild(box);
   const b={root:box,who:o.who,draw(){
-    box.textContent="";const lab=el("label"),ch=el("input");ch.type="checkbox";ch.checked=enabled();ch.style.width="auto";
-    lab.appendChild(ch);lab.appendChild(document.createTextNode(" تتبع بالمايك (تجريبي)"));box.appendChild(lab);
-    ch.onchange=()=>{try{localStorage.setItem("hq_mic",ch.checked?"1":"0")}catch(e){}if(ch.checked){opt=o;load();draw()}else{stop();reset();draw()}};
-    if(!ch.checked)return;
-    const go=el("button","btn",on?"أوقف":"استماع");go.type="button";go.disabled=!ready;go.style.marginInlineStart="8px";
-    go.onclick=()=>{if(on)stop();else{opt=o;start()}};box.appendChild(go);
+    box.textContent="";const go=el("button","btn",on||want?"أوقف":"استماع");go.type="button";
+    go.onclick=()=>{if(on||want)stop();else{arm();start()}};box.appendChild(go);
     box.appendChild(el("p","note",status+" · يكشف المتروك والقفز فقط، لا خطأ الكلمة أو الحركة."));
     /* دون مقطع: الشيخ يعتمد ما سُمع */
     if(o.accept&&found!==null){const a=Q.words[found],z=Q.words[heard],ok=el("button","btn alt","اعتمد المقطع: "+where(found)+" ← "+where(heard));ok.type="button";
       ok.onclick=()=>{stop();let f=[a[1],Math.max(1,a[2])],t=[z[1],Math.max(1,z[2])];if(t[0]<f[0]||(t[0]===f[0]&&t[1]<f[1]))t=f;o.accept({f,t})};box.appendChild(ok)}
   }};
-  bars.push(b);b.draw();if(enabled()&&!W){opt=o;load()}
+  bars.push(b);b.draw();if(o.auto)start();
 }
-window.Tatabbu={bar,paint,stop(){stop();reset();status=ready?"جاهز":status}};
+window.Tatabbu={bar,paint,arm,stop(){stop();reset();status=ready?"جاهز":""}};
 })();

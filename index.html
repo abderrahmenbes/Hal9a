@@ -836,28 +836,29 @@ function render(){sortNames();
    const bk=c.querySelector("[data-min]");bk.textContent="رجوع";bk.setAttribute("aria-label","رجوع");
    const pv=prevHifz(n,ek),pl=document.createElement("div");pl.className="prevh";pl.textContent=pv?"السابق: "+pv.t+" · "+pv.d:"السابق: لا يوجد";c.querySelector(".top").after(pl);{const sl=document.createElement("span");sl.style.display="none";pl.appendChild(sl);seenLine(sl,n,ek)}
    ["wird","hifz"].forEach(slot=>{const h=c.querySelector('[data-blk="'+slot+'"] .sec[data-l]');if(!h)return;
-    const b=document.createElement("button"),mb=document.createElement("div"),k=key+"|"+slot;b.type="button";b.className="btn alt";b.style.cssText="width:100%;margin-bottom:8px";mb.className="cmus";mb.dataset.slot=slot;h.after(b,mb);
+    const b=document.createElement("button"),mb=document.createElement("div"),k=key+"|"+slot;b.type="button";b.className="btn alt";b.style.cssText="width:100%;margin-bottom:8px";mb.className="cmus";mb.dataset.slot=slot;
+     /* الاستماع التلقائي: مصحف بملء الشاشة على مقطع الخانة، ودونه يتعرّف على الموضع */
+     const lb=document.createElement("button");lb.type="button";lb.className="btn alt lsn";lb.style.cssText=b.style.cssText;lb.textContent="الاستماع التلقائي (تجريبي)";h.after(b,lb,mb);
+     lb.onclick=()=>{if(!window.Tatabbu||!window.Mushaf||!Mushaf.listen){alert("ارفع ملفي mushaf.js و tatabbu.js");return}
+      const r=D[n],L=(slot==="wird"?wl(r):[{s:r.hs,a:r.ha,b:r.hb},...(r.hx||[])]).filter(x=>x.s);
+      Mushaf.listen(n,{slot:slot==="wird"?"curW":"cur",list:L,picked:P2=>{if(slot==="wird")r.w=P2;else{const [x,...rest]=P2;r.hs=x.s;r.ha=x.a;r.hb=x.b;r.hx=rest;delete r.hu}r.abs=false;save();render()},get:()=>P(n),save,day:()=>bd(ek),key:()=>ek})};
     const paint=fresh=>{const on=!!MOPEN[k];
-     [...h.parentNode.children].forEach(e=>{if(e!==h&&e!==b&&e!==mb&&!e.classList.contains("chips"))e.style.display=on?"none":""});b.textContent=on?"إخفاء المصحف":"إظهار المصحف";b.setAttribute("aria-expanded",on);mb.style.marginBottom=on?"10px":"0";mb.textContent="";
+     [...h.parentNode.children].forEach(e=>{if(e!==h&&e!==b&&e!==lb&&e!==mb&&!e.classList.contains("chips"))e.style.display=on?"none":""});b.textContent=on?"إخفاء المصحف":"إظهار المصحف";b.setAttribute("aria-expanded",on);mb.style.marginBottom=on?"10px":"0";mb.textContent="";
      if(!on)return;if(window.Mushaf&&Mushaf.inline)Mushaf.inline(mb,n,{fresh,slot:slot==="wird"?"curW":"cur",picked:L=>{const r=D[n];if(!r)return;
       if(slot==="wird")r.w=L;else{const [x,...rest]=L;r.hs=x.s;r.ha=x.a;r.hb=x.b;r.hx=rest;delete r.hu}r.abs=false;save();upd()},get:()=>P(n),save,day:()=>bd(ek),key:()=>ek});else mb.textContent="ارفع ملف mushaf.js الجديد ليظهر المصحف."};
     b.onclick=()=>{MOPEN[k]=!MOPEN[k];if(MOPEN[k])paint(true);else{const y=c.scrollTop;render();const z=document.querySelector(".st.solo");if(z)z.scrollTop=y}};paint(false)});
    if(draft){const shown={};HK.forEach(f=>shown[f]=D[n][f]);HK.forEach(f=>{if(had[f]===undefined)delete D[n][f];else D[n][f]=had[f]});
     const hh=c.querySelector('[data-blk="hifz"] .sec[data-l]');let tag=null;if(hh){tag=document.createElement("p");tag.className="note";tag.textContent="من المرة السابقة، عدّلها إن قرأ غيرها.";hh.after(tag)}
-    let used=false;const commit=e=>{const t=e.target,inH=t.closest('[data-blk="hifz"]')&&!t.closest(".cmus")&&!t.closest("[aria-expanded]");
+    let used=false;const commit=e=>{const t=e.target,inH=t.closest('[data-blk="hifz"]')&&!t.closest(".cmus")&&!t.closest("[aria-expanded]")&&!t.closest(".lsn");
      if(used||!(inH||t.closest(".cg:not(.wcg) .chip,[data-next],[data-wa]")))return;used=true;PREDONE[key]=1;if(tag)tag.remove();
      if(noHifz(D[n])){HK.forEach(f=>{if(shown[f]!==undefined)D[n][f]=shown[f]});save();upd()}};
     c.addEventListener("click",commit,true);c.addEventListener("input",commit,true)}
    /* تبويبات: قسم واحد في كل مرة */
-   let trk=null;if(window.Tatabbu&&window.Mushaf){trk=document.createElement("div");trk.className="fld";trk.dataset.blk="track";trk.innerHTML='<div class="sec">التتبع</div><div class="cmus"></div>';c.querySelector(".flds").appendChild(trk)}
-    /* تبويب التتبع: مصحفه ومايكه وحده، ويتوقف المايك عند الخروج منه */
-    const trkShow=on=>{if(!trk)return;const mb=trk.querySelector(".cmus");if(!on){Tatabbu.stop();mb.textContent="";return}
-     if(mb.firstChild)return;Mushaf.inline(mb,n,{mic:true,slot:"cur",picked:L=>{const r=D[n];if(!r)return;const [x,...rest]=L;r.hs=x.s;r.ha=x.a;r.hb=x.b;r.hx=rest;delete r.hu;r.abs=false;save();upd()},get:()=>P(n),save,day:()=>bd(ek),key:()=>ek})};
-    {const bl=[...c.querySelector(".flds").children];bl.forEach((x,i)=>{if(!x.dataset.blk)x.dataset.blk="f"+i});if(bl.length>1){const bar=document.createElement("div");bar.className="ctabs";
+   {const bl=[...c.querySelector(".flds").children];bl.forEach((x,i)=>{if(!x.dataset.blk)x.dataset.blk="f"+i});if(bl.length>1){const bar=document.createElement("div");bar.className="ctabs";
     /* في تبويب الورد يأخذ «أتم/لم يتم» مكان «حفظ/لم يحفظ» */
     const fl=c.querySelector(".flds"),g=[...c.querySelectorAll(".chips.cg")].find(x=>!fl.contains(x)),wc=fl.querySelector('[data-blk="wird"] .chips.cg');
     if(g&&wc){wc.classList.add("wcg");g.after(wc)}
-    const show=id=>{TAB[key]=id;if(g&&wc){const w=id==="wird";g.style.setProperty("display",w?"none":"",w?"important":"");wc.style.setProperty("display",w?"":"none",w?"":"important");}bl.forEach((x,i)=>{const on=x.dataset.blk===id;x.style.display=on?"":"none";bar.children[i].className=on?"btn":"btn alt";bar.children[i].setAttribute("aria-pressed",on)});trkShow(id==="track")};
+    const show=id=>{TAB[key]=id;if(g&&wc){const w=id==="wird";g.style.setProperty("display",w?"none":"",w?"important":"");wc.style.setProperty("display",w?"":"none",w?"":"important");}bl.forEach((x,i)=>{const on=x.dataset.blk===id;x.style.display=on?"":"none";bar.children[i].className=on?"btn":"btn alt";bar.children[i].setAttribute("aria-pressed",on)})};
     bl.forEach(x=>{const h=x.querySelector(".sec[data-l]")||x.querySelector(".sec"),b=document.createElement("button");b.type="button";b.textContent=h?h.textContent.trim():x.dataset.blk;if(h)h.style.display="none";b.onclick=()=>show(x.dataset.blk);bar.appendChild(b)});
     c.querySelector(".flds").before(bar);const ids=bl.map(x=>x.dataset.blk);show(ids.includes(TAB[key])?TAB[key]:ids.includes("hifz")?"hifz":ids[0])}}}});
  if(!L.children.length)L.innerHTML='<p class="note">اضغط «التسميع» واكتب اسم الطالب.</p>';
@@ -1304,6 +1305,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+  {v:"2026-12-30.11",t:"الاستماع التلقائي",i:["زر «الاستماع التلقائي (تجريبي)» تحت «إظهار المصحف».","يملأ المصحف الشاشة ويبدأ الاستماع مباشرة."]},
   {v:"2026-12-30.10",t:"بطاقة التسميع",i:["في تبويب الورد يظهر «أتم/لم يتم» وحده، وفي غيره «حفظ/لم يحفظ» وحده.","التتبع بالمايك صار في تبويب مستقل «التتبع»."]},
   {v:"2026-12-30.09",t:"تتبع التلاوة بالمايك (تجريبي)",i:["مفتاح «تتبع بالمايك» في بطاقة التسميع، وهو مطفأ حتى تشغّله.","يظلّل ما قُرئ، ويلوّن ما قد يكون تُرك، ولا يسجل أي خطأ من نفسه.","دون تحديد مقطع يتعرّف على الموضع، ثم تعتمده أنت."]},
   {v:"2026-12-30.08",t:"صفحات المصحف",i:["الصفحة تظهر كاملة دون تمرير.","اسحب يمينًا أو يسارًا لتقليب الصفحات.","زر ملء الشاشة داخل البطاقة."]},

@@ -174,12 +174,12 @@ function page(env,c,key){
 function legend(){const d=el("div","mus-lg");NEW.forEach(t=>{const i=el("span",null,TY[t]);i.style.borderColor=CLR[t];d.appendChild(i)});return d}
 
 /* عرض المقطع وحده */
-function view(env,name,c,onClose){
+function view(env,name,c,onClose,mic){
  css();const ov=el("div","mus-ov"),top=el("div","mus-top"),sc=el("div","mus-sc"),pg=page(env,c,"v"+name+JSON.stringify(c));
  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
  const ti=el("div");ti.style.minWidth="0";ti.appendChild(el("b",null,name));ti.appendChild(el("small",null,rangeTxt(c)+" · ورش"));
- top.appendChild(ti);top.appendChild(btn("إغلاق","btn",()=>{ov.remove();document.body.style.overflow="";if(onClose)onClose()}));
- if(window.Tatabbu&&env.mic)Tatabbu.bar(sc,{who:name+(env.slot||""),c});sc.appendChild(legend());sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden";pg.fit()}
+ top.appendChild(ti);top.appendChild(btn("إغلاق","btn",()=>{ov.remove();document.body.style.overflow="";if(mic)Tatabbu.stop();if(onClose)onClose()}));
+ if(mic)Tatabbu.bar(sc,mic);sc.appendChild(legend());sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden";pg.fit()}
 
 /* رسم مبسط للكلمة في رسائل الواتساب، لأن خطوط الهاتف لا تعرض كل علامات رسم ورش */
 const plain=t=>t.replace(/\u06D2/g,"ي").replace(/[^\u0621-\u063A\u0641-\u064A]/g,"");
@@ -210,16 +210,14 @@ function inline(root,name,env){
  css();
  const run=()=>{root.textContent="";const c=(env.get().mus||{})[env.slot||"cur"];
   const edit=el("div");
-  const mic=window.Tatabbu&&env.mic;
-  if(!c){if(mic)Tatabbu.bar(root,{who:name+(env.slot||""),c:null,accept:x=>{const m=mus(env);m[env.slot||"cur"]=x;env.save();env.fresh=true;run()}});root.appendChild(el("p","note","حدّد مقطع هذا الطالب:"));root.appendChild(edit);chooser(edit,env,{f:[1,1],t:[1,7]},"عرض المقطع",()=>{env.fresh=true;run()});return}
+  if(!c){root.appendChild(el("p","note","حدّد مقطع هذا الطالب:"));root.appendChild(edit);chooser(edit,env,{f:[1,1],t:[1,7]},"عرض المقطع",()=>{env.fresh=true;run()});return}
   if(env.fresh&&env.picked){env.fresh=false;const P=[];for(let s=c.f[0];s<=c.t[0];s++)P.push({s,a:String(s===c.f[0]?c.f[1]:1),b:String(s===c.t[0]?c.t[1]:DATA.a[s-1].length)});env.picked(P)}
   const bar=el("div","mus-bar"),key=name+(env.slot||"")+JSON.stringify(c),pg=page(env,c,key),sc=el("div","mus-in");
   bar.appendChild(el("small",null,rangeTxt(c)));
   bar.appendChild(btn("تغيير المقطع","btn alt",()=>{if(edit.firstChild)edit.textContent="";else chooser(edit,env,c,"اعتماد المقطع",()=>{env.fresh=true;run()})}));
   bar.appendChild(btn("ملء الشاشة","btn alt",()=>{POS["v"+name+JSON.stringify(c)]=POS[key];view(env,/^exam/.test(name)?"الاختبار":name,c,run)}));
   sc.appendChild(pg);
-  root.appendChild(bar);root.appendChild(edit);if(mic)Tatabbu.bar(root,{who:name+(env.slot||""),c});
-  [legend(),sc].forEach(x=>root.appendChild(x));pg.fit()};
+  [bar,edit,legend(),sc].forEach(x=>root.appendChild(x));pg.fit()};
  if(DATA){run();return}
  root.textContent="";root.appendChild(el("p","note","جارٍ تحميل المصحف…"));
  load().then(run).catch(()=>{root.textContent="";root.appendChild(el("p","note","تعذّر تحميل المصحف. تأكد من الإنترنت."));root.appendChild(btn("إعادة المحاولة","btn alt",()=>inline(root,name,env)))})}
@@ -250,5 +248,16 @@ function draw(root,name,env){
    const ac=el("div","acts");ac.appendChild(btn("عرض في المصحف","btn alt",()=>show({f:[x.s,x.a],t:[x.s,x.a]})));r.appendChild(ac);d.appendChild(r)})}
  root.appendChild(d)}
 
-window.Mushaf={box,inline};
+/* الاستماع التلقائي: ملء الشاشة مباشرة */
+function listen(name,env){
+ Tatabbu.arm();css();
+ load().then(()=>{
+  const n=s=>DATA.a[s-1].length,L=env.list;
+  const c=L.length?{f:[+L[0].s,+L[0].a||1],t:[+L[L.length-1].s,+L[L.length-1].b||n(+L[L.length-1].s)]}:(env.get().mus||{})[env.slot]||null;
+  let ov;
+  const mic={who:name+env.slot,c,auto:true,accept:c?null:x=>{mus(env)[env.slot]=x;env.save();const P=[];for(let s=x.f[0];s<=x.t[0];s++)P.push({s,a:String(s===x.f[0]?x.f[1]:1),b:String(s===x.t[0]?x.t[1]:n(s))});
+   document.body.style.overflow="";ov.remove();Tatabbu.stop();env.picked(P)}};
+  view(env,name,c||{f:[1,1],t:[114,n(114)]},null,mic);ov=document.body.lastElementChild;
+ }).catch(()=>{Tatabbu.stop();alert("تعذّر تحميل المصحف. تأكد من الإنترنت.")})}
+window.Mushaf={box,inline,listen};
 })();
