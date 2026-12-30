@@ -475,6 +475,18 @@ input,#list select{font-size:14px}
 #rost:not(:has(#rgrid button)) #redit{margin:0!important;min-height:0;padding:6px;font-size:13px}
 #list .note.miss{font-size:12px;padding:4px 8px;line-height:1.5}
 }
+
+/* ===== تصميم 30/12: محراب ===== */
+.tabs.nav{left:12px!important;right:12px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;max-width:520px!important;margin:0 auto!important;border:1px solid var(--line)!important;border-radius:30px!important;padding:5px!important;box-shadow:0 8px 24px #0003!important}
+.tabs.nav .tab{border-radius:24px!important;flex-direction:column!important;gap:2px!important;font-size:12px;min-height:52px!important}
+.bar{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important;left:12px;right:12px;border-radius:22px;border:1px solid var(--line)}
+body{padding-bottom:160px}
+.stat,.hsq{text-align:center}
+body.homeOn #v1>:not(#home),body.homeOn .bar,body.homeOn #stat,body.homeOn #bkn{display:none!important}
+#home h3{font-size:14px;color:var(--mute);margin:14px 4px 6px}
+.hsq{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.hsq div{background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:14px 4px}.hsq b{display:block;font-size:26px}
+.hrow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:8px}.hrow small{display:block;color:var(--mute)}
+#hgo{width:100%;margin-top:14px;border-radius:99px;padding:16px;font-size:20px}
 </style>
 </head>
 <body>
@@ -509,17 +521,17 @@ input,#list select{font-size:14px}
 </div>
 <div id="v2" style="display:none"></div>
 <div id="v3" style="display:none"></div>
-<div id="v4" style="display:none"><div class="pgt">الإعدادات</div><div class="mcard"><div class="twobox" style="margin:0"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div></div><div class="mnu"><button id="examBtn" type="button" class="btn" style="width:100%">📝 اختبار طالب</button></div><div class="mnu"><details id="cfd"><summary><span class="mi">🧩</span><span class="mt"><b>حقول البطاقة</b><small>الورد والمحفوظ والتحضير وحقول جديدة</small></span></summary><div class="mb"><p class="note" style="margin:6px 0 10px">كل ما تغيّره هنا يظهر في بطاقة التسميع دائمًا. «ظاهر» يعني يبقى في البطاقة، و«مخفي» يخفيه مع حفظ بياناته. وحذف الحقل نهائي.</p><div id="cfl"></div><div class="sec" style="margin-top:14px">إضافة حقل جديد</div><input type="text" id="cfNm" placeholder="اسم الحقل، مثل: التجويد" autocomplete="off"><select id="cfTy"><option value="text">نص حر</option><option value="num">رقم</option><option value="choice">خيارات للاختيار</option><option value="surah">سورة وآيات</option></select><input type="text" id="cfEx" placeholder="" autocomplete="off" style="display:none"><button class="btn" id="cfAdd" type="button" style="width:100%;margin-top:8px">إضافة الحقل</button><p class="note" id="cfMsg"></p><button class="btn alt" id="cfRs" type="button" style="width:100%;margin-top:6px">استعادة الحقول الأصلية</button></div></details><details><summary><span class="mi">👥</span><span class="mt"><b>أسماء الطلاب</b><small>إضافة الأسماء وتعديلها</small></span></summary><div class="mb">
+<div id="v4" style="display:none"><div class="pgt">الإعدادات</div><div class="mcard"><div class="twobox" style="margin:0"><button class="btn alt" id="two" type="button" style="width:100%">إضافة حصة ثانية لهذا اليوم</button><p class="note" id="twoN" style="margin:6px 0 0"></p></div></div><div class="mnu"><button id="examBtn" type="button" class="btn" style="width:100%"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></svg> اختبار طالب</button></div><div class="mnu"><details id="cfd"><summary><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><line x1="21" x2="14" y1="4" y2="4" /> <line x1="10" x2="3" y1="4" y2="4" /> <line x1="21" x2="12" y1="12" y2="12" /> <line x1="8" x2="3" y1="12" y2="12" /> <line x1="21" x2="16" y1="20" y2="20" /> <line x1="12" x2="3" y1="20" y2="20" /> <line x1="14" x2="14" y1="2" y2="6" /> <line x1="8" x2="8" y1="10" y2="14" /> <line x1="16" x2="16" y1="18" y2="22" /></svg></span><span class="mt"><b>حقول البطاقة</b><small>الورد والمحفوظ والتحضير وحقول جديدة</small></span></summary><div class="mb"><p class="note" style="margin:6px 0 10px">كل ما تغيّره هنا يظهر في بطاقة التسميع دائمًا. «ظاهر» يعني يبقى في البطاقة، و«مخفي» يخفيه مع حفظ بياناته. وحذف الحقل نهائي.</p><div id="cfl"></div><div class="sec" style="margin-top:14px">إضافة حقل جديد</div><input type="text" id="cfNm" placeholder="اسم الحقل، مثل: التجويد" autocomplete="off"><select id="cfTy"><option value="text">نص حر</option><option value="num">رقم</option><option value="choice">خيارات للاختيار</option><option value="surah">سورة وآيات</option></select><input type="text" id="cfEx" placeholder="" autocomplete="off" style="display:none"><button class="btn" id="cfAdd" type="button" style="width:100%;margin-top:8px">إضافة الحقل</button><p class="note" id="cfMsg"></p><button class="btn alt" id="cfRs" type="button" style="width:100%;margin-top:6px">استعادة الحقول الأصلية</button></div></details><details><summary><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg></span><span class="mt"><b>أسماء الطلاب</b><small>إضافة الأسماء وتعديلها</small></span></summary><div class="mb">
 
 <textarea id="names" aria-label="الأسماء، اسم في كل سطر"></textarea>
 <button class="btn" id="saveNames">حفظ الأسماء</button>
 <p class="note">اسم في كل سطر.</p>
-</div></details><details id="cdd"><summary><span class="mi">📅</span><span class="mt"><b>أيام الدراسة والعطلة</b><small>تحديد أيام الدراسة وفترات العطلة</small></span></summary><div class="mb"><p class="note">الأيام غير المحددة ليست أيام دراسة، ولا يُحسب فيها غياب.</p><div id="cdl" class="chips"></div>
+</div></details><details id="cdd"><summary><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="M8 14h.01" /> <path d="M12 14h.01" /> <path d="M16 14h.01" /> <path d="M8 18h.01" /> <path d="M12 18h.01" /> <path d="M16 18h.01" /></svg></span><span class="mt"><b>أيام الدراسة والعطلة</b><small>تحديد أيام الدراسة وفترات العطلة</small></span></summary><div class="mb"><p class="note">الأيام غير المحددة ليست أيام دراسة، ولا يُحسب فيها غياب.</p><div id="cdl" class="chips"></div>
 <div class="sec" style="margin-top:16px">العطلة الدراسية</div><p class="note">في العطلة تتغير أيام التدريس. أضف فترة العطلة ثم حدّد أيام التدريس خلالها (مثلًا 5 أيام).</p>
 <div id="vacList"></div>
 <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin:8px 0"><span class="note" style="margin:0">من</span><input type="date" id="vf" style="min-width:0;width:100%"><span class="note" style="margin:0">إلى</span><input type="date" id="vt" style="min-width:0;width:100%"></div>
 <button class="btn alt" id="vadd" type="button" style="width:100%">إضافة فترة عطلة</button>
-<div class="sec" style="margin-top:14px">أيام التدريس أثناء العطلة</div><div id="vcl" class="chips"></div><p class="note" id="vcn"></p></div></details><details id="dlg"><summary><span class="mi">🗂️</span><span class="mt"><b>سجل الأيام</b><small>تصحيح يوم سابق أو حذفه</small></span></summary><div class="mb"><p class="note">افتح يومًا لتصحيحه أو احذفه.</p><div id="dlist"></div></div></details><details><summary><span class="mi">🎨</span><span class="mt"><b>اسم الحلقة والمظهر</b><small>تغيير الاسم واللون وتثبيت التطبيق</small></span></summary><div class="mb"><p class="note" id="whoami" style="margin:10px 0 0"></p><div class="acts" style="margin-top:10px"><button class="btn" id="setupBtn" type="button">تغيير الاسم واللون</button><button class="btn alt" id="instBtn" type="button" style="display:none">تثبيت التطبيق</button></div></div></details><details><summary><span class="mi">💾</span><span class="mt"><b>نسخة احتياطية والحساب</b><small>تصدير واستعادة وتسجيل الخروج</small></span></summary><div class="mb"><div class="acts" style="margin-top:10px"><button class="btn" id="bkx" type="button">تصدير نسخة احتياطية</button><label class="btn alt" for="bki">استعادة من نسخة</label><input type="file" id="bki" accept=".json,application/json" hidden></div><p class="note">صدّر نسخة كل أسبوع. الاستعادة تدمج النسخة مع بياناتك.</p><div class="acts"><button class="btn alt" id="lo" type="button">الحسابات وتسجيل الخروج</button></div></div></details><button class="btn alt" id="newBtn" type="button" style="width:100%;margin-top:12px">ما الجديد في الموقع</button></div></div>
+<div class="sec" style="margin-top:14px">أيام التدريس أثناء العطلة</div><div id="vcl" class="chips"></div><p class="note" id="vcn"></p></div></details><details id="dlg"><summary><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></svg></span><span class="mt"><b>سجل الأيام</b><small>تصحيح يوم سابق أو حذفه</small></span></summary><div class="mb"><p class="note">افتح يومًا لتصحيحه أو احذفه.</p><div id="dlist"></div></div></details><details><summary><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></svg></span><span class="mt"><b>اسم الحلقة والمظهر</b><small>تغيير الاسم واللون وتثبيت التطبيق</small></span></summary><div class="mb"><p class="note" id="whoami" style="margin:10px 0 0"></p><div class="acts" style="margin-top:10px"><button class="btn" id="setupBtn" type="button">تغيير الاسم واللون</button><button class="btn alt" id="instBtn" type="button" style="display:none">تثبيت التطبيق</button></div></div></details><details><summary><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 12a9 3 0 0 0 5 2.69" /> <path d="M21 9.3V5" /> <path d="M3 5v14a9 3 0 0 0 6.47 2.88" /> <path d="M12 12v4h4" /> <path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16" /></svg></span><span class="mt"><b>نسخة احتياطية والحساب</b><small>تصدير واستعادة وتسجيل الخروج</small></span></summary><div class="mb"><div class="acts" style="margin-top:10px"><button class="btn" id="bkx" type="button">تصدير نسخة احتياطية</button><label class="btn alt" for="bki">استعادة من نسخة</label><input type="file" id="bki" accept=".json,application/json" hidden></div><p class="note">صدّر نسخة كل أسبوع. الاستعادة تدمج النسخة مع بياناتك.</p><div class="acts"><button class="btn alt" id="lo" type="button">الحسابات وتسجيل الخروج</button></div></div></details><button class="btn alt" id="newBtn" type="button" style="width:100%;margin-top:12px">ما الجديد في الموقع</button></div></div>
 
 </main>
 <div class="bar">
@@ -654,7 +666,7 @@ function showSummary(){const old=$("sumo");if(old)old.remove();const D=dayData()
  const ab=$("sAb");if(ab)ab.onclick=()=>{close();AM=true;amDraw();const m=$("amp");if(m)m.scrollIntoView({behavior:"smooth",block:"center"})};
  $("sX").onclick=close}
 /* إشعار الأولياء بعد إنهاء الحصة: نرفع البيانات أولًا ثم نطلب الإرسال */
-async function notifyParents(k){if(!SB||!SB.functions)return;const el=document.createElement("p");el.className="note";el.id="ntf";const say=t=>{el.textContent="🔔 "+t};
+async function notifyParents(k){if(!SB||!SB.functions)return;const el=document.createElement("p");el.className="note";el.id="ntf";const say=t=>{el.textContent=""+t};
  const box=document.querySelector("#sumo .acp");if(box)box.insertBefore(el,box.querySelector(".sec"));say("جارٍ إشعار الأولياء…");
  try{await flush();if(isDirty())return say("لم يُرسل الإشعار: تعذّر رفع البيانات. تأكد من الإنترنت ثم اضغط «إنهاء الحصة» مرة أخرى.");
   const {data,error}=await SB.functions.invoke("notify",{body:{k}});if(error||!data)throw error||0;
@@ -694,7 +706,7 @@ function prevRaw(n,ek){for(const k of Object.keys(S.days).filter(k=>k<ek).sort()
 async function seenLine(el,n,ek){if(!SB||!CUID)return;const k=Object.keys(S.days).filter(k=>k<ek&&S.days[k][n]).sort().pop();if(!k)return;
  const {data,error}=await SB.from("parent_codes").select("seen").eq("user_id",CUID).eq("student",n).maybeSingle();if(error||!data)return;
  const at=data.seen?new Date(data.seen):null,ok=at&&at.getTime()>=(S.days[k][n].t||0),d=k.slice(8,10)+"/"+k.slice(5,7);
- el.textContent=ok?" · ✅ اطّلع الولي":" · ⚠️ لم يطّلع الولي";el.title="نتيجة "+d;el.style.display="inline"}
+ el.textContent=ok?" · اطّلع الولي":" · لم يطّلع الولي";el.title="نتيجة "+d;el.style.display="inline"}
 function render(){sortNames();
  const L=$("list");L.innerHTML="";document.body.classList.remove("solo");const D=dayData(),dk=$("d").value,ek=curKey();
  if(STEPKEY!==ek){STEPKEY=ek;STEP=S.names.some(n=>D[n])?"rec":"att"}if(STEP==="rec"&&!S.names.some(n=>D[n]&&!D[n].abs))STEP="att";
@@ -775,7 +787,7 @@ function render(){sortNames();
    ["wird","hifz"].forEach(slot=>{const h=c.querySelector('[data-blk="'+slot+'"] .sec[data-l]');if(!h)return;
     const b=document.createElement("button"),mb=document.createElement("div"),k=key+"|"+slot;b.type="button";b.className="btn alt";b.style.cssText="width:100%;margin-bottom:8px";mb.className="cmus";mb.dataset.slot=slot;h.after(b,mb);
     const paint=fresh=>{const on=!!MOPEN[k];
-     [...h.parentNode.children].forEach(e=>{if(e!==h&&e!==b&&e!==mb&&!e.classList.contains("chips"))e.style.display=on?"none":""});b.textContent=on?"إخفاء المصحف":"📖 إظهار المصحف";b.setAttribute("aria-expanded",on);mb.style.marginBottom=on?"10px":"0";mb.textContent="";
+     [...h.parentNode.children].forEach(e=>{if(e!==h&&e!==b&&e!==mb&&!e.classList.contains("chips"))e.style.display=on?"none":""});b.textContent=on?"إخفاء المصحف":"إظهار المصحف";b.setAttribute("aria-expanded",on);mb.style.marginBottom=on?"10px":"0";mb.textContent="";
      if(!on)return;if(window.Mushaf&&Mushaf.inline)Mushaf.inline(mb,n,{fresh,slot:slot==="wird"?"curW":"cur",picked:L=>{const r=D[n];if(!r)return;
       if(slot==="wird")r.w=L;else{const [x,...rest]=L;r.hs=x.s;r.ha=x.a;r.hb=x.b;r.hx=rest;delete r.hu}r.abs=false;save();upd()},get:()=>P(n),save,day:()=>bd(ek),key:()=>ek});else mb.textContent="ارفع ملف mushaf.js الجديد ليظهر المصحف."};
     b.onclick=()=>{MOPEN[k]=!MOPEN[k];if(MOPEN[k])paint(true);else{const y=c.scrollTop;render();const z=document.querySelector(".st.solo");if(z)z.scrollTop=y}};paint(false)});
@@ -868,7 +880,7 @@ function plist(){const v=$("v2");v.innerHTML='<div style="display:flex;gap:8px;m
   S.names.filter(n=>!q||nz(n).includes(q)).forEach(n=>{const p=S.profiles[n]||{},s=stats(n),b=document.createElement("button");b.type="button";b.className="pc";
    b.innerHTML='<span class="av"></span><span class="pn"></span><span class="pm"></span>';
    const av=b.children[0];if(p.photo){const i=new Image();i.src=p.photo;av.appendChild(i)}else av.textContent=n.charAt(0);
-   b.children[1].textContent=n;{const g=mprog(n).hz;b.children[2].textContent=(s.pp==null?"":"حضور "+s.pp+"%")+(g?" · حفظ "+fx(g)+" حزب":"")+((p.warn&&p.warn.length)?" · ⚠ "+p.warn.length:"")}
+   b.children[1].textContent=n;{const g=mprog(n).hz;b.children[2].textContent=(s.pp==null?"":"حضور "+s.pp+"%")+(g?" · حفظ "+fx(g)+" حزب":"")+((p.warn&&p.warn.length)?" · "+p.warn.length:"")}
    b.onclick=()=>pdetail(n);L.appendChild(b)})};
  $("pq").addEventListener("input",draw);draw();waitInit();rosterInit();
  $("pa").onclick=()=>{const b=$("pnew");b.style.display=b.style.display==="none"?"block":"none";if(b.style.display==="block")$("pnn").focus()};
@@ -882,12 +894,12 @@ function tidy(v){const card=v.children[1],main=[...card.children],heads=main.fil
  const lists=["a","w","e"].map(k=>up(id(k+"l"))),cert=up(id("ct"));
  const fold=(t,items)=>{const d=document.createElement("details");d.className="pf";const m=document.createElement("summary");m.textContent=t;d.append(m,...items);v.appendChild(d)};
  const info=[card.querySelector("#av").parentNode,card.querySelector(".g")];
- fold("📖 الحفظ والمصحف",[...prg,...mus]);
- fold("👪 ولي الأمر",[...par,id("wam")]);
- fold("🏅 الإنجازات والإنذارات والاختبارات",lists);
- fold("📄 التقارير والشهادة",[id("rw").parentNode,id("pdf"),id("pn2"),id("pv"),cert]);
- fold("🪪 بطاقة الحضور",rf);
- fold("✏️ بيانات الطالب",[...info,id("del"),id("del").nextElementSibling])}
+ fold("الحفظ والمصحف",[...prg,...mus]);
+ fold("ولي الأمر",[...par,id("wam")]);
+ fold("الإنجازات والإنذارات والاختبارات",lists);
+ fold("التقارير والشهادة",[id("rw").parentNode,id("pdf"),id("pn2"),id("pv"),cert]);
+ fold("بطاقة الحضور",rf);
+ fold("بيانات الطالب",[...info,id("del"),id("del").nextElementSibling])}
 function pdetail(n){const p=P(n),v=$("v2");
  const sec=(id,t,ph)=>'<div class="st"><div class="sec">'+t+'</div><div id="'+id+'l"></div><div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="'+id+'t" placeholder="'+ph+'"><button class="btn" id="'+id+'a" type="button">إضافة</button></div></div>';
  v.innerHTML='<button class="add" id="bk" type="button">← رجوع إلى القائمة</button><div class="st"><div class="top"><span class="nm"></span></div><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div class="av big" id="av"></div><label class="btn alt" for="ph">صورة الطالب</label><input type="file" id="ph" accept="image/*" hidden></div><div class="g"><div class="full"><small>مكان الإقامة</small><input type="text" id="wil"></div><div><small>تاريخ الميلاد</small><input type="date" id="bd"></div><div><small>تاريخ الانضمام</small><input type="date" id="jd"></div><div><small>هاتف ولي الأمر</small><input type="tel" inputmode="tel" id="tel" placeholder="0555 00 00 00"></div></div><p class="note" id="stt"></p><div class="kps" id="hfs"></div><div class="sec">المحفوظ (المصحف)</div><div id="musBox"></div><div class="sec">بطاقة الحضور</div><div id="rfBox"></div><div class="sec">ولي الأمر</div><div id="parBox"></div><div class="sec">تقدّم الحفظ</div><div class="g3m"><div><small>أحزاب كاملة (0–60)</small><input type="number" inputmode="numeric" min="0" max="60" id="mh"></div><div><small>أرباع إضافية (0–3)</small><input type="number" inputmode="numeric" min="0" max="3" id="mq"></div><div><small>ثمن إضافي (0–1)</small><input type="number" inputmode="numeric" min="0" max="1" id="mt"></div></div><div id="pgb"></div></div>'+sec("a","الإنجازات","مثال: ختم جزء عمّ")+sec("w","الإنذارات","سبب الإنذار")+sec("e","الاختبارات","مثال: اختبار الحزب 5")+'<div class="st"><div class="sec">شهادة تقدير</div><div class="g"><div class="full"><small>نوع الشهادة</small><select id="ct"><option value="h">إتمام حزب</option><option value="e">اجتياز اختبار</option><option value="c">تقدير وتميّز (نص حر)</option></select></div><div class="full"><small id="cl">رقم الحزب</small><input type="text" id="cv2"></div><div class="full" id="cg" style="display:none"><small>الدرجة أو التقدير</small><input type="text"></div><div><small>الشيخ (التوقيع)</small><input type="text" id="csh"></div><div><small>اسم الحلقة</small><input type="text" id="cci"></div></div><p class="note" id="cn2"></p><button class="btn" id="cbtn" type="button" style="width:100%;margin-top:6px">إصدار الشهادة PDF</button></div>'+'<a class="btn" id="wam" target="_blank" rel="noopener" style="display:block;margin-bottom:8px">رسالة لولي الأمر</a><div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn alt" id="rw" type="button" style="flex:1">تقرير أسبوعي PDF</button><button class="btn alt" id="rm2" type="button" style="flex:1">تقرير شهري PDF</button></div><button class="btn" id="pdf" type="button" style="width:100%">ملف الطالب (PDF)</button><p class="note" id="pn2"></p><img id="pv" alt="" style="display:none;width:100%;border:1px solid var(--line);border-radius:10px;margin-top:8px"><button class="btn alt" id="del" type="button" style="width:100%;margin-top:18px;color:var(--warn)">حذف الطالب</button><p class="note">يُحذف ملفه وصورته ويخرج من الجداول، وتبقى سجلات الأيام السابقة.</p>';
@@ -898,7 +910,7 @@ function pdetail(n){const p=P(n),v=$("v2");
  if(window.Mushaf)Mushaf.box($("musBox"),n,{get:()=>P(n),save,day:today,key:curKey});else $("musBox").textContent="ارفع ملف mushaf.js بجانب index.html ليظهر المصحف.";
  const av=()=>{const e=$("av");e.innerHTML="";if(p.photo){const i=new Image();i.src=p.photo;e.appendChild(i)}else e.textContent=n.charAt(0)};av();
  const stt=()=>{const s=stats(n),m=mprog(n),r=review(n).length;
-  $("stt").textContent=(s.T?"الحضور "+s.pp+"% ("+s.P+" من "+s.T+" يوم) · الغياب "+(100-s.pp)+"% ("+s.A+" يوم)"+(s.X?" · بعذر: "+s.X:""):"لا حصص مسجلة بعد.")+(streak(n)>=S.absN?" ⚠ غياب متكرر":"")+(lateN(n)?" · تأخر "+lateN(n)+" مرة":"");
+  $("stt").textContent=(s.T?"الحضور "+s.pp+"% ("+s.P+" من "+s.T+" يوم) · الغياب "+(100-s.pp)+"% ("+s.A+" يوم)"+(s.X?" · بعذر: "+s.X:""):"لا حصص مسجلة بعد.")+(streak(n)>=S.absN?" غياب متكرر":"")+(lateN(n)?" · تأخر "+lateN(n)+" مرة":"");
   {const q=hfN(n),el=$("hfs");if(el)el.innerHTML='<div class="kp"><b>'+q.h+'</b><small>مرات حفظ</small></div><div class="kp"><b>'+q.m+'</b><small>مرات لم يحفظ</small></div>'}
   $("pgb").innerHTML='<div style="font-weight:700;margin:6px 0 4px">تقدّم الحفظ: '+(m.has?ut(m.e)+' من 60 ('+m.pct.toFixed(1)+'%)':'لم يُحدَّد بعد')+(m.d?' · آخر تحديث: '+fd(m.d):'')+'</div>'+(m.has?'<div class="note" style="margin:0 0 6px">كامل: '+m.full+' حزب · '+m.fq+' ربع · '+m.ft+' ثمن</div>':'')+'<div style="height:12px;background:var(--line);border-radius:6px;overflow:hidden;direction:rtl"><div style="height:100%;width:'+m.pct+'%;background:var(--accent)"></div></div>'+(r?'<p class="note" style="color:var(--warn)">'+r+' حزبًا للمراجعة</p>':'');
   $("wam").href=waLink(n)};stt();
@@ -1076,7 +1088,7 @@ async function makeDB(){
 let DB=null,ready=false,busy=false,again=false,tm=0,rt=0,last={};
 const cj=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,b)=>(a[b]=x[b],a),{}):x);
 function hid(n){let h=5381;for(let i=0;i<n.length;i++)h=((h<<5)+h+n.charCodeAt(i))|0;return "p"+(h>>>0).toString(36)}
-const MSG={ok:["✓ تم الحفظ","ok"],sync:["… جارٍ الحفظ","sync"],err:["⚠ تعذّر الحفظ السحابي، البيانات على الجهاز وتُعاد المحاولة · اضغط لمعرفة السبب","bad"],local:["⚠ لا حفظ سحابي. صدّر نسخة احتياطية · اضغط لمعرفة السبب","bad"],quota:["⚠ امتلأت مساحة التخزين السحابي","bad"]};
+const MSG={ok:["✓ تم الحفظ","ok"],sync:["… جارٍ الحفظ","sync"],err:["تعذّر الحفظ السحابي، البيانات على الجهاز وتُعاد المحاولة · اضغط لمعرفة السبب","bad"],local:["لا حفظ سحابي. صدّر نسخة احتياطية · اضغط لمعرفة السبب","bad"],quota:["امتلأت مساحة التخزين السحابي","bad"]};
 function stat(k){const e=$("stat");e.textContent=MSG[k][0];e.className="stat "+MSG[k][1]}
 function diagText(){const d=[];d.push("الحساب: "+(window.__em||"—"));d.push("الاتصال بالسحابة: "+(DB?(ready?"متصل":"قيد الاتصال"):"غير متصل"));d.push("الإنترنت: "+(navigator.onLine?"متوفر":"غير متوفر"));
  try{let n=0;const m=docs();for(const p in m)if(last[p]!==cj(m[p]))n++;for(const p in last)if(!(p in m))n++;d.push("مستندات لم تُحفظ بعد: "+n)}catch(e){}
@@ -1236,7 +1248,7 @@ $("cfAdd").onclick=()=>{const nm=$("cfNm").value.replace(/\s+/g," ").trim(),t=$(
 $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;save();render();cfDraw()});
 
 /* ===== نافذة «ما الجديد» ===== */
-const WHATS=[
+const WHATS=[ {v:"2027-01-26",t:"واجهة جديدة",i:["شاشة رئيسية: ملخص الحصة الفارطة وما يجب الاهتمام به وزر بدء الحصة.","شريط سفلي عائم.","أيقونات بدل الإيموجي."]},
   {v:"2027-01-25",t:"زخرفة الزليج وبطاقة التسميع",i:["زخرفة زليج جديدة بدل النجمة.","حُذف زر × من بطاقة التسميع.","إصلاح مواضع التشكيل في المصحف على الآيفون."]},
   {v:"2027-01-24",t:"سبب فشل الإشعار",i:["إن تعذّر إرسال الإشعار تظهر الآن علة ذلك."]},
   {v:"2027-01-23",t:"صور الطلاب",i:["تحميل الصورة أقوى على أندرويد، وتظهر رسالة إن تعذّر."]},
@@ -1324,7 +1336,7 @@ function examOpen(){if($("examO"))return;
  const o=el("div",null,null,document.body);o.id="examO";o.style.cssText="position:fixed;inset:0;z-index:8000;background:var(--bg);color:var(--ink);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 280px)) calc(30px + env(safe-area-inset-bottom,0px))";
  let dirty=false,armed=false,NM=null,cq=0;const top=el("div",null,null,o);top.style.cssText="display:flex;justify-content:space-between;align-items:center";el("h2",null,"اختبار طالب",top);
  const back=el("button","btn alt","رجوع",top);back.onclick=()=>{if(dirty&&!armed){armed=true;back.textContent="خروج دون حفظ؟";return}o.remove()};
- const logB=el("button","btn alt","📋 سجل الاختبارات",o);logB.style.width="100%";logB.onclick=()=>examLog();
+ const logB=el("button","btn alt","سجل الاختبارات",o);logB.style.width="100%";logB.onclick=()=>examLog();
  const examLog=()=>{const v=el("div",null,null,o);v.className="exlog";v.style.cssText="position:fixed;inset:0;z-index:8100;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 280px)) calc(30px + env(safe-area-inset-bottom,0px))";
   const h=el("div",null,null,v);h.style.cssText="display:flex;justify-content:space-between;align-items:center";el("h2",null,"سجل الاختبارات",h);el("button","btn alt","رجوع",h).onclick=()=>{v.remove();hist()};
   const q=el("input",null,null,v);q.placeholder="ابحث باسم الطالب";q.setAttribute("aria-label",q.placeholder);q.style.cssText="width:100%;box-sizing:border-box;margin-bottom:8px";
@@ -1811,6 +1823,26 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.s
 applyTheme();setTitle();
 render();bkChk();
 init();
+</script>
+
+<script>
+/* الشاشة الرئيسية: عرض فقط، لا تغيّر أي بيانات */
+(function(){let started="";
+const box=document.createElement("div");box.id="home";$("v1").prepend(box);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function draw(){const k=curKey(),D=S.days[k]||{},n=new Date(),today=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+ const on=started!==k&&$("d").value===today&&!S.hol[today]&&S.names.length&&!S.names.some(x=>D[x]);
+ document.body.classList.toggle("homeOn",!!on);box.innerHTML="";if(!on)return;
+ const keys=Object.keys(S.days).filter(x=>x<k&&S.names.some(m=>S.days[x][m])).sort().reverse(),L=keys[0];
+ if(L){const R=S.days[L],p=S.names.filter(m=>R[m]&&!R[m].abs),ab=S.names.filter(m=>R[m]&&R[m].abs);
+  box.append(el("h3","","ملخص الحصة الفارطة — "+label(L)));const q=el("div","hsq");
+  [[p.filter(m=>didRec(R[m])).length,"سمّعوا"],[ab.length,"غائب"],[p.filter(m=>isNM(R[m])).length,"لم يحفظ"]].forEach(([v,t])=>{const d=el("div");d.append(el("b","",v),t);q.append(d)});box.append(q);
+  box.append(el("h3","","ما يجب أن تهتم به"));const care=[];
+  S.names.forEach(m=>{let c=0;for(const x of keys){const r=S.days[x][m];if(r&&r.abs)c++;else if(r)break}if(c>1)care.push([m,"غاب "+c+" حصص متتالية"]);else if(R[m]&&isNM(R[m]))care.push([m,"لم يحفظ في الحصة الفارطة"])});
+  (care.length?care.slice(0,6):[["لا شيء يستدعي الانتباه",""]]).forEach(([a,b])=>{const r=el("div","hrow",a);r.append(el("small","",b));box.append(r)})}
+ else box.append(el("div","hrow","لا توجد حصة سابقة بعد."));
+ const go=el("button","btn","ابدأ الحصة");go.id="hgo";go.type="button";go.onclick=()=>{started=k;draw()};box.append(go)}
+const old=render;render=function(){old.apply(this,arguments);draw()};draw()})();
 </script>
 </body>
 </html>
