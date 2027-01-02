@@ -284,5 +284,5 @@ function listen(name,env){
   view(env,name,{f:[1,1],t:[114,n(114)]},null,mic);ov=document.body.lastElementChild;
   if(prev)ov.querySelector(".mus-pg").showAt(prev[0],prev[1]);
  }).catch(()=>{Tatabbu.stop();alert("تعذّر تحميل المصحف. تأكد من الإنترنت.")})}
-window.Mushaf={box,inline,listen,stopTimers};
+window.Mushaf={box,inline,listen,stopTimers,word:glyphs};
 })();

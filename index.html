@@ -1315,6 +1315,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+  {v:"2027-01-02.03",t:"إنهاء السؤال",i:["«إنهاء السؤال» يطويه في سطر فيه الموضع والأخطاء.","المس السطر لتفتحه وتغيّر ما تريد."]},
   {v:"2027-01-02.02",t:"شاشة اختبار أبسط",i:["الإعداد في بطاقة واحدة، والأسئلة في سطر واحد.","«السجل» صار في أعلى الشاشة."]},
   {v:"2027-01-02.01",t:"مؤقت التردد في الاختبار",i:["لمس «تردد» يبدأ 30 ثانية. إن أوقفتها بقي ترددًا، وإن انتهت حُسب خطأ إعراب."]},
   {v:"2027-01-01.01",t:"زر «تسميع»",i:["زر كبير في بطاقة الطالب يستمع ويتعرّف على ما يقرأ دون كتابة سورة أو آية.","«إنهاء» ثم «اعتمد» يكتب المقطع، و«يدوي» للمتابعة بنفسك."]},
@@ -1449,15 +1450,26 @@ function examOpen(onlyLog){if($("examO"))return;
  const build=N=>{
   while(Q.length<N)Q.push({ms:0,mk:0,s:0,k:0,mus:{e:{}}});const list=Q.slice(0,N);body.textContent="";cq=Math.min(cq,N-1);
   let sum,msg;const upd=()=>{const r=examScore(list,A,4);sum.textContent="الحفظ "+r.h+" من 10 · الأحكام "+A+" من 10 · النهائية "+r.t+" من 10"};
-  let live;const tabs=el("div",null,null,body);tabs.style.cssText="display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding:2px";const card=el("div",null,null,body);card.style.cssText="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px";
-  const open=i=>{cq=i;const q=list[i];[...tabs.children].forEach((b,x)=>b.className=x===i?"btn":"btn alt");card.textContent="";el("b",null,"السؤال "+(i+1),card);
+  let live;const rows=el("div",null,null,body);const tabs=el("div",null,null,body);tabs.style.cssText="display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding:2px";const card=el("div",null,null,body);card.style.cssText="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px";
+  /* السؤال المنتهي يُطوى في سطر، ولمسه يعيد فتحه */
+  const drawRows=()=>{rows.textContent="";list.forEach((q,i)=>{tabs.children[i].style.display=q.done?"none":"";if(!q.done)return;sync(q);
+    const b=el("button","btn alt",null,rows);b.style.cssText="display:block;width:100%;text-align:right;border-radius:12px!important;padding:8px 12px;margin-top:8px;color:var(--ink);white-space:normal;font-weight:400";
+    el("b",null,"السؤال "+(i+1)+" · شك "+q.s+" · خطأ "+q.k,b).style.display="block";el("span","note",where(q)||"لم يُحدّد الموضع",b).style.cssText="display:block;margin:2px 0";
+    Object.values(q.mus.e).filter(x=>!x.ok).forEach(x=>{const d=el("span",null,null,b);d.style.cssText="display:inline-block;margin-inline-end:12px;font-size:13px;border-bottom:3px solid "+({m:"#c0392b",j:"#2471c8",r:"#d48a00"}[x.t]||"#8e44ad");
+     if(x.w>=0){const w=el("span",null,null,d);w.style.cssText="font-family:KFWarsh;font-size:20px";if(window.Mushaf&&Mushaf.word)Mushaf.word(w,x.x);else w.textContent=x.x}
+     d.appendChild(document.createTextNode((x.w<0?"الآية "+x.a+" كلها":" ("+x.a+")")+" "+({m:"إعراب",j:"أحكام",r:"تردد",h:"حفظ",w:"كلمة"}[x.t]||"")))});
+    b.onclick=()=>{q.done=false;drawRows();open(i)}})};
+  const next=i=>{for(let k=1;k<=list.length;k++){const j=(i+k)%list.length;if(!list[j].done)return j}return -1};
+  const open=i=>{cq=i;const q=list[i];card.style.display="";[...tabs.children].forEach((b,x)=>b.className=x===i?"btn":"btn alt");card.textContent="";el("b",null,"السؤال "+(i+1),card);
    const mush=el("div",null,null,card),r=el("div",null,null,card);r.style.cssText="display:flex;gap:10px";const val={};
    const show=()=>{sync(q);for(const k in val)val[k].textContent=q[k];upd()};
    const stepper=(label,key,man,t)=>{const w=el("div",null,null,r);w.style.cssText="flex:1;text-align:center";el("div","note",label,w);const h=el("div",null,null,w);h.style.cssText="display:flex;gap:6px;align-items:center;justify-content:center";
     const m=el("button","btn alt","−",h),v=el("b",null,q[key],h),p=el("button","btn alt","+",h);val[key]=v;v.style.minWidth="28px";m.setAttribute("aria-label","إنقاص "+label);p.setAttribute("aria-label","زيادة "+label);
     m.onclick=()=>{q[man]=Math.max(0,q[man]-1);dirty=true;show()};p.onclick=()=>{q[man]++;dirty=true;show()}};
    stepper("الشك","s","ms","r");stepper("الخطأ","k","mk","m");
-   if(window.Mushaf&&Mushaf.inline)Mushaf.inline(mush,"exam"+i,{get:()=>q,save:()=>{dirty=true;sync(q);live()},day:today,key:()=>"exam"});else el("p","note","ارفع ملف mushaf.js الأخير.",mush);
+   if(window.Mushaf&&Mushaf.inline)Mushaf.inline(mush,"exam"+i,{get:()=>q,save:()=>{dirty=true;sync(q);live();drawRows()},day:today,key:()=>"exam"});else el("p","note","ارفع ملف mushaf.js الأخير.",mush);
+;const fin=el("button","btn","إنهاء السؤال",card);fin.style.cssText="width:100%;margin-top:10px";
+   fin.onclick=()=>{q.done=true;dirty=true;drawRows();const j=next(i);if(j<0)card.style.display="none";else open(j);rows.lastChild.scrollIntoView({block:"nearest"})};
    live=show;show()};
   list.forEach((q,i)=>{const b=el("button","btn alt",i+1,tabs);b.style.cssText="flex:0 0 40px;width:40px;height:40px;min-width:0;padding:0;border-radius:50%";b.onclick=()=>open(i)});
   const ar=el("div",null,null,body);ar.style.cssText="display:flex;gap:8px;align-items:center;margin-top:10px";el("b",null,"نقطة الأحكام",ar).style.flex="1";const as=el("select",null,null,ar);as.setAttribute("aria-label","علامة الأحكام");as.style.cssText="width:45%;margin:0";
@@ -1469,7 +1481,7 @@ function examOpen(onlyLog){if($("examO"))return;
   const go=(btn,full)=>{const n=who.value;if(!n){msg.textContent="اختر الطالب أولًا.";who.scrollIntoView({block:"center"});return}
    if(!range()){msg.textContent="حدّد مقدار الاختبار: من سورة إلى سورة.";rg.scrollIntoView({block:"center"});return}
    window.Mushaf&&Mushaf.stopTimers&&Mushaf.stopTimers();const x={v:4,d:today(),r:range(),a:A,q:list.map(q=>(sync(q),{c:q.mus.cur||null,p:where(q),s:q.s,k:q.k,e:{...q.mus.e}}))},p=P(n);if(saved!==n+"|"+x.r)id=null;saved=n+"|"+x.r;(p.exam||(p.exam={}))[id||(id="x"+Date.now().toString(36))]=x;if(tel.value.trim()!==(tel.dataset.o||"").trim()){p.tel=tel.value.trim();tel.dataset.o=tel.value}save();dirty=false;armed=false;back.textContent="رجوع";hist();if(full===null)msg.textContent="حُفظ في سجل الاختبارات.";else output(n,x,btn,msg,full)};const keepB=el("button","btn alt","حفظ دون إرسال",two);keepB.style.cssText="flex:1;min-width:0";keepB.onclick=()=>go(keepB,null);send.onclick=()=>go(send,false);send2.onclick=()=>go(send2,true);
-  open(cq)};
+  drawRows();const j=list[cq].done?next(cq):cq;if(j<0)card.style.display="none";else open(j)};
  const hist=()=>{old.textContent="";const n=who.value,E=n&&P(n).exam;if(!E)return;el("p","note","اختبارات سابقة (المس لإعادة الإرسال)",old);const msg=el("p","note","");
   Object.values(E).sort((a,b)=>a.d<b.d?1:-1).forEach(x=>{const b=el("button","btn alt",x.d.split("-").reverse().join("/")+" · "+examScore(x.q,x.a,x.v).t+" من "+examScore(x.q,x.a,x.v).M+(x.r?" · "+x.r:""),old);b.style.cssText="width:100%;margin-bottom:4px";b.onclick=()=>output(n,x,b,msg);const f=el("button","btn alt","المفصل لهذا الاختبار",old);f.style.cssText="width:100%;margin-bottom:14px";f.onclick=()=>output(n,x,f,msg,true)});old.appendChild(msg)};
  let prev="";who.onchange=()=>{if(prev){Q=[];cq=0;A=10;dirty=false;body.textContent="";cnt.firstChild.value=0}prev=who.value;id=null;tel.value=who.value?P(who.value).tel||"":"";tel.dataset.o=tel.value;tel.style.display=who.value&&!tel.value?"":"none";hist()};
