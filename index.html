@@ -847,8 +847,8 @@ function render(){sortNames();
    const pv=prevHifz(n,ek),pl=document.createElement("div");pl.className="prevh";pl.textContent=pv?"السابق: "+pv.t+" · "+pv.d:"السابق: لا يوجد";c.querySelector(".top").after(pl);{const sl=document.createElement("span");sl.style.display="none";pl.appendChild(sl);seenLine(sl,n,ek)}
    ["wird","hifz"].forEach(slot=>{const h=c.querySelector('[data-blk="'+slot+'"] .sec[data-l]');if(!h)return;
     const b=document.createElement("button"),mb=document.createElement("div"),k=key+"|"+slot;b.type="button";b.className="btn alt";b.style.cssText="width:100%;margin-bottom:8px";mb.className="cmus";mb.dataset.slot=slot;
-     /* الاستماع التلقائي: مصحف بملء الشاشة على مقطع الخانة، ودونه يتعرّف على الموضع */
-     const lb=document.createElement("button");lb.type="button";lb.className="btn alt lsn";lb.style.cssText=b.style.cssText;lb.textContent="الاستماع التلقائي (تجريبي)";h.after(b,lb,mb);
+     /* التسميع: مصحف بملء الشاشة يستمع ويتعرّف على الموضع دون كتابة سورة أو آية */
+     const lb=document.createElement("button");lb.type="button";lb.className="btn lsn";lb.style.cssText="width:100%;margin-bottom:8px;font-size:21px;padding:14px";lb.textContent="تسميع";h.after(lb,b,mb);
      lb.onclick=()=>{if(!window.Tatabbu||!window.Mushaf||!Mushaf.listen){alert("ارفع ملفي mushaf.js و tatabbu.js");return}
       const r=D[n],L=(slot==="wird"?wl(r):[{s:r.hs,a:r.ha,b:r.hb},...(r.hx||[])]).filter(x=>x.s);
       Mushaf.listen(n,{slot:slot==="wird"?"curW":"cur",list:L,picked:P2=>{if(slot==="wird")r.w=P2;else{const [x,...rest]=P2;r.hs=x.s;r.ha=x.a;r.hb=x.b;r.hx=rest;delete r.hu}r.abs=false;save();render()},get:()=>P(n),save,day:()=>bd(ek),key:()=>ek})};
@@ -1315,6 +1315,7 @@ $("cfRs").onclick=()=>sure($("cfRs"),"اضغط للتأكيد",()=>{S.card=null;
 
 /* ===== نافذة «ما الجديد» ===== */
 const WHATS=[
+  {v:"2027-01-01.01",t:"زر «تسميع»",i:["زر كبير في بطاقة الطالب يستمع ويتعرّف على ما يقرأ دون كتابة سورة أو آية.","«إنهاء» ثم «اعتمد» يكتب المقطع، و«يدوي» للمتابعة بنفسك."]},
   {v:"2026-12-30.12",t:"بعد إنهاء الحصة",i:["يظهر مختصر الحصة بدل أسماء الطلاب.","اضغط «تعديل» لتظهر الأسماء وتغيّر ما تريد."]},
   {v:"2026-12-30.11",t:"الاستماع التلقائي",i:["زر «الاستماع التلقائي (تجريبي)» تحت «إظهار المصحف».","يملأ المصحف الشاشة ويبدأ الاستماع مباشرة."]},
   {v:"2026-12-30.10",t:"بطاقة التسميع",i:["في تبويب الورد يظهر «أتم/لم يتم» وحده، وفي غيره «حفظ/لم يحفظ» وحده.","التتبع بالمايك صار في تبويب مستقل «التتبع»."]},

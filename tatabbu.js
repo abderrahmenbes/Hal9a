@@ -3,7 +3,7 @@
 const APP="https://cdn.jsdelivr.net/gh/TalqinApp/talqin-app@99f31f91d5c36425335e86ec7609bb7205308bea/web/ear/",
 DATA="https://cdn.jsdelivr.net/gh/TalqinApp/talqin-api@654c7b19186a5e82ab5b61fa74a0e7870fd877be/data/warsh/core/",
 HF="https://huggingface.co/TalqinApp/talqin-zipformer-warsh/resolve/v1.1/";
-let Q,key=[],W=null,ready=false,status="",session=0,on=false,ac,mic,node,who=null,marks={},cur=null,front=null,found=null,heard=null,bars=[],opt={},micP=null,want=false;
+let Q,key=[],W=null,ready=false,status="",session=0,on=false,ac,mic,node,who=null,marks={},cur=null,front=null,found=null,heard=null,bars=[],opt={},micP=null,want=false,ended=false,wait=0;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const where=i=>"سورة "+Q.surahs[Q.words[i][1]-1][1].trim()+(Q.words[i][2]?"، آية "+Q.words[i][2]:"");
 const say=t=>{status=t;draw()};
@@ -55,6 +55,7 @@ function arm(){
   micP.catch(()=>{});
 }
 async function start(){
+  ended=false;
   if(!micP)arm();
   const p=micP;let m;
   try{m=await p}catch(e){off();say("تعذّر فتح المايك: اسمح به من إعدادات المتصفح.");return}
@@ -64,7 +65,7 @@ async function start(){
 }
 /* يغلق المايك ولو لم يبدأ التتبع بعد */
 function off(){
-  want=false;
+  want=false;clearTimeout(wait);
   if(micP){micP.then(m=>m.getTracks().forEach(t=>t.stop()),()=>{});micP=null}
   if(node){node.onaudioprocess=null;node.disconnect();node=null}
   if(ac){ac.close();ac=null}
@@ -93,6 +94,7 @@ function run(){
     const d=Math.floor(pos);inp=inp.slice(d);pos-=d;
   };
   src.connect(node);node.connect(ac.destination);on=true;say("أسمع…");
+  wait=setTimeout(()=>{if(on&&found===null)say("⚠️ لم أتعرّف على القراءة. قرّب الهاتف أو اضغط «يدوي».")},12000);
 }
 function stop(){
   const was=on;on=false;off();
@@ -100,15 +102,23 @@ function stop(){
   draw();
 }
 function bar(root,o){
-  who=o.who;opt=o;marks={};cur=front=found=heard=null;bars=[];
+  who=o.who;opt=o;marks={};cur=front=found=heard=null;bars=[];ended=false;
   const box=el("div");box.style.cssText="margin:4px 0;text-align:center";root.appendChild(box);
+  const btn=(row,t,c,f)=>{const x=el("button",c,t);x.type="button";x.style.flex="1";x.onclick=f;row.appendChild(x)};
   const b={root:box,who:o.who,draw(){
-    box.textContent="";const go=el("button","btn",on||want?"أوقف":"استماع");go.type="button";
-    go.onclick=()=>{if(on||want)stop();else{arm();start()}};box.appendChild(go);
-    box.appendChild(el("p","note",status+" · يكشف المتروك والقفز فقط، لا خطأ الكلمة أو الحركة."));
+    box.textContent="";
     /* دون مقطع: الشيخ يعتمد ما سُمع */
-    if(o.accept&&found!==null){const a=Q.words[found],z=Q.words[heard],ok=el("button","btn alt","اعتمد المقطع: "+where(found)+" ← "+where(heard));ok.type="button";
-      ok.onclick=()=>{stop();let f=[a[1],Math.max(1,a[2])],t=[z[1],Math.max(1,z[2])];if(t[0]<f[0]||(t[0]===f[0]&&t[1]<f[1]))t=f;o.accept({f,t})};box.appendChild(ok)}
+    if(ended&&found!==null){const a=Q.words[found],z=Q.words[heard],ok=el("button","btn","اعتمد: "+where(found)+" ← "+where(heard));ok.type="button";ok.style.cssText="width:100%;margin-bottom:6px";
+      ok.onclick=()=>{let f=[a[1],Math.max(1,a[2])],t=[z[1],Math.max(1,z[2])];if(t[0]<f[0]||(t[0]===f[0]&&t[1]<f[1]))t=f;o.accept({f,t})};box.appendChild(ok)}
+    const row=el("div");row.style.cssText="display:flex;gap:8px";box.appendChild(row);
+    if(on||want){
+      btn(row,"إنهاء","btn",()=>{ended=true;stop();if(found===null)say("لم أتعرّف على شيء.")});
+      btn(row,"يدوي","btn alt",()=>{ended=false;stop();say("يدوي: تابع في المصحف والمس موضع الخطأ.")});
+    }else{
+      btn(row,found===null?"استماع":"استماع من جديد","btn alt",()=>{arm();start()});
+      btn(row,"العودة إلى البطاقة","btn alt",()=>o.back());
+    }
+    box.appendChild(el("p","note",status+" · يكشف المتروك والقفز فقط، لا خطأ الكلمة أو الحركة."));
   }};
   bars.push(b);b.draw();if(o.auto)start();
 }

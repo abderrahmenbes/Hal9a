@@ -177,7 +177,7 @@ function legend(){const d=el("div","mus-lg");NEW.forEach(t=>{const i=el("span",n
 function view(env,name,c,onClose,mic){
  css();const ov=el("div","mus-ov"),top=el("div","mus-top"),sc=el("div","mus-sc"),pg=page(env,c,"v"+name+JSON.stringify(c));
  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
- const ti=el("div");ti.style.minWidth="0";ti.appendChild(el("b",null,name));ti.appendChild(el("small",null,rangeTxt(c)+" · ورش"));
+ const ti=el("div");ti.style.minWidth="0";ti.appendChild(el("b",null,name));ti.appendChild(el("small",null,(mic?"التسميع":rangeTxt(c))+" · ورش"));
  top.appendChild(ti);top.appendChild(btn("إغلاق","btn",()=>{ov.remove();document.body.style.overflow="";if(mic)Tatabbu.stop();if(onClose)onClose()}));
  if(mic)Tatabbu.bar(sc,mic);sc.appendChild(legend());sc.appendChild(pg);ov.appendChild(top);ov.appendChild(sc);document.body.appendChild(ov);document.body.style.overflow="hidden";pg.fit()}
 
@@ -252,12 +252,15 @@ function draw(root,name,env){
 function listen(name,env){
  Tatabbu.arm();css();
  load().then(()=>{
-  const n=s=>DATA.a[s-1].length,L=env.list;
-  const c=L.length?{f:[+L[0].s,+L[0].a||1],t:[+L[L.length-1].s,+L[L.length-1].b||n(+L[L.length-1].s)]}:(env.get().mus||{})[env.slot]||null;
+  const n=s=>DATA.a[s-1].length,L=env.list,saved=(env.get().mus||{})[env.slot];
+  /* لا يُقيَّد البحث بمقطع؛ المقطع السابق لفتح صفحته فقط */
+  const prev=L.length?[+L[0].s,+L[0].a||1]:saved?saved.f:null;
   let ov;
-  const mic={who:name+env.slot,c,auto:true,accept:c?null:x=>{mus(env)[env.slot]=x;env.save();const P=[];for(let s=x.f[0];s<=x.t[0];s++)P.push({s,a:String(s===x.f[0]?x.f[1]:1),b:String(s===x.t[0]?x.t[1]:n(s))});
-   document.body.style.overflow="";ov.remove();Tatabbu.stop();env.picked(P)}};
-  view(env,name,c||{f:[1,1],t:[114,n(114)]},null,mic);ov=document.body.lastElementChild;
+  const close=()=>{document.body.style.overflow="";ov.remove();Tatabbu.stop()};
+  const mic={who:name+env.slot,c:null,auto:true,back:close,accept:x=>{mus(env)[env.slot]=x;env.save();const P=[];for(let s=x.f[0];s<=x.t[0];s++)P.push({s,a:String(s===x.f[0]?x.f[1]:1),b:String(s===x.t[0]?x.t[1]:n(s))});
+   close();env.picked(P)}};
+  view(env,name,{f:[1,1],t:[114,n(114)]},null,mic);ov=document.body.lastElementChild;
+  if(prev)ov.querySelector(".mus-pg").showAt(prev[0],prev[1]);
  }).catch(()=>{Tatabbu.stop();alert("تعذّر تحميل المصحف. تأكد من الإنترنت.")})}
 window.Mushaf={box,inline,listen};
 })();
