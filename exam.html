@@ -552,16 +552,21 @@ function css(){
 const TMR=new Map();
 function timer(env,id){
  let bx=document.getElementById("musTmr");
- if(!bx){bx=el("div");bx.id="musTmr";bx.style.cssText="position:fixed;z-index:9050;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:6px";document.body.appendChild(bx)}
- const end=Date.now()+30000,row=el("div"),tx=el("b"),live=()=>{const x=mus(env).e[id];return x&&x.t==="r"&&!x.ok?x:null};
- row.style.cssText="display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);color:var(--ink);border:2px solid "+CLR.r+";border-radius:12px;padding:8px 12px";
- const off=()=>{clearInterval(iv);TMR.delete(id);row.remove()};
- const tick=()=>{const x=live(),left=Math.ceil((end-Date.now())/1000);
+ if(!bx){bx=el("div");bx.id="musTmr";bx.style.cssText="position:fixed;z-index:9050;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:center;gap:10px;pointer-events:none";document.body.appendChild(bx)}
+ const end=Date.now()+30000,live=()=>{const x=mus(env).e[id];return x&&x.t==="r"&&!x.ok?x:null};
+ const round="width:148px;height:148px;border-radius:50%;border:0;padding:9px;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:auto;font-family:inherit";
+ const dial=el("button");dial.type="button";dial.style.cssText=round+";cursor:pointer";
+ const face=el("span"),num=el("b"),cap=el("span",null,"إيقاف");
+ face.style.cssText="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--card);color:var(--ink)";
+ num.style.cssText="font-size:52px;line-height:1.1";cap.style.cssText="font-size:18px;font-weight:700";
+ face.appendChild(num);face.appendChild(cap);dial.appendChild(face);
+ const off=()=>{clearInterval(iv);TMR.delete(id);dial.remove()};
+ const tick=()=>{const x=live(),ms=end-Date.now();
   if(!x)return off();
-  if(left>0){tx.textContent="تردد: "+left+" ث";return}
+  if(ms>0){num.textContent=Math.ceil(ms/1000);dial.style.background="conic-gradient("+CLR.r+" "+ms/30000*360+"deg,var(--line) 0)";dial.setAttribute("aria-label","إيقاف مؤقت التردد، بقي "+Math.ceil(ms/1000)+" ثانية");return}
   off();x.t="m";env.save();document.querySelectorAll(".mus-pg").forEach(p=>p.paint());
-  const m=el("div",null,"انتهت المدة: حُسب خطأ إعراب");m.style.cssText=row.style.cssText;m.style.borderColor=CLR.m;bx.appendChild(m);setTimeout(()=>m.remove(),3000)};
- row.appendChild(tx);row.appendChild(btn("إيقاف (تردد)","btn",off));bx.appendChild(row);
+  const m=el("div",null,"انتهت المدة: خطأ إعراب");m.style.cssText=round+";display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:16px;color:#fff;background:"+CLR.m;bx.appendChild(m);setTimeout(()=>m.remove(),3000)};
+ dial.onclick=off;bx.appendChild(dial);
  const iv=setInterval(tick,250);TMR.set(id,off);tick()}
 const stopTimers=()=>TMR.forEach(off=>off());
 
