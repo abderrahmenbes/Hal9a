@@ -92,6 +92,23 @@ function css(){
 .mus-sel select{width:100%;min-width:0}
 `;document.head.appendChild(s)}
 
+/* الاختبار: التردد يبدأ مؤقت 30 ثانية. إن أوقفه الشيخ بقي ترددًا، وإن انتهى صار خطأ إعراب */
+const TMR=new Map();
+function timer(env,id){
+ let bx=document.getElementById("musTmr");
+ if(!bx){bx=el("div");bx.id="musTmr";bx.style.cssText="position:fixed;z-index:9050;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:6px";document.body.appendChild(bx)}
+ const end=Date.now()+30000,row=el("div"),tx=el("b"),live=()=>{const x=mus(env).e[id];return x&&x.t==="r"&&!x.ok?x:null};
+ row.style.cssText="display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);color:var(--ink);border:2px solid "+CLR.r+";border-radius:12px;padding:8px 12px";
+ const off=()=>{clearInterval(iv);TMR.delete(id);row.remove()};
+ const tick=()=>{const x=live(),left=Math.ceil((end-Date.now())/1000);
+  if(!x)return off();
+  if(left>0){tx.textContent="تردد: "+left+" ث";return}
+  off();x.t="m";env.save();document.querySelectorAll(".mus-pg").forEach(p=>p.paint());
+  const m=el("div",null,"انتهت المدة: حُسب خطأ إعراب");m.style.cssText=row.style.cssText;m.style.borderColor=CLR.m;bx.appendChild(m);setTimeout(()=>m.remove(),3000)};
+ row.appendChild(tx);row.appendChild(btn("إيقاف (تردد)","btn",off));bx.appendChild(row);
+ const iv=setInterval(tick,250);TMR.set(id,off);tick()}
+const stopTimers=()=>TMR.forEach(off=>off());
+
 /* نافذة اختيار نوع الخطأ لكلمة أو آية */
 function sheet(env,s,a,w,done){
  const o=el("div","mus-sh"),bx=el("div","mus-bx");o.appendChild(bx);
@@ -108,7 +125,7 @@ function sheet(env,s,a,w,done){
  const g=el("div","mus-ty");
  NEW.forEach(t=>{const b=btn(TY[t],"btn mus-t",()=>{
   const id="e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  mus(env).e[id]={s,a,w,x:w<0?"":words(s,a)[w],t,d:env.day(),k:env.key()};here.filter(x=>!x.ok).forEach(x=>delete mus(env).e[x.id]);env.save();close();done()});b.style.background=CLR[t];g.appendChild(b)});
+  mus(env).e[id]={s,a,w,x:w<0?"":words(s,a)[w],t,d:env.day(),k:env.key()};here.filter(x=>!x.ok).forEach(x=>delete mus(env).e[x.id]);env.save();close();done();if(t==="r"&&env.key()==="exam")timer(env,id)});b.style.background=CLR[t];g.appendChild(b)});
  g.appendChild(btn("إلغاء","btn alt",close));
  bx.appendChild(g);document.body.appendChild(o)}
 
@@ -262,5 +279,5 @@ function listen(name,env){
   view(env,name,{f:[1,1],t:[114,n(114)]},null,mic);ov=document.body.lastElementChild;
   if(prev)ov.querySelector(".mus-pg").showAt(prev[0],prev[1]);
  }).catch(()=>{Tatabbu.stop();alert("تعذّر تحميل المصحف. تأكد من الإنترنت.")})}
-window.Mushaf={box,inline,listen};
+window.Mushaf={box,inline,listen,stopTimers};
 })();
